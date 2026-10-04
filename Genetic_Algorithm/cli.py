@@ -15,7 +15,7 @@ import pandas as pd
 from .artifacts import freeze_candidates, read_verified_manifest, write_artifact
 from .config import STAGES, load_config
 from .data import load_stage, run_training_audit
-from .evolution import SearchFormationError, search as evolution_search
+from .evolution import Candidate, SearchFormationError, search as evolution_search
 from .evaluator import evaluate_tree
 from .export import export_factor
 from .expression import Node
@@ -57,7 +57,8 @@ def _archive_candidates(run_dir: Path) -> list[dict[str, Any]]:
         direction = item.get("training_direction")
         if direction not in (-1, 1):
             raise ValueError(f"training candidate {item.get('expression_id')!r} lacks a valid training direction")
-        candidates.append({"expression_id": item["expression_id"], "tree": _tree(item["ast"]), "direction": direction, "training_direction": direction, "complexity": 0})
+        candidates.append({"expression_id": item["expression_id"], "tree": _tree(item["ast"]), "direction": direction, "training_direction": direction, "complexity": 0,
+                           "score": item.get("training_diagnostics", {}).get("score", ())})
     return candidates
 
 
@@ -117,7 +118,7 @@ def _validation_evidence(candidate: dict[str, Any], stage_data: Any, config: Any
     denominator = int(quality.to_numpy(dtype=bool).sum())
     observed = int(values.where(quality).notna().to_numpy().sum())
     quarters = pd.to_datetime(daily["date"]).dt.quarter if valid_days else pd.Series(dtype="int64")
-    return {
+    evidence = {
         "direction": direction,
         "day_coverage": valid_days / eligible_days if eligible_days else 0.0,
         "cell_coverage": observed / denominator if denominator else 0.0,
@@ -126,6 +127,10 @@ def _validation_evidence(candidate: dict[str, Any], stage_data: Any, config: Any
         "quarter_means": {f"Q{quarter}": (float(daily.loc[quarters == quarter, "directed_ic"].mean()) if bool((quarters == quarter).any()) else None) for quarter in range(1, 5)},
         "values_fingerprint": stage_data.fingerprint,
     }
+    if config.signal_breadth_gate:
+        from .cost_fitness import signal_breadth_evidence
+        evidence["signal_breadth"] = signal_breadth_evidence(values.where(quality), config, direction)
+    return evidence
 
 
 def _all_costs_validation_metrics(metrics: dict[str, Any]) -> dict[str, Any]:
@@ -147,6 +152,8 @@ def _audit(args: argparse.Namespace) -> dict[str, Any]:
 
 def _search(args: argparse.Namespace) -> dict[str, Any]:
     config = load_config(args.config)  # validate before touching data or the run directory
+    from .incremental import reference_library_snapshot
+    library_snapshot = reference_library_snapshot(config)
     run_dir = Path(args.run_dir)
     raw_config = json.loads(Path(args.config).read_text(encoding="utf-8"))
     config_path = run_dir / "config.json"
@@ -156,6 +163,16 @@ def _search(args: argparse.Namespace) -> dict[str, Any]:
     audit_path = run_dir / "audit_train.json"
     progress_path = getattr(args, "progress", None)
     search_kwargs = {}
+    if config.quality_diversity_elites and args.archive:
+        from .search import _load_archive
+        entries, _ = _load_archive(args.archive)
+        if any(item["operator_version"] != "daily-gp-search-v2" for item in entries):
+            raise ValueError("elite library requires current GP signal semantics")
+        search_kwargs["library_candidates"] = tuple(
+            Candidate(_tree(item["ast"]), item["expression_id"],
+                      tuple(item["training_diagnostics"]["score"]), direction=item["training_direction"])
+            for item in entries
+        )
     if progress_path:
         progress_target = Path(progress_path)
         def record_progress(entry):
@@ -177,21 +194,35 @@ def _search(args: argparse.Namespace) -> dict[str, Any]:
                     "cumulative_parameter_stability_backtests", "selected_eligible_population",
                     "elite_population", "exploration_population", "behavior_cells",
                     "mutation_statistics", "random_exploration_proposals",
+                    "similarity_rejections", "pending_parameter_checks",
+                    "best_checked_quality", "stagnant_generations", "early_stop", "variation_schedule",
+                    "new_robust_elites", "robust_elite_yield",
                 ) if name in entry},
             })
         search_kwargs["progress_callback"] = record_progress
+    def search_stages(_audit):
+        training = load_stage(
+            args.h5, STAGES["train"], config.max_history, fields,
+            include_accounting=config.fitness_mode == "all_costs_sharpe",
+        )
+        selection = (load_stage(args.h5, STAGES["validation"], config.max_history,
+                                fields, include_accounting=True)
+                     if config.cross_regime_elites else None)
+        return evolution_search(training, config, selection_data=selection, **search_kwargs)
+
     result = run_search(
         args.h5, audit_path, stage=STAGES["train"], warmup_days=config.max_history,
         fields=fields,
-        search_stage=lambda _audit: evolution_search(load_stage(
-            args.h5, STAGES["train"], config.max_history, fields,
-            **({"include_accounting": True} if config.fitness_mode == "all_costs_sharpe" else {}),
-        ), config, **search_kwargs),
+        search_stage=search_stages,
         artifact_dir=run_dir, config=asdict(config), repository_root=Path.cwd(),
         selected_code_paths=(), seed=config.seed, experiment_id=run_dir.name,
-        backtest_profile={"n_groups": config.n_groups},
+        backtest_profile={"n_groups": config.n_groups, "rebalance_days": config.hold_days},
         archive_path=args.archive,
     )
+    if library_snapshot is not None:
+        if reference_library_snapshot(config) != library_snapshot:
+            raise ValueError("GP_Factor library changed during search")
+        _write_json(run_dir / "reference_library.json", library_snapshot, immutable=True)
     _write_json(config_path, raw_config, immutable=True)
     if config.fitness_mode == "all_costs_sharpe":
         _write_json(run_dir / "cost_fitness.json", {
@@ -209,18 +240,24 @@ def _validate(args: argparse.Namespace) -> dict[str, Any]:
     provenance = _verified(run_dir / "provenance.json", "provenance")
     config_document = _verified(run_dir / "config.json", "configuration")
     _verify_training_runtime(provenance)
+    config = _load_run_config(run_dir / "config.json")
+    if config.reference_factor == "GP_Factor":
+        from .incremental import reference_library_snapshot
+        recorded_library = _verified(run_dir / "reference_library.json", "GP_Factor library")
+        current_library = reference_library_snapshot(config)
+        if (recorded_library.get("reference_factor") != current_library["reference_factor"]
+                or recorded_library.get("factors") != current_library["factors"]):
+            raise ValueError("GP_Factor library changed since search")
     candidates = _current_candidates(run_dir)
     if not candidates:
         # A zero-candidate validation still binds the terminal workflow to
         # point-in-time validation data.  This permits an auditable empty
         # freeze/test/export path without inventing a sentinel fingerprint.
-        config = _load_run_config(run_dir / "config.json")
         validation_data = load_stage(
             args.h5, STAGES["validation"], config.max_history, sorted(RAW_FIELDS)
         )
         _write_json(run_dir / "validation.json", {"status": "no_candidates", "accepted": [], "rejected": [], "results": {}, "training_archive_sha256": archive["sha256"], "provenance_sha256": provenance["sha256"], "config_sha256": config_document["sha256"], "validation_fingerprint": validation_data.fingerprint}, immutable=True)
         return {"status": "no_candidates", "artifact": str(run_dir / "validation.json")}
-    config = _load_run_config(run_dir / "config.json")
     trading_evidence = None
     trading_fingerprint = None
     if config.fitness_mode == "all_costs_sharpe":
@@ -236,14 +273,22 @@ def _validate(args: argparse.Namespace) -> dict[str, Any]:
             if original.get("accounting_fingerprint") != trading_fingerprint:
                 raise ValueError("training accounting data changed before validation trading deduplication")
             values = evaluate_tree(candidate["tree"], training.features, training.eligible).loc[training.opens.index]
+            comparison_start = ((STAGES["train"].start.to_period("Q") + 1).start_time
+                                if config.quality_diversity_elites else STAGES["train"].start)
             _, returns, positions = evaluate_cost_window(
-                values, training, config, candidate["direction"], STAGES["train"].start, STAGES["train"].end,
+                values, training, config, candidate["direction"], comparison_start, STAGES["train"].end,
                 include_positions=True,
             )
             trading_evidence[candidate["expression_id"]] = (returns, positions)
         del training
     stage_data = load_stage(args.h5, STAGES["validation"], config.max_history, sorted(RAW_FIELDS),
-                            **({"include_accounting": True} if (config.validation_stability or config.reference_factor or config.validation_parameter_stability or config.exposure_residual_mode != "off" or config.horizon_diagnostics) else {}))
+                            **({"include_accounting": True} if (config.cross_regime_elites or config.validation_stability or config.reference_factor or config.validation_parameter_stability or config.exposure_residual_mode != "off" or config.horizon_diagnostics) else {}))
+    if config.cross_regime_elites:
+        selection_audit = _verified(run_dir / "search_research.json", "2025 elite-selection audit")
+        selected = selection_audit.get("cross_regime_selection", {})
+        if (selected.get("selection_fingerprint") != stage_data.fingerprint or
+                selected.get("selection_accounting_fingerprint") != stage_data.audit.get("accounting_fingerprint")):
+            raise ValueError("2025 selection data changed since elite promotion")
     styles = None
     if config.exposure_residual_mode != "off":
         from barra.crypto_barra_exposure import BarraConfig, build_barra_exposures
@@ -261,10 +306,24 @@ def _validate(args: argparse.Namespace) -> dict[str, Any]:
             run_dir,
             direction=candidate["direction"],
             n_groups=config.n_groups,
+            rebalance_days=config.hold_days,
             render_reports=config.render_reports,
         )
         metrics = result["metrics"]
         evidence = _validation_evidence(candidate, stage_data, config)
+        if config.cross_regime_elites:
+            from .cost_fitness import evaluate_dual_window, funding_adverse_evidence
+            three_day_values = evaluate_tree(
+                candidate["tree"], stage_data.features, stage_data.eligible
+            ).loc[stage_data.opens.index]
+            dual = evaluate_dual_window(
+                three_day_values, stage_data, config, candidate["direction"],
+                stage_data.stage.start, stage_data.stage.end)
+            evidence["three_day_accounts"] = {
+                "trading_net": dual["trading_net"]["metrics"],
+                "all_costs": dual["all_costs"]["metrics"],
+                "adverse_funding": funding_adverse_evidence(dual, config),
+            }
         validation_values = None
         if config.validation_stability:
             from .cost_fitness import validation_cost_stability
@@ -293,7 +352,7 @@ def _validate(args: argparse.Namespace) -> dict[str, Any]:
                 validation_values, stage_data, config, candidate["direction"]
             )
         if config.reference_factor or config.validation_parameter_stability:
-            from .incremental import incremental_evidence, parameter_stability
+            from .incremental import incremental_evidence, parameter_stability, similarity_evidence
             from .cost_fitness import evaluate_cost_window
             if config.reference_factor:
                 values = validation_values if validation_values is not None else evaluate_tree(candidate["tree"], stage_data.features, stage_data.eligible).loc[stage_data.opens.index]
@@ -301,11 +360,17 @@ def _validate(args: argparse.Namespace) -> dict[str, Any]:
                     values, stage_data, config, candidate["direction"], stage_data.stage.start,
                     stage_data.stage.end, include_positions=True)
                 best_quarter = (evidence.get("cost_stability") or {}).get("best_quarter")
-                evidence["incremental"] = incremental_evidence(
-                    returns, positions, stage_data, config,
-                    start=stage_data.stage.start, end=stage_data.stage.end,
-                    exclude_period=best_quarter,
-                )
+                if config.training_reference_objective == "similarity_only":
+                    evidence["reference_similarity"] = similarity_evidence(
+                        returns, positions, stage_data, config,
+                        start=stage_data.stage.start, end=stage_data.stage.end,
+                    )
+                else:
+                    evidence["incremental"] = incremental_evidence(
+                        returns, positions, stage_data, config,
+                        start=stage_data.stage.start, end=stage_data.stage.end,
+                        exclude_period=best_quarter,
+                    )
             if config.validation_parameter_stability:
                 evidence["parameter_stability"] = parameter_stability(
                     candidate["tree"], candidate["direction"], stage_data, config)
@@ -352,6 +417,7 @@ def _test(args: argparse.Namespace) -> dict[str, Any]:
             run_dir,
             direction=direction,
             n_groups=config.n_groups,
+            rebalance_days=config.hold_days,
             render_reports=config.render_reports,
         )
         return {

@@ -1,0 +1,76 @@
+{
+  "status": "complete",
+  "factor_source_sha256": "5531d5db74488a008472c8046a21ee3ade17d6fce89690e2df2feb55d96dc1a1",
+  "h5_sha256": "69bef113acf6cc9c96834d5a89326e6812334f91be877d854f91a4393b747ff3",
+  "signal_window": [
+    "2024-01-01",
+    "2026-09-27"
+  ],
+  "execution_tail_end": "2026-09-29",
+  "split_date": "2026-01-01",
+  "in_sample_ic": {
+    "ic_mean": 0.0491960820708733,
+    "rank_ic_mean": 0.06315317612278468,
+    "icir": 0.19217236463943885,
+    "annualized_icir": 3.6714478713249363,
+    "rank_icir": 0.23302789152044473,
+    "annualized_rank_icir": 4.451991616418366,
+    "t_stat": 5.188653845264849,
+    "p_value": 2.7494159371421745e-07,
+    "n_dates": 729
+  },
+  "out_of_sample_ic": {
+    "ic_mean": 0.022152269464289612,
+    "rank_ic_mean": 0.02077946645257978,
+    "icir": 0.12119745098904242,
+    "annualized_icir": 2.315474049968621,
+    "rank_icir": 0.1284875985936006,
+    "annualized_rank_icir": 2.4547521243921624,
+    "t_stat": 1.99147733456476,
+    "p_value": 0.04743961815527742,
+    "n_dates": 270
+  },
+  "in_sample_trading_net": {
+    "total_return": 1.5055162916146863,
+    "annual_return": 0.5828822734539314,
+    "volatility": 0.012470944616730017,
+    "annual_volatility": 0.2382570623638359,
+    "sharpe": 2.0474698651114043,
+    "max_drawdown": 0.12598821568487598,
+    "win_rate": 0.563013698630137,
+    "profit_loss_ratio": 1.0364488892955082,
+    "n_periods": 730,
+    "turnover": 0.18273569712356316
+  },
+  "out_of_sample_trading_net": {
+    "total_return": 0.16772052879844024,
+    "annual_return": 0.2322429014333569,
+    "volatility": 0.012056207307682889,
+    "annual_volatility": 0.23033351720000844,
+    "sharpe": 1.0215386998459817,
+    "max_drawdown": 0.15047775292857513,
+    "win_rate": 0.5129151291512916,
+    "profit_loss_ratio": 1.1075822829672604,
+    "n_periods": 271,
+    "turnover": 0.19907096480496314
+  },
+  "out_of_sample_all_costs": {
+    "total_return": 0.11256494686188656,
+    "annual_return": 0.15450003955018676,
+    "volatility": 0.012096104389792677,
+    "annual_volatility": 0.2310957498834585,
+    "sharpe": 0.7368945299049284,
+    "max_drawdown": 0.14912876707967698,
+    "win_rate": 0.4907749077490775,
+    "profit_loss_ratio": 1.1586467215474532,
+    "n_periods": 271,
+    "turnover": 0.19909811527356447
+  },
+  "gates": {
+    "rankic_same_sign": true,
+    "rankic_retention_at_least_half": false,
+    "trading_net_annual_positive": true
+  },
+  "oos_verified": false,
+  "report_path": "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/reports/superalpha_three_leg_20260930/SuperAlpha_GP_ThreeLeg_Factor_1d_95b80f50f9c7d263.html"
+}

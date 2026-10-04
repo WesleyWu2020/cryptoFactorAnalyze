@@ -1,12 +1,14 @@
 """Fixed-reference research on training/validation data, never test data."""
 from dataclasses import asdict, replace
+import hashlib
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from .config import STAGES
-from .expression import Node, expression_hash, history_days
+from .expression import Node, expression_hash, history_days, required_fields
 from .evaluator import evaluate_tree
 from .operators import MIN_OPERATOR_WINDOW
 from .selection import trading_similarity
@@ -40,7 +42,65 @@ def third_reference_tree():
     return tree
 
 
+def _gp_factor_library():
+    """Load every exported GP factor from verified manifests, without importing wrappers."""
+    from .artifacts import read_verified_manifest
+    from .export import (_existing_expression_hash, _existing_factor_direction,
+                         _node_from_payload, verify_export_runtime)
+
+    folder = Path(__file__).resolve().parent.parent / "factor_analyse/factor_mining/GP_Factor"
+    modules = {path.stem: path for path in folder.glob("GP_*.py")}
+    manifests = {path.name.removesuffix(".export_manifest.json"): path
+                 for path in folder.glob("GP_*.export_manifest.json")}
+    if not modules or modules.keys() != manifests.keys():
+        raise ValueError("GP_Factor requires a matching export manifest for every factor module")
+    records = []
+    for identifier in sorted(modules):
+        document = read_verified_manifest(manifests[identifier])
+        if document.get("identifier") != identifier:
+            raise ValueError(f"GP_Factor manifest identity mismatch: {identifier}")
+        verify_export_runtime(document.get("gp_semantics_version"),
+                              document.get("runtime_module_hashes", {}))
+        wrapper_hash = hashlib.sha256(modules[identifier].read_bytes()).hexdigest()
+        if document.get("wrapper_sha256") != wrapper_hash:
+            raise ValueError(f"GP_Factor wrapper hash mismatch: {identifier}")
+        tree = _node_from_payload(document.get("ast"))
+        full_hash = expression_hash(tree)
+        direction = document.get("factor_direction")
+        if (full_hash != document.get("expression_hash")
+                or identifier != f"GP_{full_hash[:16]}"
+                or type(direction) is not int or direction not in (-1, 1)
+                or _existing_expression_hash(modules[identifier]) != full_hash
+                or _existing_factor_direction(modules[identifier]) != direction
+                or sorted(required_fields(tree)) != document.get("data_needed")
+                or history_days(tree) != document.get("warmup_bars")
+                or document.get("group_tie_policy") != "symmetric_fractional"
+                or document.get("context_eligible") is not True):
+            raise ValueError(f"GP_Factor manifest formula or settings mismatch: {identifier}")
+        records.append((identifier, tree, direction, {
+            "identifier": identifier,
+            "expression_hash": full_hash,
+            "factor_direction": direction,
+            "manifest_sha256": document["sha256"],
+            "wrapper_sha256": wrapper_hash,
+        }))
+    return records
+
+
+def reference_library_snapshot(config):
+    """Bind one GP_Factor run to the exact modules and manifests it searched against."""
+    if config.reference_factor != "GP_Factor":
+        return None
+    records = _gp_factor_library()
+    if any(history_days(tree) > config.max_history for _, tree, _, _ in records):
+        raise ValueError("max_history cannot warm up every GP_Factor reference")
+    return {"reference_factor": "GP_Factor", "factors": [record[3] for record in records]}
+
+
 def reference_specs(config):
+    if config.reference_factor == "GP_Factor":
+        return [(identifier, tree, direction)
+                for identifier, tree, direction, _ in _gp_factor_library()]
     specs = [("064185107a8f267e", reference_tree(), -1)]
     if config.reference_factor in {
         "064185107a8f267e+a37c60cf4492e9f1",
@@ -59,9 +119,6 @@ def reference_evidence(data, config, *, start=None, end=None):
     from .cost_fitness import evaluate_cost_window
     if data.stage not in (STAGES["train"], STAGES["validation"]):
         raise ValueError("reference research only permits fixed train/validation stages")
-    specs = reference_specs(config)
-    if config.max_history < max(history_days(tree) for _, tree, _ in specs):
-        raise ValueError("max_history cannot warm up reference factors")
     start = pd.Timestamp(start) if start is not None else data.stage.start
     end = pd.Timestamp(end) if end is not None else data.stage.end
     if start < data.stage.start or end > data.stage.end or start > end:
@@ -69,6 +126,9 @@ def reference_evidence(data, config, *, start=None, end=None):
     key = (config.reference_factor, config.n_groups, data.stage, start, end,
            data.fingerprint, data.audit.get("accounting_fingerprint"))
     if key not in data.reference_evidence:
+        specs = reference_specs(config)
+        if config.max_history < max(history_days(tree) for _, tree, _ in specs):
+            raise ValueError("max_history cannot warm up reference factors")
         records = []
         for identifier, tree, direction in specs:
             values = evaluate_tree(tree, data.features, data.eligible).loc[data.opens.index]
@@ -89,6 +149,21 @@ def net_summary(returns):
     if summary["sharpe"] is None or summary["total_return"] is None:
         raise ValueError("undefined net Sharpe")
     return {k: summary[k] for k in ("total_return", "sharpe")}
+
+
+def similarity_evidence(returns, positions, data, config, *, start=None, end=None):
+    """Factor-library admission without making any portfolio allocation."""
+    references = reference_evidence(data, config, start=start, end=end)
+    comparisons = []
+    for record in references:
+        if not returns.index.equals(record["returns"].index):
+            raise ValueError("reference/candidate accounting calendars differ")
+        comparisons.append({"reference_id": record["reference_id"], **trading_similarity(
+            returns, record["returns"], positions, record["positions"], config)})
+    reasons = (["candidate too similar to fixed reference"]
+               if any(item["too_similar"] for item in comparisons) else [])
+    return {"reference_id": config.reference_factor, "comparisons": comparisons,
+            "passed": not reasons, "reasons": reasons, "mode": "similarity_only"}
 
 
 def incremental_evidence(

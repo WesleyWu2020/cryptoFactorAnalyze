@@ -64,8 +64,9 @@ CHUNK_SIZE = int(os.getenv("FACTOR_CHUNK_SIZE", "8"))
 
 META = {
     "factor_name": "crypto_alpha_basis_meanrev_1d",
+    "description": "crypto_alpha_basis_meanrev_1d",
     "author": "wesleywu",
-    "level": "minutes",
+    "level": "daily",
     "tag": "basis_meanrev",
     "category": "basis",
 }
@@ -73,8 +74,10 @@ META = {
 SETTING = {
     "data_needed": ["mark_close", "index_close"],
     "universe": "tradable_mask",
-    "pasteurization": True,
     "warmup_bars": WARMUP_BARS,
+    "preprocessing": "mad_rank",
+    "params": {},
+    "factor_direction": 1,  # 库内惯例默认值（原文件未标注方向）
 }
 
 

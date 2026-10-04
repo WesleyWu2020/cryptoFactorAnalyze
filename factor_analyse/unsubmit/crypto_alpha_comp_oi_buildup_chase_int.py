@@ -72,8 +72,9 @@ EPS = 1e-12
 
 META = {
     "factor_name": "crypto_alpha_comp_oi_buildup_chase_int",
+    "description": "crypto_alpha_comp_oi_buildup_chase_int",
     "author": "wesleywu",
-    "level": "minutes",
+    "level": "daily",
     "tag": "comp_oi_buildup_chase",
     "category": "positioning",
 }
@@ -81,8 +82,10 @@ META = {
 SETTING = {
     "data_needed": ["open_interest", "close", "mark_close"],
     "universe": "tradable_mask",
-    "pasteurization": True,
     "warmup_bars": WARMUP_BARS,
+    "preprocessing": "mad_rank",
+    "params": {},
+    "factor_direction": 1,  # 库内惯例默认值（原文件未标注方向）
 }
 
 

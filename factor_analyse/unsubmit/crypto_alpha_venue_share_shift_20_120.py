@@ -60,8 +60,9 @@ EPS = 1e-12
 
 META = {
     "factor_name": "crypto_alpha_venue_share_shift_20_120",
+    "description": "crypto_alpha_venue_share_shift_20_120",
     "author": "wesleywu",
-    "level": "minutes",
+    "level": "daily",
     "tag": "venue_share_shift",
     "category": "sentiment",
 }
@@ -69,8 +70,10 @@ META = {
 SETTING = {
     "data_needed": ["dollar_volume", "xbinance_quote_volume", "close"],
     "universe": "tradable_mask",
-    "pasteurization": True,
     "warmup_bars": WARMUP_BARS,
+    "preprocessing": "mad_rank",
+    "params": {},
+    "factor_direction": 1,  # 库内惯例默认值（原文件未标注方向）
 }
 
 

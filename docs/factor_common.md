@@ -148,6 +148,80 @@ def calc_factor(data_ctx):
   forward returns are evaluation-only labels: they feed IC/group-return
   statistics and never enter factor construction, grouping, or trading.
 
+### Five-minute inputs with daily outputs
+
+The framework can read local five-minute Parquet using
+`SETTING["data_frequency"] = "5m"`. Its output and accounting remain daily:
+`META.level`, optional `META.frequency` and `SETTING.frequency` still mean
+**output** frequency and must stay `"daily"`. Existing daily modules need no
+setting change. A five-minute module uses the same field names (`open`,
+`close`, `quote_volume`, etc.), but its context matrices have five-minute
+**open timestamps**, rather than daily dates. Funding and `close_time` are
+not five-minute signal fields.
+
+```python
+manager = FactorManager(intraday_dir="data/crypto_quant_5m")
+# Creates a daily first-hour example; never overwrites an existing module:
+manager.create_template("my_first_hour_factor", data_frequency="5m")
+print(manager.dp.list_datas(data_frequency="5m"))
+
+SETTING = {
+    "data_needed": ["open", "close"], "data_frequency": "5m",
+    "intraday_window_minutes": 60,  # UTC [00:00, 01:00); default is 1440
+    "universe": "historical_top50", "warmup_bars": 0,
+    "preprocessing": "none", "params": {}, "factor_direction": 1,
+}
+```
+
+`warmup_bars` always counts **calendar days**, including for five-minute
+inputs. Windows must be a multiple of five minutes from 5 through 1440;
+the provider retains that initial UTC window on every requested day. It
+reads `<intraday_dir>/klines/<symbol>/<YYYY-MM>.parquet` and defaults to
+`crypto_quant_5m` beside the configured H5. Missing symbol/month files,
+missing bars, invalid price observations and unfinished bars stay NaN.
+An absent data directory raises an error. Symbol-days in
+`quality_exclusions.json` are masked before formula evaluation. Calendar
+positions are preserved and no prices are filled. All input fields are
+loaded together; cache hashing and source-stat guards cover the actual
+inputs, the Parquet partitions and the exclusion file. Cutoff replays use
+the same configured intraday directory and truncate both market history
+and historical membership. A cutoff is an inclusive UTC *day*, not a
+within-day trading cutoff.
+
+The supplied `First_Hour_Momentum_Factor.py` computes
+`close[D 00:55] / open[D 00:00] - 1` only when all twelve first-hour open
+and close observations are present. It returns a complete daily grid and
+the framework applies D's effective historical_top50 membership. The
+formula has no time shift, smoothing or fitted parameters.
+
+| Step | UTC timestamp for signal day D |
+| --- | --- |
+| Observations | Twelve bars opening at D 00:00, 00:05, ..., 00:55 |
+| Signal observable | D 01:00 (last close_time is D 00:59:59.999) |
+| Output date | D 00:00, a daily signal label |
+| Existing framework entry | D+1 00:00 open |
+| One-day label / exit | D+2 00:00 open |
+
+UTC 00:00–01:00 is Asia/Shanghai 08:00–09:00. Do not shift the output to
+D+1: the framework already delays execution. The saved daily timestamp
+labels the signal day; it does not claim the signal was observable at D
+00:00. This example tests five-minute **inputs** within the daily pipeline;
+it does not simulate a trade at D 01:00 or five-minute rebalancing. A
+bounded compatibility report is not evidence of stable alpha.
+
+```bash
+./.venv/bin/python factor_analyse/main.py \
+  factor_analyse/factor_mining/First_Hour_Momentum_Factor.py 1 \
+  --groups 5 --start 2024-01-02 --end 2024-03-31
+# Optional: --intraday-dir /absolute/path/to/crypto_quant_5m
+```
+
+Both usage notebooks include this example; the template notebook selects
+it by default and preserves kernel reload safeguards. Environment overrides
+are `FACTOR_COMMON_INTRADAY_DIR`, `FACTOR_COMMON_H5`, `FACTOR_COMMON_START`,
+`FACTOR_COMMON_END`, `FACTOR_COMMON_OUTPUT_DIR`; the template notebook also
+accepts `FACTOR_COMMON_FACTOR`.
+
 ## Artifact schemas
 
 All artifacts live under `base_dir` (default `data/factor_results/`) as

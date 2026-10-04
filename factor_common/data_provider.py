@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from datetime import date
+import json
 from pathlib import Path
 from typing import Iterable
 
+import numpy as np
 import pandas as pd
 
 from data.crypto_quant.panel import annotate_funding_prices
@@ -41,6 +43,7 @@ FUNDING_FIELDS = (
 # (mean of the day's funding settlement events). Exposed as a regular
 # get_single_data field named "funding" for daily factor modules.
 FUNDING_DAILY_FIELDS = ("funding",)
+INTRADAY_FIELDS = tuple(field for field in MARKET_FIELDS if field != "close_time")
 
 
 def _normalized_day(value: date | str | pd.Timestamp) -> pd.Timestamp:
@@ -96,8 +99,11 @@ class DataProvider:
     panel schema does not carry the corresponding quality flag.
     """
 
-    def __init__(self, path: str | Path, *, as_of: date | str | pd.Timestamp | None = None):
+    def __init__(self, path: str | Path, *, as_of: date | str | pd.Timestamp | None = None,
+                 intraday_dir: str | Path | None = None):
         self.path = Path(path)
+        self.intraday_dir = (Path(intraday_dir) if intraday_dir is not None
+                             else self.path.parent / "crypto_quant_5m")
         self._as_of = _normalized_day(as_of) if as_of is not None else None
         self._store = CryptoQuantStore(self.path)
         if self._as_of is not None:
@@ -122,9 +128,95 @@ class DataProvider:
             universe_symbols = set()
         self._symbols = tuple(sorted(market_symbols | universe_symbols))
 
-    def list_datas(self) -> list[str]:
-        """List supported daily fields (klines_daily schema names plus "funding")."""
+    def list_datas(self, *, data_frequency="daily") -> list[str]:
+        """List fields for daily H5 inputs or five-minute Parquet inputs."""
+        if data_frequency == "5m":
+            return list(INTRADAY_FIELDS)
+        if data_frequency != "daily":
+            raise ValueError("data_frequency must be 'daily' or '5m'")
         return list(MARKET_FIELDS) + list(FUNDING_DAILY_FIELDS)
+
+    def intraday_source_paths(self, *, start, end) -> list[Path]:
+        """Input files/directories for guards, including newly created sources."""
+        if not (self.intraday_dir / "klines").is_dir():
+            raise FileNotFoundError(f"five-minute data directory is missing: {self.intraday_dir}")
+        first, last = _requested_range(start, end, self._as_of)
+        paths = [self.intraday_dir, self.intraday_dir / "klines"]
+        if first <= last:
+            for symbol in self.symbols:
+                directory = self.intraday_dir / "klines" / symbol
+                if directory.is_dir():
+                    paths.append(directory)
+            for month in pd.period_range(first, last, freq="M"):
+                for symbol in self.symbols:
+                    path = self.intraday_dir / "klines" / symbol / f"{month}.parquet"
+                    if path.is_file():
+                        paths.append(path)
+        exclusions = self.intraday_dir / "quality_exclusions.json"
+        if exclusions.is_file():
+            paths.append(exclusions)
+        return paths
+
+    def get_intraday_data(self, fields, *, start, end, window_minutes=1440) -> dict[str, pd.DataFrame]:
+        """Batch-read closed five-minute bars, preserving gaps on a UTC grid.
+
+        start/end and as_of are inclusive UTC *days*, just as daily reads.
+        window_minutes keeps [00:00, window end) on each day. Open timestamps
+        label observations; close_time must be the end of that exact bar.
+        Excluded symbol-days are masked before any formula or input hashing.
+        """
+        fields = list(fields)
+        if not fields or len(set(fields)) != len(fields) or set(fields) - set(INTRADAY_FIELDS):
+            raise ValueError(f"unsupported five-minute fields: {fields}")
+        if (isinstance(window_minutes, bool) or not isinstance(window_minutes, int)
+                or window_minutes < 5 or window_minutes > 1440 or window_minutes % 5):
+            raise ValueError("window_minutes must be a multiple of 5 between 5 and 1440")
+        days = self._calendar(start, end)
+        offsets = pd.timedelta_range(start="0min", periods=window_minutes // 5, freq="5min")
+        index = pd.DatetimeIndex(
+            (days.to_numpy()[:, None] + offsets.to_numpy()).reshape(-1), name="date"
+        ).as_unit("ns")
+        paths = self.intraday_source_paths(start=start, end=end)
+        pieces = []
+        if len(days):
+            cutoff = days[-1] + pd.Timedelta(days=1) - pd.Timedelta(nanoseconds=1)
+            for path in paths:
+                if path.suffix != ".parquet":
+                    continue
+                bars = pd.read_parquet(path, columns=["date", "close_time", *fields], filters=[
+                    ("date", ">=", days[0]), ("date", "<", days[-1] + pd.Timedelta(days=1)),
+                ])
+                bars["date"] = pd.to_datetime(bars["date"], utc=True).dt.tz_localize(None)
+                bars["close_time"] = pd.to_datetime(bars["close_time"], utc=True).dt.tz_localize(None)
+                bars = bars[bars.date.isin(index)].copy()
+                if bars.date.duplicated().any():
+                    raise ValueError(f"duplicate five-minute open timestamps: {path}")
+                expected_close = bars.date + pd.Timedelta(minutes=5, milliseconds=-1)
+                bars = bars[bars.close_time.eq(expected_close) & bars.close_time.le(cutoff)].copy()
+                bars["instrument"] = path.parent.name
+                for field in fields:
+                    bars[field] = pd.to_numeric(bars[field], errors="raise").replace([np.inf, -np.inf], np.nan)
+                    if field in {"open", "high", "low", "close"}:
+                        bars[field] = bars[field].where(bars[field] > 0)
+                pieces.append(bars)
+        history = pd.concat(pieces, ignore_index=True) if pieces else pd.DataFrame()
+        result = {}
+        for field in fields:
+            if history.empty:
+                matrix = pd.DataFrame(index=index, columns=self.symbols, dtype="float64")
+            else:
+                matrix = history.pivot(index="date", columns="instrument", values=field)
+                matrix = matrix.reindex(index=index, columns=self.symbols).astype("float64")
+            matrix.index.name, matrix.columns.name = "date", None
+            result[field] = matrix
+        exclusions = self.intraday_dir / "quality_exclusions.json"
+        if exclusions.is_file():
+            for entry in json.loads(exclusions.read_text(encoding="utf-8")):
+                symbol, day = entry["symbol"], _normalized_day(entry["date"])
+                if symbol in self.symbols and day in days:
+                    for matrix in result.values():
+                        matrix.loc[matrix.index.normalize() == day, symbol] = np.nan
+        return result
 
     def get_time_range(self) -> tuple[pd.Timestamp | None, pd.Timestamp | None]:
         if self._as_of is not None:

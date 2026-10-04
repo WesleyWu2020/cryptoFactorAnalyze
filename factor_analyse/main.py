@@ -63,6 +63,8 @@ def build_parser():
     parser.add_argument("--start", default=None, help="信号开始日期 YYYY-MM-DD")
     parser.add_argument("--end", default=None, help="信号结束日期 YYYY-MM-DD")
     parser.add_argument("--h5-path", default=None, help="CryptoQuant H5 数据文件路径")
+    parser.add_argument("--intraday-dir", default=None,
+                        help="5分钟Parquet目录（默认H5同目录下的crypto_quant_5m）")
     parser.add_argument(
         "--output-dir", default=None,
         help="报告与运行产物输出目录（默认 reports/ 与 data/factor_results/）",
@@ -110,6 +112,7 @@ def main(argv=None):
     output_dir = Path(args.output_dir) if args.output_dir else None
     manager = FactorManager(
         h5_path=args.h5_path,
+        intraday_dir=args.intraday_dir,
         base_dir=(output_dir / "factor_results") if output_dir else None,
         reports_dir=output_dir,
     )

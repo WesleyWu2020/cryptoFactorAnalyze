@@ -53,12 +53,26 @@ oos_ls = perf["scenarios"]["trading_net"]["out_of_sample"]
 - 相关性门控在 IS 阶段做即可（换皮判断与样本段无关）；全样本归档时复核一次
 - 三段评估在同一轮迭代里共用一条 ITER_NOTE
 
+### 探针也是 IS 研究暴露
+
+`tmp/` 脚本、notebook 或交互命令只要读取未来收益、IC、条件收益来选择/淘汰
+候选，就计入 `label_looks`，即使 `formal_is_evaluations=0`。两个计数分开报告；
+标签资格及旧结论复核见 `hypothesis-engine.md`。正式 `make_labels` 使用
+`open[t+1+rebalance_days]/open[t+1]-1`；其它收益标签的探针仅作诊断线索，
+不能用本节正式阈值作“决定性”否决。只看信号公式、可用字段、样本支持或
+无收益标签的排序恒等不消耗 label_looks。
+
 ## 3. 两级接受判定
 
 ### 第一级：IS 门槛（挖掘阶段的 accept/reject）
 
-IS 评估必须过 SKILL.md"接受门槛"全部硬门槛（`trading_net` 口径）。
+完整 IS 评估必须过 SKILL.md"接受门槛"全部硬门槛（`trading_net` 口径）。
 任一 FAIL → 本轮 REJECTED，回滚，**不看 OOS**。
+上述接受判定针对主候选；事前登记的机制对照仅在 IS 完成，记 DIAGNOSTIC_ONLY，
+即使指标通过也不自动验证或成为 best，不能用对照名义多次看 OOS。
+只算 IC 或条件收益的探针不具备完整接受/拒绝资格，保留为 DIAGNOSTIC_ONLY，
+通过相同标签和有限预算筛选出正式候选后再运行完整 IS；先验设计淘汰只覆盖
+经证明等价的表达式，不从一次数学恒等或标签不一致的探针关闭整个方向。
 
 ### 第二级：OOS 验证门（IS 通过后一次性验证）
 
@@ -89,7 +103,9 @@ IS 评估必须过 SKILL.md"接受门槛"全部硬门槛（`trading_net` 口径�
    重新挖"，不是"微调一下再跑 OOS 看看"
 3. **OOS 验证预算**：同一因子谱系（同一 semantic_key 及其 mutate 后代）
    OOS_REJECT 累计 ≥3 次 → 该谱系冻结，转 explore 新方向。OOS 每多看一次，
-   它的信息就漏进决策一次，预算必须有限
+   它的信息就漏进决策一次，预算必须有限。此处冻结只表示验证分支停止，
+   不能用于宣称经济机制/字段已穷尽；新名词或机制叙事不重置既有测试集暴露。
+   新关系的来源与诊断只允许 IS 或先验，不能由 OOS 表现反推选题
 4. **禁止挪切分点 / 换 OOS 区间**：包括"2026 年太特殊，换 2025H2~2026H1 试试"
 5. **禁止偷看 GA 的 frozen test**：`Genetic_Algorithm` 的 test 段（2026+）与本
    skill 的 OOS 是同一段；那边 freeze 之前的任何 test 结果都不能拿来做本
@@ -102,7 +118,9 @@ IS 评估必须过 SKILL.md"接受门槛"全部硬门槛（`trading_net` 口径�
 ## 5. 日志记录约定
 
 - 本仓库没有 eval 自动落 jsonl 的机制；每轮把 IS（及可能的 OOS）关键指标手工
-  抄进 `outputs/factor_mine_semantic_log.jsonl`（格式见 semantic-memory.md）
+  抄进 `outputs/factor_mine_semantic_log.jsonl`（格式见 semantic-memory.md），
+  同时记 assessment_basis、label_contract、formal_is_evaluations、label_looks；
+  旧记录缺失这些字段时不得推定为零
 - 语义日志的 `decision_class` 含 `OOS_REJECT`（实现有效、IS 过门槛、
   OOS 验证失败）；metrics 字段抄 IS 段的，`conclusion` 里写 OOS 关键数字
   （如 "IS RankIC 0.021 → OOS 0.006，衰减 71%，谱系预算剩 1 次"）

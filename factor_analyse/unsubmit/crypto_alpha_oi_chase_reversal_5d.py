@@ -62,8 +62,9 @@ CHUNK_SIZE = int(os.getenv("FACTOR_CHUNK_SIZE", "8"))
 
 META = {
     "factor_name": "crypto_alpha_oi_chase_reversal_5d",
+    "description": "crypto_alpha_oi_chase_reversal_5d",
     "author": "wesleywu",
-    "level": "minutes",
+    "level": "daily",
     "tag": "oi_chase_reversal",
     "category": "positioning",
 }
@@ -71,8 +72,10 @@ META = {
 SETTING = {
     "data_needed": ["open_interest", "close", "mark_close"],
     "universe": "tradable_mask",
-    "pasteurization": True,
     "warmup_bars": WARMUP_BARS,
+    "preprocessing": "mad_rank",
+    "params": {},
+    "factor_direction": 1,  # 库内惯例默认值（原文件未标注方向）
 }
 
 

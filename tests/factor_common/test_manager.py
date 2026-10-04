@@ -644,9 +644,9 @@ def test_cutoff_check_uses_tighter_of_internal_and_manager_cutoffs(
     recorded = []
     original_provider = manager_module.DataProvider
 
-    def recording_provider(path, as_of=None):
+    def recording_provider(path, as_of=None, **kwargs):
         recorded.append(pd.Timestamp(as_of))
-        return original_provider(path, as_of=as_of)
+        return original_provider(path, as_of=as_of, **kwargs)
 
     monkeypatch.setattr(manager_module, "DataProvider", recording_provider)
     # Deliberately evaluate cutoffs beyond the manager cutoff (end-1 = 01-09):

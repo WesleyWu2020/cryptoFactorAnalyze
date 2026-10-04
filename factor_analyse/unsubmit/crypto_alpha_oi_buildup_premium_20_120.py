@@ -63,8 +63,9 @@ EPS = 1e-12
 
 META = {
     "factor_name": "crypto_alpha_oi_buildup_premium_20_120",
+    "description": "crypto_alpha_oi_buildup_premium_20_120",
     "author": "wesleywu",
-    "level": "minutes",
+    "level": "daily",
     "tag": "oi_buildup_premium",
     "category": "positioning",
 }
@@ -72,8 +73,10 @@ META = {
 SETTING = {
     "data_needed": ["open_interest", "close"],
     "universe": "tradable_mask",
-    "pasteurization": True,
     "warmup_bars": WARMUP_BARS,
+    "preprocessing": "mad_rank",
+    "params": {},
+    "factor_direction": 1,  # 库内惯例默认值（原文件未标注方向）
 }
 
 

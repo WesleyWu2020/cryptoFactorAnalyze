@@ -53,14 +53,18 @@ def fetch_exchange_info(client: JsonHttpClient, fetched_at: pd.Timestamp | None 
 
 def _normalize_klines(rows: list[list[Any]], symbol: str) -> pd.DataFrame:
     columns = ["date", "symbol", "open", "high", "low", "close", "volume", "close_time", "quote_volume", "trade_count", "taker_buy_base_volume", "taker_buy_quote_volume"]
-    normalized = []
-    for row in rows:
-        normalized.append([
-            _datetime_from_ms(row[0]), symbol, float(row[1]), float(row[2]), float(row[3]), float(row[4]), float(row[5]),
-            _datetime_from_ms(row[6]), float(row[7]), int(row[8]), float(row[9]), float(row[10]),
-        ])
+    if rows:
+        normalized = pd.DataFrame(rows).iloc[:, :11]
+        normalized.columns = [c for c in columns if c != "symbol"]
+        for column in ("date", "close_time"):
+            normalized[column] = pd.to_datetime(
+                pd.to_numeric(normalized[column], errors="raise"), unit="ms", utc=True
+            ).dt.tz_localize(None)
+        normalized.insert(1, "symbol", symbol)
+    else:
+        normalized = pd.DataFrame(columns=columns)
     return _cast_columns(
-        pd.DataFrame(normalized, columns=columns),
+        normalized,
         {
             "date": "datetime64[ns]", "close_time": "datetime64[ns]",
             "open": "float64", "high": "float64", "low": "float64",

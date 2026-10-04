@@ -11,7 +11,7 @@ from typing import Any
 
 import pandas as pd
 
-from .data_provider import FUNDING_DAILY_FIELDS, MARKET_FIELDS
+from .data_provider import FUNDING_DAILY_FIELDS, INTRADAY_FIELDS, MARKET_FIELDS
 from .definitions import FactorSpec
 
 
@@ -25,7 +25,7 @@ _SETTING_FIELDS = (
     "params",
     "factor_direction",
 )
-_OPTIONAL_SETTING_FIELDS = ("context_eligible", "group_tie_policy")
+_OPTIONAL_SETTING_FIELDS = ("context_eligible", "group_tie_policy", "data_frequency", "intraday_window_minutes")
 _RESERVED_CONTEXT_KEYS = frozenset({"__eligible__"})
 _SUPPORTED_PREPROCESSING = frozenset({"none", "mad_rank"})
 _SUPPORTED_FIELDS = frozenset(MARKET_FIELDS) | frozenset(FUNDING_DAILY_FIELDS)
@@ -126,6 +126,18 @@ def _validate_settings(setting: dict[str, Any]) -> None:
         raise ValueError(
             f"Only daily formula frequency is supported; SETTING.frequency={setting['frequency']!r}"
         )
+    data_frequency = setting.get("data_frequency", "daily")
+    if data_frequency not in {"daily", "5m"}:
+        raise ValueError("SETTING.data_frequency must be 'daily' or '5m'")
+    if data_frequency == "5m":
+        unsupported = sorted(set(data_needed) - set(INTRADAY_FIELDS))
+        if unsupported:
+            raise ValueError(f"unsupported five-minute input field(s): {unsupported}")
+    if "intraday_window_minutes" in setting:
+        window = setting["intraday_window_minutes"]
+        if (data_frequency != "5m" or isinstance(window, bool) or not isinstance(window, int)
+                or window < 5 or window > 1440 or window % 5):
+            raise ValueError("SETTING.intraday_window_minutes requires 5m data and a multiple of 5 in [5, 1440]")
 
 
 def _load_module(path: Path, factor_id: str, source_sha256: str, source: bytes) -> ModuleType:
@@ -199,7 +211,7 @@ def validate_factor_output(output: pd.DataFrame) -> pd.DataFrame:
     return output
 
 
-def create_template(factor_name: str, directory: str | Path = ".") -> Path:
+def create_template(factor_name: str, directory: str | Path = ".", *, data_frequency="daily") -> Path:
     """Create a daily regular-factor module without overwriting a file."""
 
     factor_name = _validate_identifier(factor_name)
@@ -207,7 +219,10 @@ def create_template(factor_name: str, directory: str | Path = ".") -> Path:
     if not target_directory.is_dir():
         raise ValueError(f"template directory is not an existing directory: {directory}")
     target = target_directory / f"{factor_name}.py"
-    template_path = Path(__file__).with_name("templates") / "regular_daily.py.tmpl"
+    if data_frequency not in {"daily", "5m"}:
+        raise ValueError("data_frequency must be 'daily' or '5m'")
+    template_name = "regular_daily_from_5m.py.tmpl" if data_frequency == "5m" else "regular_daily.py.tmpl"
+    template_path = Path(__file__).with_name("templates") / template_name
     content = template_path.read_text(encoding="utf-8").replace("example_momentum", factor_name)
     try:
         with target.open("x", encoding="utf-8") as handle:

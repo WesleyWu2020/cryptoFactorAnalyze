@@ -3,6 +3,10 @@
 > SEMANTIC_PLAN 与 semantic_key 的唯一合法词源。**只允许用这里的 id**，
 > 自由文本 id 会让 semantic_key 失去去重和血缘意义。
 > 因子族与数据可得性见 `factor-families.md`；本表按五维重述。
+> 本表是表达登记表，不是完整经济机制空间。先按 `research-frontier.md` 形成关系，
+> 再映射/登记词条；不得由词条全被尝试或字段重复推出“经济机制已穷尽”。
+> 下表中的行为叙事均是待验证解释，不能把日频代理自动当作参与者身份、真实采用、
+> 库存、持仓或强平的直接观测；运行前须在机制卡中逐项限定。
 
 ## 组合规则
 
@@ -10,8 +14,9 @@
 - semantic_key 格式：`event | context | quality1+quality2（排序）| direction | output`，
   无 context / quality 记 `-`，例：`vol_spike | funding_crowding | volume_confirm | reversal | rank`
 - **compose_factor 例外**：组合 ≥2 个事件源时，Event 位写 `eventA+eventB`（排序），
-  各成分的 qualities 合并（排序、去重，仍 ≤3 个核心）；compose 的 Direction/Output
-  必须各成分一致，不一致说明组合假设本身没想清楚
+  各成分的 qualities 合并（排序、去重，仍 ≤3 个核心）。事件×状态可直接将状态写
+  Context；Direction/Output 描述最终分数，不要求状态本身有 alpha 或各成分方向一致。
+  机制身份由机制卡另记，semantic_key 相同/不同均不自动证明经济关系相同/不同
 - 每个 id 标注数据层：**T1=日频 OHLCV/quote_volume；T2=trade_count/taker_buy_*；
   T3=funding**（口径见 factor-families.md）
 
@@ -141,7 +146,8 @@
 新 idea 需要新词时，**必须同时满足**才允许加词，且与本 skill 的改动同轮完成：
 
 1. 数据可得性已确认（属于 T1/T2/T3 哪一层，字段须在 `DataProvider.list_datas()` 里）
-2. 写出一句话机制含义（加进对应表）
+2. 写出可观测定义及代理局限（加进对应表），在机制卡写新增区分性预测；不靠新名词冒充新机制
 3. 确认不是已有 id 的别名/换皮（如 `momentum_burst` ≈ `large_move` 就不加）
 
 禁止：为单个因子临时造词不入表——下一次 semantic_key 对比立刻失效。
+缺少合适 id 时按以上规则补登记；已有词表不能成为拒绝有依据新关系的理由。

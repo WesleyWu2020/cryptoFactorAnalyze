@@ -2,10 +2,10 @@
 
 A replay exports the candidate's wrapper under the run directory, then runs
 the standard ``FactorManager`` evaluation with the manager knowledge cutoff
-pinned at ``stage.end`` and the signal window ``[stage.start,
-stage.signal_end]`` — the two-day execution tail lands exactly on the stage
-end, so no read can cross the stage boundary. The replay profile is the
-resolved ``perp_1d`` profile with ``rebalance_days=1``, configured ``n_groups``, the
+pinned at ``stage.end`` and the signal window ending
+``1 + rebalance_days`` before the stage end. This leaves the full execution
+tail inside the bounded stage. The replay profile is the resolved ``perp_1d``
+profile with the requested ``rebalance_days``, configured ``n_groups``, the
 fixed training direction, fees 0.0005, slippage 0.001, strict funding, and
 unit gross exposure; the framework's 50/50 long-short weights and accounting
 are used unchanged.
@@ -68,6 +68,7 @@ def replay(
     *,
     direction: int,
     n_groups: int = 10,
+    rebalance_days: int = 1,
     render_reports: bool = True,
     reports_dir: str | Path | None = None,
 ) -> dict[str, Any]:
@@ -90,6 +91,7 @@ def replay(
         **_REPLAY_OVERRIDES,
         "factor_direction": direction,
         "n_groups": n_groups,
+        "rebalance_days": rebalance_days,
     }
     profile = resolve_profile("perp_1d", overrides)
     if profile.gross_exposure != 1.0 or profile.funding_price_mode != "strict":
@@ -115,7 +117,7 @@ def replay(
         str(exported.path),
         params={
             "start": stage.start,
-            "end": stage.signal_end,
+            "end": stage.end - pd.Timedelta(days=1 + rebalance_days),
             **overrides,
         },
         plot=False,
@@ -178,7 +180,7 @@ def replay(
                 "name": stage.name,
                 "start": _iso(stage.start),
                 "end": _iso(stage.end),
-                "signal_end": _iso(stage.signal_end),
+                "signal_end": _iso(stage.end - pd.Timedelta(days=1 + rebalance_days)),
             },
             "identifier": exported.identifier,
             "expression_hash": exported.expression_hash,

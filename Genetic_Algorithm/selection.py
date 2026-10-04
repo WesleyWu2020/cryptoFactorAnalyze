@@ -320,7 +320,7 @@ def deduplicate_training(
             else:
                 comparisons.append(Comparison(candidate_id, reference_id, common_days, mean_abs, True))
 
-        if _value(config, "family_diversity", False):
+        if _value(config, "family_diversity", False) and not _value(config, "quality_diversity_elites", False):
             tree = candidate["tree"] if isinstance(candidate, Mapping) else candidate.tree
             families = expression_families(tree)
             # Balance the shortlist too: otherwise a global top-20 cap could
@@ -413,7 +413,32 @@ def select_validation(
                     failures.append(
                         f"all_costs Sharpe is not greater than {minimum_sharpe:g}"
                     )
-            for enabled, key in (("reference_factor", "incremental"),
+            if _value(config, "cross_regime_elites", False):
+                accounts = result.get("three_day_accounts", {})
+                trading = accounts.get("trading_net", {}) if isinstance(accounts, Mapping) else {}
+                adverse = accounts.get("adverse_funding", {}) if isinstance(accounts, Mapping) else {}
+                if ((_finite(trading.get("total_return")) or 0.0) <= 0 or
+                        (_finite(trading.get("sharpe")) or 0.0) <= _value(config, "min_trading_net_sharpe", 0.0)):
+                    failures.append("2025 3-day trading-net edge is insufficient")
+                if adverse.get("passed") is not True:
+                    failures.append("2025 adverse-funding loss exceeds limit")
+            if _value(config, "signal_breadth_gate", False):
+                breadth = result.get("signal_breadth")
+                if not isinstance(breadth, Mapping) or breadth.get("passed") is not True:
+                    failures.append("validation signal tie concentration or net-side breadth fails")
+            interval = _value(config, "required_execution_interval", None)
+            if interval is not None:
+                horizon = result.get("horizon_execution")
+                executions = horizon.get("execution", {}) if isinstance(horizon, Mapping) else {}
+                execution = executions.get(str(interval)) if isinstance(executions, Mapping) else None
+                if (not isinstance(execution, Mapping)
+                        or execution.get("status") != "complete"
+                        or (_finite(execution.get("net_total_return")) or 0.0) <= 0
+                        or (_finite(execution.get("ledger_net_sharpe")) or 0.0) <= 0):
+                    failures.append(f"{interval}-day validation execution net return or Sharpe is not positive")
+            reference_key = ("reference_similarity" if _value(config, "training_reference_objective", "similarity_penalty")
+                             == "similarity_only" else "incremental")
+            for enabled, key in (("reference_factor", reference_key),
                                  ("validation_parameter_stability", "parameter_stability")):
                 if _value(config, enabled, False):
                     check = result.get(key)
@@ -437,7 +462,9 @@ def select_validation(
             reasons[candidate_id] = (*reasons.get(candidate_id, ()), *failures)
         else:
             accepted.append((candidate, result))
-    accepted.sort(key=lambda pair: (
+    accepted.sort(key=(lambda pair: (
+        _candidate_score(pair[0])[1], _candidate_score(pair[0])[0], *_candidate_score(pair[0])[2:],
+    )) if _value(config, "quality_diversity_elites", False) else lambda pair: (
         -float(pair[1]["net_sharpe"]), float(pair[1].get("turnover", float("inf"))),
         int(pair[0].get("complexity", 0) if isinstance(pair[0], Mapping) else getattr(pair[0], "complexity", 0)),
         _candidate_id(pair[0]),
@@ -447,7 +474,7 @@ def select_validation(
     for candidate, _ in accepted:
         candidate_id = _candidate_id(candidate)
         failures = []
-        if _value(config, "family_diversity", False):
+        if _value(config, "family_diversity", False) and not _value(config, "quality_diversity_elites", False):
             tree = candidate["tree"] if isinstance(candidate, Mapping) else candidate.tree
             for family in sorted(expression_families(tree)):
                 count = sum(family in expression_families(c["tree"] if isinstance(c, Mapping) else c.tree) for c in diversified)

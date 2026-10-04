@@ -111,9 +111,29 @@ class SearchConfig:
     behavior_diversity: bool = False
     behavior_cell_capacity: int = 2
     layered_elites: bool = False
+    quality_diversity_elites: bool = False
     exploration_fraction: float = 0.30
     dsr_diagnostics: bool = False
     dsr_effective_trials: tuple[int, ...] = (1, 10, 100)
+    robust_net_objective: bool = False
+    net_lcb_z: float = 1.0
+    net_hac_lags: int = 10
+    parameter_plateau_fitness: bool = False
+    adaptive_variation: bool = False
+    stagnation_patience: int = 3
+    early_stop_patience: int = 8
+    signal_breadth_gate: bool = False
+    max_dominant_tie_fraction: float = 0.4
+    min_signal_breadth_day_fraction: float = 0.8
+    min_net_side_multiple: float = 0.5
+    max_net_side_multiple: float = 1.5
+    min_net_gross_fraction: float = 0.8
+    required_execution_interval: int | None = None
+    cross_regime_elites: bool = False
+    min_regime_positive_fraction: float = 0.5
+    max_regime_state_loss: float = 0.10
+    min_trading_net_sharpe: float = 0.0
+    max_adverse_funding_loss: float = 0.10
 
     def __init__(self, **overrides: Any) -> None:
         unknown = set(overrides) - set(self.__dataclass_fields__)
@@ -131,8 +151,27 @@ class SearchConfig:
         self._validate()
 
     def _validate(self) -> None:
+        for name in ("robust_net_objective", "parameter_plateau_fitness", "adaptive_variation",
+                     "signal_breadth_gate", "cross_regime_elites"):
+            if type(getattr(self, name)) is not bool:
+                raise TypeError(f"{name} must be boolean")
+        for name in ("net_hac_lags", "stagnation_patience", "early_stop_patience"):
+            if type(getattr(self, name)) is not int or getattr(self, name) < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        if type(self.net_lcb_z) is not float or not math.isfinite(self.net_lcb_z) or self.net_lcb_z <= 0:
+            raise ValueError("net_lcb_z must be a positive finite float")
+        if self.robust_net_objective and (self.fitness_mode != "all_costs_sharpe"
+                                         or self.stability_mode != "continuous_leave_best_out"):
+            raise ValueError("robust_net_objective requires continuous all_costs fitness")
+        if self.parameter_plateau_fitness and (not self.robust_net_objective
+                                              or not self.quality_diversity_elites):
+            raise ValueError("parameter_plateau_fitness requires robust checked quality-diversity elites")
+        if self.adaptive_variation and (not self.layered_elites or not self.structured_mutation
+                                       or not self.semantic_generation
+                                       or self.early_stop_patience <= self.stagnation_patience):
+            raise ValueError("adaptive_variation requires semantic structured layered search and early_stop_patience > stagnation_patience")
         for name in ("structured_mutation", "semantic_generation", "behavior_diversity",
-                     "layered_elites", "dsr_diagnostics", "horizon_diagnostics"):
+                     "layered_elites", "quality_diversity_elites", "dsr_diagnostics", "horizon_diagnostics"):
             if type(getattr(self, name)) is not bool:
                 raise TypeError(f"{name} must be boolean")
         if len(self.mutation_weights) != 4 or any(
@@ -154,11 +193,20 @@ class SearchConfig:
                                    or not 0 < self.exploration_fraction < 1
                                    or self.population < 2):
             raise ValueError("layered_elites requires stability checks, population >= 2 and exploration_fraction in (0, 1)")
+        if self.quality_diversity_elites and (
+            not self.layered_elites
+            or self.stability_mode != "continuous_leave_best_out"
+            or self.training_reference_objective != "similarity_only"
+        ):
+            raise ValueError("quality_diversity_elites requires layered_elites, continuous_leave_best_out and similarity_only")
         if self.reference_factor not in (None, "064185107a8f267e",
                                          "064185107a8f267e+a37c60cf4492e9f1",
-                                         "064185107a8f267e+a37c60cf4492e9f1+0006a47b612eaf9b"):
+                                         "064185107a8f267e+a37c60cf4492e9f1+0006a47b612eaf9b",
+                                         "GP_Factor"):
             raise ValueError("unsupported reference_factor")
-        required_reference_history = (166 if self.reference_factor and "a37c60cf4492e9f1" in self.reference_factor else 116)
+        required_reference_history = (166 if self.reference_factor and (
+            "a37c60cf4492e9f1" in self.reference_factor or self.reference_factor == "GP_Factor"
+        ) else 116)
         if self.reference_factor and (type(self.max_history) is not int or self.max_history < required_reference_history):
             raise ValueError(f"reference_factor requires max_history >= {required_reference_history}")
         for name in ("validation_parameter_stability", "training_parameter_stability"):
@@ -169,10 +217,10 @@ class SearchConfig:
         if self.training_parameter_stability and self.fitness_mode != "all_costs_sharpe":
             raise ValueError("training parameter stability requires all_costs_sharpe")
         if self.training_reference_objective not in {
-            "similarity_penalty", "portfolio_incremental_sharpe"
+            "similarity_penalty", "similarity_only", "portfolio_incremental_sharpe"
         }:
             raise ValueError(
-                "training_reference_objective must be similarity_penalty or "
+                "training_reference_objective must be similarity_penalty, similarity_only or "
                 "portfolio_incremental_sharpe"
             )
         if self.stability_mode not in {"legacy_quarters", "continuous_leave_best_out"}:
@@ -185,12 +233,31 @@ class SearchConfig:
             raise ValueError("Barra residual validation requires all_costs_sharpe")
         if self.horizon_diagnostics and self.fitness_mode != "all_costs_sharpe":
             raise ValueError("horizon diagnostics require all_costs_sharpe")
+        if self.signal_breadth_gate and self.fitness_mode != "all_costs_sharpe":
+            raise ValueError("signal breadth gate requires all_costs_sharpe")
+        for name in ("max_dominant_tie_fraction", "min_signal_breadth_day_fraction",
+                     "min_net_gross_fraction"):
+            value = getattr(self, name)
+            if type(value) is not float or not math.isfinite(value) or not 0 < value <= 1:
+                raise ValueError(f"{name} must be a finite float in (0, 1]")
+        if (type(self.min_net_side_multiple) is not float or
+                type(self.max_net_side_multiple) is not float or
+                not 0 < self.min_net_side_multiple <= 1 <= self.max_net_side_multiple or
+                not math.isfinite(self.max_net_side_multiple)):
+            raise ValueError("net side breadth multiples must straddle 1")
         for name in ("prediction_horizons", "execution_intervals"):
             horizons = getattr(self, name)
             if (not horizons or len(horizons) > 8 or horizons[0] != 1
                     or any(type(day) is not int or not 1 <= day <= 30 for day in horizons)
                     or tuple(sorted(set(horizons))) != horizons):
                 raise ValueError(f"{name} must be sorted unique days in [1, 30], starting at 1")
+        if self.required_execution_interval is not None and (
+            type(self.required_execution_interval) is not int
+            or not self.horizon_diagnostics
+            or self.stability_mode != "continuous_leave_best_out"
+            or self.required_execution_interval not in self.execution_intervals
+        ):
+            raise ValueError("required_execution_interval needs continuous fitness and a configured execution interval")
         if (
             self.training_reference_objective == "portfolio_incremental_sharpe"
             and not self.reference_factor
@@ -232,8 +299,18 @@ class SearchConfig:
             raise ValueError("family diversity and validation stability require all_costs_sharpe")
         if self.fitness_mode not in {"legacy_ic", "robust_ic", "all_costs_sharpe"}:
             raise ValueError("fitness_mode must be legacy_ic, robust_ic or all_costs_sharpe")
-        if self.fitness_mode == "all_costs_sharpe" and self.hold_days != 1:
-            raise ValueError("all_costs_sharpe currently requires hold_days=1 to match replay")
+        if self.cross_regime_elites and (self.fitness_mode != "all_costs_sharpe"
+                                         or not self.layered_elites or self.hold_days != 3):
+            raise ValueError("cross_regime_elites requires layered 3-day all_costs search")
+        for name in ("min_trading_net_sharpe", "max_adverse_funding_loss", "min_regime_positive_fraction",
+                     "max_regime_state_loss"):
+            value = getattr(self, name)
+            if type(value) is not float or not math.isfinite(value):
+                raise ValueError(f"{name} must be a finite float")
+        if (not 0 < self.min_regime_positive_fraction <= 1
+                or not 0 <= self.max_adverse_funding_loss < 1
+                or not 0 <= self.max_regime_state_loss < 1):
+            raise ValueError("invalid regime/funding limits")
         for name in ("stability_penalty", "worst_quarter_penalty", "complexity_penalty", "drawdown_penalty"):
             value = getattr(self, name)
             if type(value) is not float or not math.isfinite(value) or value < 0:

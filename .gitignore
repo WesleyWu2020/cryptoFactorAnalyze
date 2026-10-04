@@ -66,6 +66,8 @@ data/factor_data/*
 data/kline_data/*
 # 因子值缓存(派生数据,可由 evaluate 随时重建)
 data/factor_results/
+# Raw intraday archives, derived partitions and validation manifests
+data/crypto_quant_5m/
 # 数据管线运行时锁文件
 .crypto_quant.lock
 # 排除报告文件夹，但保留示例

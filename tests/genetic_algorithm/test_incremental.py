@@ -31,6 +31,38 @@ def test_reference_identity_and_causal_prefix():
         pd.testing.assert_frame_equal(full, prefix)
 
 
+def test_gp_factor_directory_loads_every_verified_export():
+    from pathlib import Path
+    from Genetic_Algorithm.expression import history_days
+
+    folder = Path(__file__).resolve().parents[2] / "factor_analyse/factor_mining/GP_Factor"
+    c = config(reference_factor="GP_Factor", max_history=180)
+    specs = inc.reference_specs(c)
+    assert {identifier for identifier, _, _ in specs} == {path.stem for path in folder.glob("GP_*.py")}
+    assert all(history_days(tree) <= c.max_history for _, tree, _ in specs)
+    snapshot = inc.reference_library_snapshot(c)
+    assert {record["identifier"] for record in snapshot["factors"]} == {item[0] for item in specs}
+    assert all(record["factor_direction"] == direction
+               for record, (_, _, direction) in zip(snapshot["factors"], specs))
+
+
+def test_gp_factor_directory_fails_closed_on_wrapper_or_manifest_change(monkeypatch, tmp_path):
+    from Genetic_Algorithm.export import export_factor
+
+    destination = tmp_path / "factor_analyse/factor_mining/GP_Factor"
+    exported = export_factor({"tree": Node("close")}, destination, direction=-1)
+    monkeypatch.setattr(inc, "__file__", str(tmp_path / "Genetic_Algorithm/incremental.py"))
+    c = config(reference_factor="GP_Factor", max_history=180)
+    assert inc.reference_specs(c)[0][2] == -1
+    exported.path.write_text(exported.path.read_text() + "\n")
+    with pytest.raises(ValueError, match="wrapper hash mismatch"):
+        inc.reference_specs(c)
+    exported.path.write_text(exported.path.read_text()[:-1])
+    exported.manifest_path.unlink()
+    with pytest.raises(ValueError, match="matching export manifest"):
+        inc.reference_specs(c)
+
+
 def test_neighbors_change_one_window_and_preserve_structure():
     tree = inc.reference_tree()
     variants = inc.neighboring_trees(tree, .2)

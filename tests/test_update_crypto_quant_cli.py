@@ -227,3 +227,29 @@ def test_as_of_rejects_timezone_free_timestamp():
     with pytest.raises(SystemExit) as exc_info:
         update_crypto_quant.main(["update", "--as-of", "2026-09-03T00:20:00"])
     assert exc_info.value.code == 2
+
+
+@pytest.mark.parametrize("command", ["backfill-5m", "update-5m", "validate-5m"])
+def test_intraday_commands_forward_ranges_and_return_validation_status(monkeypatch, command):
+    from data.crypto_quant import intraday
+
+    calls = []
+
+    def run(store, output, **kwargs):
+        calls.append((store, output, kwargs))
+        return {"ok": True, "rows": 288, "partial_days": [], "invalid_partitions": [], "failures": []}
+
+    monkeypatch.setattr(intraday, "backfill_intraday", run)
+    monkeypatch.setattr(intraday, "validate_intraday", run)
+    assert update_crypto_quant.main([command, "--symbols", "BTCUSDT", "--start", "2024-01-01", "--end", "2024-01-02", "--workers", "2"]) == 0
+    assert calls[0][2]["symbols"] == ["BTCUSDT"]
+    assert calls[0][2]["start"].isoformat() == "2024-01-01"
+    assert calls[0][2]["workers"] == 2
+
+
+def test_intraday_invalid_validation_exits_two(monkeypatch):
+    from data.crypto_quant import intraday
+
+    monkeypatch.setattr(intraday, "validate_intraday", lambda *args, **kwargs: {
+        "ok": False, "partial_days": [], "invalid_partitions": [{}], "failures": []})
+    assert update_crypto_quant.main(["validate-5m"]) == 2

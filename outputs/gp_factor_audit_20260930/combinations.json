@@ -1,0 +1,711 @@
+[
+  {
+    "name": "live7_equal",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_77282e814dac81a8",
+      "GP_a37c60cf4492e9f1",
+      "GP_ed2c09f43439ff39",
+      "Retail_Friction_Illiquidity_Factor"
+    ],
+    "member_count": 7,
+    "invalid_signal_days": 1,
+    "valid_instruments_median": 47.0,
+    "risk_scale_mean": 0.5006858710562414,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 0.8615066831836433,
+        "annual_return": 0.3643704347367116,
+        "volatility": 0.006374295349315444,
+        "annual_volatility": 0.12178074165528448,
+        "sharpe": 2.6131266362899117,
+        "max_drawdown": 0.055673007228189374,
+        "win_rate": 0.5753424657534246,
+        "profit_loss_ratio": 1.0415572311230274,
+        "n_periods": 730,
+        "turnover": 0.07851889181851537
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.7082604928780887,
+        "annual_return": 0.3070043966559901,
+        "volatility": 0.006370829663638631,
+        "annual_volatility": 0.12171452982339756,
+        "sharpe": 2.261293382141537,
+        "max_drawdown": 0.05731568025623103,
+        "win_rate": 0.5698630136986301,
+        "profit_loss_ratio": 1.0195404069403484,
+        "n_periods": 730,
+        "turnover": 0.07852237064561202
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.697173690453275,
+        "annual_return": 0.3027561899500901,
+        "volatility": 0.006364659241458814,
+        "annual_volatility": 0.12159664407317655,
+        "sharpe": 2.236574445343345,
+        "max_drawdown": 0.05761640993595832,
+        "win_rate": 0.5684931506849316,
+        "profit_loss_ratio": 1.0217505363360844,
+        "n_periods": 730,
+        "turnover": 0.07852225660750238
+      }
+    }
+  },
+  {
+    "name": "add_GP_212688dd69968a80",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_77282e814dac81a8",
+      "GP_a37c60cf4492e9f1",
+      "GP_ed2c09f43439ff39",
+      "Retail_Friction_Illiquidity_Factor",
+      "GP_212688dd69968a80"
+    ],
+    "member_count": 8,
+    "invalid_signal_days": 1,
+    "valid_instruments_median": 47.0,
+    "risk_scale_mean": 0.5006858710562414,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 1.062575499092469,
+        "annual_return": 0.43616694680405077,
+        "volatility": 0.006312448850995155,
+        "annual_volatility": 0.12059916596393594,
+        "sharpe": 3.0631314552279103,
+        "max_drawdown": 0.052480586592224605,
+        "win_rate": 0.5794520547945206,
+        "profit_loss_ratio": 1.0910889507321104,
+        "n_periods": 730,
+        "turnover": 0.07739673936311789
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.8951246213938344,
+        "annual_return": 0.3766352535780255,
+        "volatility": 0.006312838660413386,
+        "annual_volatility": 0.12060661326241444,
+        "sharpe": 2.71161096138497,
+        "max_drawdown": 0.0548932243895742,
+        "win_rate": 0.5726027397260274,
+        "profit_loss_ratio": 1.0738011314665195,
+        "n_periods": 730,
+        "turnover": 0.07739937661370981
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.8893918672393126,
+        "annual_return": 0.3745515149456249,
+        "volatility": 0.0063040200401018025,
+        "annual_volatility": 0.12043813375792516,
+        "sharpe": 2.7026474229316038,
+        "max_drawdown": 0.05295683820797444,
+        "win_rate": 0.5739726027397261,
+        "profit_loss_ratio": 1.0664481249531548,
+        "n_periods": 730,
+        "turnover": 0.07739952405434647
+      }
+    }
+  },
+  {
+    "name": "add_GP_31a1016a6d0a74b7",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_77282e814dac81a8",
+      "GP_a37c60cf4492e9f1",
+      "GP_ed2c09f43439ff39",
+      "Retail_Friction_Illiquidity_Factor",
+      "GP_31a1016a6d0a74b7"
+    ],
+    "member_count": 8,
+    "invalid_signal_days": 1,
+    "valid_instruments_median": 47.0,
+    "risk_scale_mean": 0.5006858710562414,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 0.7730356890371697,
+        "annual_return": 0.3315538626120873,
+        "volatility": 0.006290548643745692,
+        "annual_volatility": 0.12018076309191804,
+        "sharpe": 2.4435160862164462,
+        "max_drawdown": 0.06118923040758851,
+        "win_rate": 0.5739726027397261,
+        "profit_loss_ratio": 1.0275176989445098,
+        "n_periods": 730,
+        "turnover": 0.09051891437560411
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.6058098378716898,
+        "annual_return": 0.26720552313809365,
+        "volatility": 0.006284876399513937,
+        "annual_volatility": 0.1200723950180309,
+        "sharpe": 2.0328062856052096,
+        "max_drawdown": 0.06512977808123682,
+        "win_rate": 0.5657534246575342,
+        "profit_loss_ratio": 1.0083861833158838,
+        "n_periods": 730,
+        "turnover": 0.0905247621226132
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.5971546862137493,
+        "annual_return": 0.26378585457099857,
+        "volatility": 0.0062794224046808286,
+        "annual_volatility": 0.11996819659305026,
+        "sharpe": 2.011929114138802,
+        "max_drawdown": 0.0656656028427581,
+        "win_rate": 0.5671232876712329,
+        "profit_loss_ratio": 0.999876002309592,
+        "n_periods": 730,
+        "turnover": 0.09052535296170344
+      }
+    }
+  },
+  {
+    "name": "add_GP_344ff595295f111b",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_77282e814dac81a8",
+      "GP_a37c60cf4492e9f1",
+      "GP_ed2c09f43439ff39",
+      "Retail_Friction_Illiquidity_Factor",
+      "GP_344ff595295f111b"
+    ],
+    "member_count": 8,
+    "invalid_signal_days": 1,
+    "valid_instruments_median": 47.0,
+    "risk_scale_mean": 0.5006858710562414,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 0.7255092646839769,
+        "annual_return": 0.3135864131011621,
+        "volatility": 0.006391283583935671,
+        "annual_volatility": 0.12210530142198675,
+        "sharpe": 2.295586858515513,
+        "max_drawdown": 0.06521346923704904,
+        "win_rate": 0.5616438356164384,
+        "profit_loss_ratio": 1.0569452705686002,
+        "n_periods": 730,
+        "turnover": 0.07312772046828424
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.5928119378462295,
+        "annual_return": 0.2620665346352504,
+        "volatility": 0.006392602780966042,
+        "annual_volatility": 0.12213050464586392,
+        "sharpe": 1.9673155346259423,
+        "max_drawdown": 0.0697130335299238,
+        "win_rate": 0.5534246575342465,
+        "profit_loss_ratio": 1.0488446796638604,
+        "n_periods": 730,
+        "turnover": 0.07313063493788063
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.5868104510292673,
+        "annual_return": 0.25968664795228635,
+        "volatility": 0.006383152059725332,
+        "annual_volatility": 0.12194994887008008,
+        "sharpe": 1.95456108967946,
+        "max_drawdown": 0.06603563515211322,
+        "win_rate": 0.5534246575342465,
+        "profit_loss_ratio": 1.046960405810207,
+        "n_periods": 730,
+        "turnover": 0.07313065872915628
+      }
+    }
+  },
+  {
+    "name": "add_GP_684a2ec56efe2029",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_77282e814dac81a8",
+      "GP_a37c60cf4492e9f1",
+      "GP_ed2c09f43439ff39",
+      "Retail_Friction_Illiquidity_Factor",
+      "GP_684a2ec56efe2029"
+    ],
+    "member_count": 8,
+    "invalid_signal_days": 42,
+    "valid_instruments_median": 42.0,
+    "risk_scale_mean": 0.5288065843621399,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 0.9641699253777931,
+        "annual_return": 0.40148846780049996,
+        "volatility": 0.00655056876523481,
+        "annual_volatility": 0.125148440537809,
+        "sharpe": 2.7608087552632976,
+        "max_drawdown": 0.0491141011911933,
+        "win_rate": 0.5561643835616439,
+        "profit_loss_ratio": 1.0187535514412336,
+        "n_periods": 730,
+        "turnover": 0.07698239311994953
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.8055338905826424,
+        "annual_return": 0.3437015630647462,
+        "volatility": 0.006547664535462434,
+        "annual_volatility": 0.12509295530591505,
+        "sharpe": 2.425093915849442,
+        "max_drawdown": 0.05109821115396909,
+        "win_rate": 0.547945205479452,
+        "profit_loss_ratio": 1.0113394349987324,
+        "n_periods": 730,
+        "turnover": 0.07698564788543077
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.8161560286088345,
+        "annual_return": 0.34764833269248485,
+        "volatility": 0.0065374685552323,
+        "annual_volatility": 0.12489816137713015,
+        "sharpe": 2.452183647152711,
+        "max_drawdown": 0.05156637095451883,
+        "win_rate": 0.5493150684931507,
+        "profit_loss_ratio": 1.009222223452949,
+        "n_periods": 730,
+        "turnover": 0.07698404808530368
+      }
+    }
+  },
+  {
+    "name": "add_GP_834d26ac35730526",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_77282e814dac81a8",
+      "GP_a37c60cf4492e9f1",
+      "GP_ed2c09f43439ff39",
+      "Retail_Friction_Illiquidity_Factor",
+      "GP_834d26ac35730526"
+    ],
+    "member_count": 8,
+    "invalid_signal_days": 1,
+    "valid_instruments_median": 47.0,
+    "risk_scale_mean": 0.5006858710562414,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 0.6717335929976169,
+        "annual_return": 0.292955371618687,
+        "volatility": 0.006398414597947245,
+        "annual_volatility": 0.12224153925338517,
+        "sharpe": 2.1635890103990523,
+        "max_drawdown": 0.061995067861946834,
+        "win_rate": 0.5698630136986301,
+        "profit_loss_ratio": 1.005417560140783,
+        "n_periods": 730,
+        "turnover": 0.07471120236818961
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.5404490523389058,
+        "annual_return": 0.24114827975504438,
+        "volatility": 0.006396456510121433,
+        "annual_volatility": 0.12220413003799963,
+        "sharpe": 1.8293738013029281,
+        "max_drawdown": 0.06612573955302155,
+        "win_rate": 0.5671232876712329,
+        "profit_loss_ratio": 0.9751089838378025,
+        "n_periods": 730,
+        "turnover": 0.07471560894151824
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.540553783173827,
+        "annual_return": 0.24119047014301032,
+        "volatility": 0.006388402999917729,
+        "annual_volatility": 0.12205026794159696,
+        "sharpe": 1.8318047739867351,
+        "max_drawdown": 0.06172025639805112,
+        "win_rate": 0.5657534246575342,
+        "profit_loss_ratio": 0.9809676344148474,
+        "n_periods": 730,
+        "turnover": 0.07471453172113351
+      }
+    }
+  },
+  {
+    "name": "add_GP_b758abf817d2518b",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_77282e814dac81a8",
+      "GP_a37c60cf4492e9f1",
+      "GP_ed2c09f43439ff39",
+      "Retail_Friction_Illiquidity_Factor",
+      "GP_b758abf817d2518b"
+    ],
+    "member_count": 8,
+    "invalid_signal_days": 1,
+    "valid_instruments_median": 47.0,
+    "risk_scale_mean": 0.5006858710562414,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 1.001815054770287,
+        "annual_return": 0.4148551356129315,
+        "volatility": 0.0063959188203413465,
+        "annual_volatility": 0.12219385748917484,
+        "sharpe": 2.9022340483377924,
+        "max_drawdown": 0.05017068986614235,
+        "win_rate": 0.589041095890411,
+        "profit_loss_ratio": 1.0265269337554916,
+        "n_periods": 730,
+        "turnover": 0.07820990423038764
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.8376841605269809,
+        "annual_return": 0.355612098104388,
+        "volatility": 0.0063942079075702965,
+        "annual_volatility": 0.12216117054657996,
+        "sharpe": 2.5525312940143565,
+        "max_drawdown": 0.05464258609348934,
+        "win_rate": 0.5821917808219178,
+        "profit_loss_ratio": 1.0109212958114893,
+        "n_periods": 730,
+        "turnover": 0.07821386518613783
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.8291931401543304,
+        "annual_return": 0.35247666898705887,
+        "volatility": 0.006385798952685399,
+        "annual_volatility": 0.12200051768907805,
+        "sharpe": 2.5367370182054874,
+        "max_drawdown": 0.054648922542429645,
+        "win_rate": 0.5808219178082191,
+        "profit_loss_ratio": 1.0144148205902455,
+        "n_periods": 730,
+        "turnover": 0.07821367262370063
+      }
+    }
+  },
+  {
+    "name": "add_GP_c9bc24bbcfb2f0da",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_77282e814dac81a8",
+      "GP_a37c60cf4492e9f1",
+      "GP_ed2c09f43439ff39",
+      "Retail_Friction_Illiquidity_Factor",
+      "GP_c9bc24bbcfb2f0da"
+    ],
+    "member_count": 8,
+    "invalid_signal_days": 1,
+    "valid_instruments_median": 47.0,
+    "risk_scale_mean": 0.5006858710562414,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 0.7265254071595666,
+        "annual_return": 0.31397313791400117,
+        "volatility": 0.006690490683106333,
+        "annual_volatility": 0.12782164502527502,
+        "sharpe": 2.2008297789027695,
+        "max_drawdown": 0.07313333805604645,
+        "win_rate": 0.5602739726027397,
+        "profit_loss_ratio": 1.0477791485076833,
+        "n_periods": 730,
+        "turnover": 0.07251408194648362
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.5948203596735924,
+        "annual_return": 0.26286197174259396,
+        "volatility": 0.006687597101434789,
+        "annual_volatility": 0.12776636322506182,
+        "sharpe": 1.890994370487962,
+        "max_drawdown": 0.07878723974848592,
+        "win_rate": 0.5547945205479452,
+        "profit_loss_ratio": 1.0308887094418242,
+        "n_periods": 730,
+        "turnover": 0.07251738902901111
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.5810834790459889,
+        "annual_return": 0.25741141996006567,
+        "volatility": 0.006680810078434995,
+        "annual_volatility": 0.12763669733271577,
+        "sharpe": 1.8588770776557995,
+        "max_drawdown": 0.07889835241095587,
+        "win_rate": 0.5561643835616439,
+        "profit_loss_ratio": 1.0207136936860777,
+        "n_periods": 730,
+        "turnover": 0.07251811695971834
+      }
+    }
+  },
+  {
+    "name": "add_GP_d3bb94b552df08af",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_77282e814dac81a8",
+      "GP_a37c60cf4492e9f1",
+      "GP_ed2c09f43439ff39",
+      "Retail_Friction_Illiquidity_Factor",
+      "GP_d3bb94b552df08af"
+    ],
+    "member_count": 8,
+    "invalid_signal_days": 1,
+    "valid_instruments_median": 47.0,
+    "risk_scale_mean": 0.5006858710562414,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 0.9019528906497123,
+        "annual_return": 0.37911308116836895,
+        "volatility": 0.006522867328293353,
+        "annual_volatility": 0.12461920532814617,
+        "sharpe": 2.642698210850025,
+        "max_drawdown": 0.06219388447454675,
+        "win_rate": 0.5753424657534246,
+        "profit_loss_ratio": 1.0518318569340164,
+        "n_periods": 730,
+        "turnover": 0.07881408606825753
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.7448164477153913,
+        "annual_return": 0.3209150039708806,
+        "volatility": 0.006517686826249378,
+        "annual_volatility": 0.12452023197556536,
+        "sharpe": 2.2981695956922894,
+        "max_drawdown": 0.06755095559745766,
+        "win_rate": 0.5712328767123288,
+        "profit_loss_ratio": 1.0240228118937726,
+        "n_periods": 730,
+        "turnover": 0.07881761202531694
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.7263764143786491,
+        "annual_return": 0.3139164411706892,
+        "volatility": 0.006511678548161593,
+        "annual_volatility": 0.12440544398387304,
+        "sharpe": 2.257442693734538,
+        "max_drawdown": 0.06779676431498272,
+        "win_rate": 0.5698630136986301,
+        "profit_loss_ratio": 1.02425935765236,
+        "n_periods": 730,
+        "turnover": 0.07881959213262053
+      }
+    }
+  },
+  {
+    "name": "gp14_equal",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_212688dd69968a80",
+      "GP_31a1016a6d0a74b7",
+      "GP_344ff595295f111b",
+      "GP_3eaff470cdb222f5",
+      "GP_684a2ec56efe2029",
+      "GP_77282e814dac81a8",
+      "GP_834d26ac35730526",
+      "GP_a37c60cf4492e9f1",
+      "GP_b758abf817d2518b",
+      "GP_c9bc24bbcfb2f0da",
+      "GP_d3bb94b552df08af",
+      "GP_ed2c09f43439ff39"
+    ],
+    "member_count": 14,
+    "invalid_signal_days": 42,
+    "valid_instruments_median": 42.0,
+    "risk_scale_mean": 0.5288065843621399,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 1.135405174900563,
+        "annual_return": 0.46130256103948675,
+        "volatility": 0.0064806083885679275,
+        "annual_volatility": 0.1238118494183073,
+        "sharpe": 3.127075095041676,
+        "max_drawdown": 0.07298857116787799,
+        "win_rate": 0.5452054794520548,
+        "profit_loss_ratio": 1.1223915726649074,
+        "n_periods": 730,
+        "turnover": 0.07832877284337819
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.960059968084805,
+        "annual_return": 0.4000214170093275,
+        "volatility": 0.006474039534287875,
+        "annual_volatility": 0.1236863516334994,
+        "sharpe": 2.783427434030668,
+        "max_drawdown": 0.07537976202020413,
+        "win_rate": 0.536986301369863,
+        "profit_loss_ratio": 1.1124417858433806,
+        "n_periods": 730,
+        "turnover": 0.07833169191004458
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.9605234932129048,
+        "annual_return": 0.40018694937958355,
+        "volatility": 0.006463507473251861,
+        "annual_volatility": 0.1234851368899337,
+        "sharpe": 2.788720503079363,
+        "max_drawdown": 0.0744273773278923,
+        "win_rate": 0.5356164383561643,
+        "profit_loss_ratio": 1.119900645389023,
+        "n_periods": 730,
+        "turnover": 0.07833110805877314
+      }
+    }
+  },
+  {
+    "name": "drop_GP_77282e814dac81a8",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_a37c60cf4492e9f1",
+      "GP_ed2c09f43439ff39",
+      "Retail_Friction_Illiquidity_Factor"
+    ],
+    "member_count": 6,
+    "invalid_signal_days": 1,
+    "valid_instruments_median": 47.0,
+    "risk_scale_mean": 0.5006858710562414,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 0.7981949356324227,
+        "annual_return": 0.34096790999353255,
+        "volatility": 0.0066998633918357465,
+        "annual_volatility": 0.12800071037412328,
+        "sharpe": 2.3569322340479144,
+        "max_drawdown": 0.06881481425874852,
+        "win_rate": 0.5835616438356165,
+        "profit_loss_ratio": 0.9737550801421684,
+        "n_periods": 730,
+        "turnover": 0.07815802261010994
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.6507842159037085,
+        "annual_return": 0.2848284772309915,
+        "volatility": 0.0066916774394103875,
+        "annual_volatility": 0.1278443179726287,
+        "sharpe": 2.0249014458573575,
+        "max_drawdown": 0.07166630168881953,
+        "win_rate": 0.5794520547945206,
+        "profit_loss_ratio": 0.9504024292733274,
+        "n_periods": 730,
+        "turnover": 0.07816139670667857
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.6419885432916406,
+        "annual_return": 0.28140100799540524,
+        "volatility": 0.00668404913695828,
+        "annual_volatility": 0.12769857945891389,
+        "sharpe": 2.006134725148764,
+        "max_drawdown": 0.0721388416565537,
+        "win_rate": 0.5780821917808219,
+        "profit_loss_ratio": 0.9533499780613275,
+        "n_periods": 730,
+        "turnover": 0.07816230747827645
+      }
+    }
+  },
+  {
+    "name": "drop_GP_ed2c09f43439ff39",
+    "members": [
+      "GP_0006a47b612eaf9b",
+      "GP_064185107a8f267e",
+      "GP_3eaff470cdb222f5",
+      "GP_77282e814dac81a8",
+      "GP_a37c60cf4492e9f1",
+      "Retail_Friction_Illiquidity_Factor"
+    ],
+    "member_count": 6,
+    "invalid_signal_days": 1,
+    "valid_instruments_median": 47.0,
+    "risk_scale_mean": 0.5006858710562414,
+    "status": "complete",
+    "scenarios": {
+      "gross": {
+        "status": "complete",
+        "total_return": 0.9024419096393024,
+        "annual_return": 0.37929036451332543,
+        "volatility": 0.006312201184275768,
+        "annual_volatility": 0.12059443429790584,
+        "sharpe": 2.727863648902859,
+        "max_drawdown": 0.05833596487421013,
+        "win_rate": 0.5835616438356165,
+        "profit_loss_ratio": 1.0311190317118009,
+        "n_periods": 730,
+        "turnover": 0.05161113945720651
+      },
+      "trading_net": {
+        "status": "complete",
+        "total_return": 0.7979860452551641,
+        "annual_return": 0.34089001982085176,
+        "volatility": 0.006310836793788717,
+        "annual_volatility": 0.12056836765425114,
+        "sharpe": 2.494050173310956,
+        "max_drawdown": 0.05977696049204539,
+        "win_rate": 0.5794520547945206,
+        "profit_loss_ratio": 1.019048698017923,
+        "n_periods": 730,
+        "turnover": 0.0516126004870053
+      },
+      "all_costs": {
+        "status": "complete",
+        "total_return": 0.7915813000258234,
+        "annual_return": 0.3384996451347395,
+        "volatility": 0.006301773648602782,
+        "annual_volatility": 0.12039521650859684,
+        "sharpe": 2.4826329130772726,
+        "max_drawdown": 0.056577182659272196,
+        "win_rate": 0.5808219178082191,
+        "profit_loss_ratio": 1.0116589729176733,
+        "n_periods": 730,
+        "turnover": 0.051611584243506675
+      }
+    }
+  }
+]

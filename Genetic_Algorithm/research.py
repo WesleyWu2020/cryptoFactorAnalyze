@@ -5,6 +5,7 @@ search, never fitted on validation/test performance.
 """
 from collections import defaultdict
 import math
+from dataclasses import replace
 
 import numpy as np
 import pandas as pd
@@ -92,6 +93,66 @@ def select_behavior(candidates, limit, diagnostics, key, capacity):
                 if len(selected) == limit:
                     return selected
     return selected
+
+
+def select_quality_diverse(candidates, limit, evidence, references, config, *, comparison_cache=None):
+    """Keep robust representatives, then Pareto-select quality and return novelty.
+
+    Callers supply ONLY bounded training ledgers. Fixed-library duplicates are
+    excluded; among current candidates the strongest adjusted quality wins.
+    Negative return correlation is complementary, not an absolute-correlation
+    penalty. Holding overlap remains a separate duplicate check.
+    """
+    from .evolution import _cost_key, select_population
+    from .selection import trading_similarity
+
+    cache = comparison_cache if comparison_cache is not None else {}
+    records = {}
+    representatives = []
+
+    def compare(left, right, *, library=False):
+        key = ("library", left, right) if library else ("candidate", *sorted((left, right)))
+        if key not in cache:
+            left_returns, left_positions = evidence[left]
+            right_returns, right_positions = (references if library else evidence)[right]
+            cache[key] = trading_similarity(
+                left_returns, right_returns, left_positions, right_positions, config,
+            )
+        return cache[key]
+
+    items = sorted({c.expression_id: c for c in candidates if c.eligible}.values(), key=_cost_key)
+    for candidate in items:
+        identifier = candidate.expression_id
+        if identifier not in evidence:
+            raise ValueError(f"missing training selection ledger: {identifier}")
+        row = records[identifier] = {"quality": float(candidate.score[0]), "selected": False}
+        duplicate = next((ref for ref in sorted(references)
+                          if compare(identifier, ref, library=True)["too_similar"]), None)
+        if duplicate is not None:
+            row.update(rejected="library duplicate", reference_id=duplicate)
+            continue
+        duplicate = next((ref.expression_id for ref in representatives
+                          if compare(identifier, ref.expression_id)["too_similar"]), None)
+        if duplicate is not None:
+            row.update(rejected="stronger representative retained", reference_id=duplicate)
+            continue
+        representatives.append(candidate)
+
+    objectives = []
+    for candidate in representatives:
+        identifier = candidate.expression_id
+        correlations = [compare(identifier, ref, library=True)["return_correlation"]
+                        for ref in sorted(references)]
+        correlations.extend(compare(identifier, other.expression_id)["return_correlation"]
+                            for other in representatives if other.expression_id != identifier)
+        novelty = 1.0 - max([0.0, *correlations])
+        records[identifier]["novelty"] = novelty
+        objectives.append(replace(candidate, score=(candidate.score[0], novelty)))
+    chosen_ids = {c.expression_id for c in select_population(objectives, limit)}
+    chosen = [c for c in representatives if c.expression_id in chosen_ids]
+    for candidate in chosen:
+        records[candidate.expression_id]["selected"] = True
+    return chosen, records
 
 
 def dsr_report(diagnostics, effective_trials, attempted_evaluations):

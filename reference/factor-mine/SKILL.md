@@ -1,6 +1,6 @@
 ---
 name: factor-mine
-description: "Use when iterating on crypto quant factors in this repo - creating a new factor, modifying an existing factor's parameters/windows, or running disciplined factor-mining experiments. Enforces one-hypothesis-per-iteration (ITER_NOTE), the acceptance gates defined in this skill (no separate EVALUATION.md exists here), train/test split discipline (mine on IS 2024-2025 only, one-shot OOS 2026+ validation gate before accepting a new best, no OOS peeking), HTML report diagnosis, correlation gating against the factor_mining factor base, accept/rollback decisions, identity-drift re-registration, SEMANTIC_PLAN with a controlled schema vocabulary for new/composed factors, failure classification (implementation vs statistical vs redundancy vs OOS), and guards against degenerate convergence to mono-field beta signals (prefer composing orthogonal fields)."
+description: "Create, modify, compose, or evaluate crypto daily factors using evidence-qualified IS probes, diagnosis-driven hypotheses, finite experiments, and fixed validation, cost, and correlation gates."
 ---
 
 # Factor Mine（本仓库适配版）
@@ -14,7 +14,8 @@ description: "Use when iterating on crypto quant factors in this repo - creating
 
 ## 核心规则
 
-1. **单点假设原则**：每轮只改一件事（见 `references/op-types.md`）
+1. **单点假设原则**：每轮检验一条可证伪的经济关系；允许为它设置事前固定的最小对照，
+   包括没有独立 alpha 的事件/状态交互（见 `references/op-types.md`）
 2. **必先读口径**：本 skill 的"接受门槛"一节是评分公式、固定口径与接受门槛的
    唯一真源（本仓库没有独立 EVALUATION.md）——没读就不许提假设；
    指标口径细节（复合收益、null 语义、样本切分 purge 规则）以
@@ -32,12 +33,9 @@ description: "Use when iterating on crypto quant factors in this repo - creating
    `add_factor` 重新建档（新 ITER_NOTE + 重跑相关性门控），禁止以"迭代"名义偷渡身份。
    有 SEMANTIC_PLAN 的因子以 semantic_key 为结构化判据：任一五维字段实质变化
    = semantic mutation（ITER_NOTE 记录），累计 mutation 改变核心机制即按本条重建档
-7. **拒绝退化收敛**：迭代轨迹若是一路"删成分 → 全样本指标变好"，终点收敛成
-   "单一原始字段 + 平滑"的裸信号，这就是全样本选择过拟合。单字段终点必须满足：
-   ITER_NOTE 显式论证经济机制 + 与库内同字段因子相关性有增量；否则优先走
-   `compose_factor`（组合 ≥2 个正交字段/族的子信号，见 `references/op-types.md`）。
-   有 SEMANTIC_PLAN 的因子："删掉某个 context/quality 成分"也算 semantic diff，
-   触发本条审查
+7. **按关系而非字段数研究**：单字段不自动等于过拟合，多字段不自动有增量。
+   删除成分需有 IS 对照，不能用全样本贪心选择；单字段与交互因子同样需要机制、
+   区分性预测和相关性证据。删除 context/quality 仍须记录 semantic diff
 8. **语义计划前置**：`add_factor` / `compose_factor` 在写代码前必须先建
    SEMANTIC_PLAN（五维 id 只能取自 `references/schema-vocabulary.md`，模板与
    继承规则见 `references/iter-note.md`）；`modify_factor` 默认继承原 plan，
@@ -45,9 +43,23 @@ description: "Use when iterating on crypto quant factors in this repo - creating
 9. **训练/测试集隔离**：所有挖掘决策（假设、改参、accept/reject）只在 IS 段
    （2024-01-01 ~ 2025-12-31）上做；IS 过门槛后才跑一次 OOS 段
    （2026-01-01 ~ 最新存储日期）做验证，通过才成为新 best、才允许进入下一轮。
-   OOS 结果禁止用于设计下一轮假设或调参；同一谱系 OOS_REJECT ≥3 次即冻结
+   OOS 结果禁止用于设计下一轮假设或调参；同一谱系 OOS_REJECT ≥3 次即冻结验证分支
    （细则与红线：`references/is-oos-protocol.md`）。切分与
    `Genetic_Algorithm` 的 train 2024 / validation 2025 / frozen test 2026 约定一致
+10. **局部失败不等于空间穷尽**：只对实际测试的代理、预测、样本及成本下结论。
+    不得由连续失败、词表覆盖或预算结束宣称“单因子挖掘空间已穷尽”；
+    结束批次必须给出已测试范围、未检验机制、停止原因和下一步（`SEARCH_REVIEW`）。
+11. **机制探索保持开放**：新批次/局部停滞先读 `references/research-frontier.md`，
+    从参与者约束、收益来源、状态与时序、竞争解释寻找尚未检验的关系；
+    词表只是登记工具。新关系写机制卡，选择有限、可区分的 IS 实验，禁止换故事续扫参。
+12. **淘汰理由先核证据资格**：用未来收益/IC 的探针也是 IS 搜索暴露，即使未建因子、
+    未正式评估，也不能记成“零 IS 研究消耗”。只有标签、样本和持仓口径对齐的证据
+    才能与正式门槛比较；纯数学排序恒等只能否决对应表达式。规则见
+    `references/hypothesis-engine.md`，旧日志的宽泛“关闭”需按原证据复核。
+13. **从失败诊断生成下轮假设**：用户要求继续或局部停滞时，先用 IS 诊断定位
+    排序、预测、分组收益、尾部损失和成本中哪个环节失效；给出可观测且改变排序的
+    `NEXT_HYPOTHESIS`。允许对已有机制提出新的区分性预测，不以示例清单用完或
+    “请用户提供全新关系”结束；有限预算与原接受门槛仍适用（同上参考文件）。
 
 ## 接受门槛（本仓库唯一口径真源）
 
@@ -93,7 +105,8 @@ turnover > 1.0（或成本拖累吃掉 gross 大头）——允许对**同一因
 - 换手门槛随 horizon 自然放松（持仓期拉长日换手下降），其余门槛不动；
 - 每个 horizon 的评估独立记入语义日志，`conclusion` 注明口径（如 "rb=3"）；
 - 接受后因子档案需注明可交易 horizon（ITER_NOTE 补 `accepted_rebalance_days`）；
-- {1, 3, 5} 全失败 → 该信号在当前成本口径下不可交易，关闭分支，禁止再拉更长。
+- {1, 3, 5} 全失败 → 该固定实现的这三个档位未达标，关闭此分支，禁止再拉更长；
+  不外推为该字段、经济机制或其它尚未检验关系全部不可交易。
 
 ## 接口映射（已确认，直接用）
 
@@ -116,15 +129,23 @@ turnover > 1.0（或成本拖累吃掉 gross 大头）——允许对**同一因
 ## 工作流（每轮 7 步）
 
 ```
-1. 读本 skill"接受门槛" + 当前因子文件全文
-2. 形成单点假设 → 写 ITER_NOTE（写进因子文件顶部，四字段必填；
-   hypothesis/reasoning 的证据只能来自 IS 段评估或先验机制）
+1. 读本 skill"接受门槛" + 当前因子文件全文（新建因子则读相关基线）；
+   新批次/局部停滞先审查
+   research-frontier.md 与 hypothesis-engine.md：核对旧证据资格，用 IS 诊断写
+   NEXT_HYPOTHESIS，记录有限预算（正式评估和所有未来标签探针分开计数）
+2. 形成一条关系及最小对照 → 写 ITER_NOTE；add/compose 附机制卡
+   （写进因子文件顶部，四字段必填；证据只能来自 IS 或先验机制；
+   事前登记方向、期限、支持条件、全部候选与对照，不以基线失败阻止登记的交互检验）
 3. 改代码（≤ 一个 op_type）
-4. 跑 IS 评估（main.py --start 2024-01-01 --end 2025-12-31；add/modify/compose
+4. 看收益的探针先核对正式标签与样本口径、计入 label_looks；探针只算部分指标
+   仅作诊断，不能宣称过/未过完整门槛。跑正式 IS 评估（main.py
+   --start 2024-01-01 --end 2025-12-31；add/modify/compose
    必做相关性门控；保留 HTML 报告）
-   → IS 任一硬门槛 FAIL：本轮 REJECTED，直接进第 6 步，不看 OOS
-   → IS 全过：跑 OOS 验证（带 split_date="2026-01-01" 的全窗口 evaluate），
+   → IS 任一硬门槛 FAIL：该候选 REJECTED，不看 OOS；已登记的最小对照可在
+     批次预算内完成，每个版本单独留痕，不在看结果后临时扩大搜索
+   → 主候选 IS 全过：跑 OOS 验证（带 split_date="2026-01-01" 的全窗口 evaluate），
      按 is-oos-protocol.md §3 第二级验证门判定（同号 / 衰减 ≤50% / OOS 年化为正）
+   → 对照仅用于 IS 诊断，记 DIAGNOSTIC_ONLY；即使指标好也不自动进 OOS 或成为 best
 5. 读评估结果：对照门槛表 + 逐块诊断 HTML 报告
    （决策用 IS 报告；OOS 切片只回答"要不要成为新 best"）
 6. ACCEPTED（IS 过 + OOS 验证过）→ 保留改动，
@@ -136,12 +157,17 @@ turnover > 1.0（或成本拖累吃掉 gross 大头）——允许对**同一因
      → 只说明本次实现不合格，**不等于 hypothesis 无 alpha**，修实现可重试
    - STATISTICAL_REJECT：实现有效但 IS 统计门槛 FAIL（RankIC/ICIR/sharpe/
      turnover/maxdd/coverage）
-     → hypothesis 被 IS 数据与口径否定
-   - REDUNDANCY_REJECT：max |ρ| ≥ 0.85 → 有 alpha 但无增量，与统计否定分开记
-   - OOS_REJECT：IS 过门槛但 OOS 验证失败 → IS 段过拟合信号，回滚；
-     同谱系累计 ≥3 次冻结该方向，转 explore
+     → 该实现未达标；用 research_diagnosis 区分代理、样本、预测和成本问题，
+       不自动否定经济机制
+   - REDUNDANCY_REJECT：max |ρ| ≥ 0.85 → 该实现信号差异不足，与统计失败分开；
+     相关性不能证明已有 alpha，也不能证明字段已被穷尽
+   - OOS_REJECT：IS 过门槛但 OOS 验证失败 → 该版本验证失败，回滚；
+     同谱系累计 ≥3 次冻结其验证分支；这是测试集保护，不是经济机制被全面否定
+   - DIAGNOSTIC_ONLY：预先登记的对照/探针或设计检查，仅提供机制诊断证据，
+     不是投资接受结论；
+     实现错误仍记 IMPLEMENTATION_INVALID，不用诊断身份掩盖错误
 7. 追加语义日志：向 outputs/factor_mine_semantic_log.jsonl 追加一行结构化记录
-   （semantic_key / search_mode / decision_class / conclusion，格式见
+   （含证据口径与两种研究计数；semantic_key / search_mode / decision_class / conclusion，格式见
    references/semantic-memory.md）——ACCEPTED 和 REJECTED 都要记，缺一不算完成
 ```
 
@@ -151,12 +177,15 @@ turnover > 1.0（或成本拖累吃掉 gross 大头）——允许对**同一因
   改名重建档，不要继续假装在"迭代"原因子
 - 近几轮是否全是"删成分 → 指标变好"？是 → 警惕全样本贪心选择：用 IS 段
   （2024~2025）复核删减决策，并保留多成分版本作对照评估，再决定接受哪个终点
-- 终点是否已是单字段裸信号？是 → 按规则 7 补机制论证 + 同字段因子相关性，
-  或改走 `compose_factor` 把正交字段组合回来
-- 翻 outputs/factor_mine_semantic_log.jsonl 回答 semantic-memory.md 的四问：
-  研究区域是否过度集中？词表哪些区域没碰过？同一 semantic_key 是否已失败
-  ≥2 次（是则降权）？哪些 schema 反复触发相关性 WARN？
-- 当前谱系的 OOS_REJECT 累计几次了？≥3 次 → 按规则 9 冻结该谱系，
+- 单字段与多字段都检查机制和增量，删成分要有对照，不为增加字段数强行组合
+- 翻 outputs/factor_mine_semantic_log.jsonl 回答 semantic-memory.md 的审查问题：
+  实际检验了哪些经济预测？失败属于哪个代理与范围？哪些关系还没检验？
+  旧日志的“穷尽/区域关闭”须核对原探针标签、正式结果和排序恒等条件，
+  不能直接用作下一轮的禁搜依据
+- 新批次、局部停滞或准备结束时，执行 research-frontier.md：审查机制空白，
+  再按 hypothesis-engine.md 从 IS 诊断形成 NEXT_HYPOTHESIS；确无可测候选时写
+  有具体证据的 SEARCH_REVIEW，在有限预算边界暂停
+- 当前谱系的 OOS_REJECT 累计几次了？≥3 次 → 按规则 9 冻结该谱系的验证分支，
   不要再用"微调再过一次 OOS"消耗测试集
 
 ## 按需加载（references/）
@@ -168,33 +197,39 @@ turnover > 1.0（或成本拖累吃掉 gross 大头）——允许对**同一因
 | 写 ITER_NOTE 不知道字段含义 | `references/iter-note.md` |
 | 因子文件规范 / 未来函数 / 可用字段 | `references/signal-contract.md` |
 | 相关性门控触发警告或拒绝 | `references/correlation-gate.md` |
+| 新批次/局部停滞、寻找未检验机制、准备给出停止结论 | `references/research-frontier.md` |
+| 探针筛选/旧日志否决、用户要求继续、从失败找下一条可测预测 | `references/hypothesis-engine.md` |
 | 想挖新因子、看本地可用数据和因子族分布 | `references/factor-families.md` |
 | 找假设灵感：日频算子目录、GA 幸存公式先验、落地映射 | `references/daily-operators.md` |
 | 建 SEMANTIC_PLAN 选词、算 semantic_key、加新词条 | `references/schema-vocabulary.md` |
-| 写语义日志、轨迹审查四问、decision_class 定义 | `references/semantic-memory.md` |
+| 写语义日志、审查研究范围、decision_class 与 research_diagnosis | `references/semantic-memory.md` |
 | 常见坑（未来函数、过拟合、换皮、身份漂移、退化收敛） | `references/anti-patterns.md` |
 
 ## QA 检查清单（提交前）
 
-- [ ] 只改了一件事（一个 op_type）？
+- [ ] 只检验一条关系，最小对照和本批全部尝试已事前登记并计入预算？
+- [ ] 用过未来标签的探针已单独计入 label_looks，标签与正式次日开盘进出一致；
+      口径不一致时没有调用正式门槛或宣称“决定性失败”？
 - [ ] add/compose 已建 SEMANTIC_PLAN，五维 id 均取自 schema-vocabulary.md？
 - [ ] semantic_key 未变；或变化已记 semantic_mutation，且未构成身份漂移（构成则已改名重建档）？
 - [ ] ITER_NOTE 四个必填字段都有内容，且写进了因子文件顶部？
 - [ ] hypothesis 有具体经济/统计含义，不是"试试看"？
-- [ ] expected 给了具体指标区间（不是"提升"）？
+- [ ] expected 写了可区分的方向/条件及副作用；无依据时未编造精确指标区间？
 - [ ] 因子身份未漂移？（字段集 / category / 经济假设与起点一致；已漂移则已改名并按 add_factor 重建档、重跑相关性门控）
-- [ ] 终点不是无论证的单字段裸信号？（是单字段则 ITER_NOTE 有机制论证 + 与库内同字段因子相关性增量）
+- [ ] 单字段/交互都写了机制、代理局限、竞争解释和增量预测，没有把字段个数当深度？
 - [ ] 删成分的决策已用 IS 段复核，且有多成分对照版本，不是全样本贪心？
 - [ ] 本轮假设与决策只用了 IS（2024~2025）证据，没有引用 OOS 段结果？
 - [ ] IS 过门槛后才跑 OOS 验证，且 OOS 只做了一次（不是调到过为止）？
 - [ ] ACCEPTED 判定 = IS 全门槛 PASS + OOS 验证门通过？
-- [ ] OOS_REJECT 已回滚、已计入该谱系验证预算（≥3 次则冻结方向）？
+- [ ] OOS_REJECT 已回滚、已计入该谱系验证预算（≥3 次则冻结验证分支，不外推经济机制失败）？
 - [ ] 评估 status 不是 crash；未来函数静态扫描 + check_cutoff 回放均通过？
 - [ ] 相关性门控 max |ρ| < 0.85（0.6~0.85 已在 ITER_NOTE 论证）？
 - [ ] 已逐块诊断 HTML 报告（NAV / 分组单调性 / IC 衰减 / 换手 / 覆盖率）？
 - [ ] 成本口径未动（fee 0.0005 + slippage 0.001），决策用 trading_net？
 - [ ] REJECTED 已归类失败类型（IMPLEMENTATION_INVALID / STATISTICAL_REJECT / REDUNDANCY_REJECT / OOS_REJECT），未把 crash 当作 hypothesis 被否定？
-- [ ] 语义日志已追加到 outputs/factor_mine_semantic_log.jsonl，且 conclusion 写清了"学到什么"（不是只写 REJECTED）？
+- [ ] 语义日志已追加，research_diagnosis 与 conclusion_scope 和证据相符？
+- [ ] 用户要求继续/本批停滞时，已从 IS 诊断写 NEXT_HYPOTHESIS；若暂停，
+      SEARCH_REVIEW 有逐项证据，而非只说示例清单已用完或要求用户给新关系？
 
 ## 边界与合规
 

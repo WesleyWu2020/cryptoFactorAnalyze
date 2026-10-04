@@ -66,8 +66,9 @@ EPS = 1e-12
 
 META = {
     "factor_name": "crypto_alpha_comp_attention_oi_buildup",
+    "description": "crypto_alpha_comp_attention_oi_buildup",
     "author": "wesleywu",
-    "level": "minutes",
+    "level": "daily",
     "tag": "comp_attention_oi_buildup",
     "category": "positioning",
 }
@@ -75,8 +76,10 @@ META = {
 SETTING = {
     "data_needed": ["xbinance_taker_buy_quote_volume", "open_interest", "close"],
     "universe": "tradable_mask",
-    "pasteurization": True,
     "warmup_bars": WARMUP_BARS,
+    "preprocessing": "mad_rank",
+    "params": {},
+    "factor_direction": 1,  # 库内惯例默认值（原文件未标注方向）
 }
 
 

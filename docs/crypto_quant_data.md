@@ -18,6 +18,88 @@ Mutation commands accept `--as-of 2026-09-03T00:20:00Z`, `--store PATH`, and `--
 
 The store keys are `/cmc100_daily`, `/cmc100_constituents`, `/futures_contracts`, `/klines_daily`, `/funding_events`, `/universe_monthly`, `/research_panel_daily`, and `/_metadata`.
 
+## Five-minute historical candles
+
+The five-minute source layer is separate from the daily H5 and daily factor contract:
+
+```bash
+./.venv/bin/python data/update_crypto_quant.py backfill-5m --workers 6
+./.venv/bin/python data/update_crypto_quant.py update-5m --workers 6
+./.venv/bin/python data/update_crypto_quant.py validate-5m --workers 6
+```
+
+`backfill-5m` and `update-5m` use the same resumable workflow. Run the daily `update` first to extend membership/reference history, then `update-5m` to collect the newly required candles. These commands do not change `crypto_quant.h5`, install a schedule, or run factor research. Both return 2 if any partition has missing data or fails validation, and 1 for setup/runtime errors.
+
+The default scope is every symbol ever present in the stored `universe_monthly`, covering its available raw daily history, including pre-entry warmup. Explicit flat zero-volume daily placeholders do not request artificial intraday candles. Zero-volume candles actually published in an archive are preserved. Use `--symbols BTCUSDT ETHUSDT`, `--start YYYY-MM-DD`, `--end YYYY-MM-DD`, `--store PATH`, or `--output PATH` for a bounded run. Start/end dates are inclusive UTC days, bounded by the available daily reference.
+
+Files are stored under `data/crypto_quant_5m/`:
+
+- `klines/<symbol>/<YYYY-MM>.parquet`: canonical source candles, compressed with Zstandard.
+- Corresponding `.metadata.json`: source URLs and SHA256 checksums, Parquet checksum, reference fingerprint and partition quality.
+- `archives/<symbol>/`: official monthly/daily ZIPs and verified `.CHECKSUM` files for reproducible reruns.
+- `manifest.json`, `progress.json`, `validation.json`: coverage, progress and the independent audit.
+- `quality_exclusions.json`: symbol/UTC-day exclusions for conservative research, with separate reasons for confirmed frequency differences, unresolved differences, and invalid structure.
+
+Columns match the daily kline adapter: `date`, `symbol`, `open`, `high`, `low`, `close`, `volume`, `close_time`, `quote_volume`, `trade_count`, `taker_buy_base_volume`, `taker_buy_quote_volume`. `date` retains the **five-minute candle-open timestamp**, never a normalized day. Both timestamps are UTC-naive `datetime64[ns]`. A completed 5m candle closes at its open plus 299,999 milliseconds.
+
+Historical downloads prefer checksum-verified Binance USD-M monthly archives, then daily archives; missing or inconsistent observations are retried through the REST kline endpoint. REST responses have a content hash but no official archive checksum, and are identified separately in partition provenance. No missing candles are synthesized. Validation checks finite values, candle bounds/duration/alignment, duplicate keys, within-day gaps, required-day coverage, and daily aggregation of every OHLC/volume/trade/taker field against the existing H5. Short boundary days are explicitly recorded in `partial_days`; they are accepted only if their observed bars have no internal gaps and their aggregation agrees with the daily reference.
+
+Read only the needed symbol/date range:
+
+```python
+from pathlib import Path
+from data.crypto_quant.intraday import read_intraday_klines
+
+bars = read_intraday_klines(
+    Path("data/crypto_quant_5m"), "BTCUSDT",
+    "2024-01-01T00:00:00Z", "2024-02-01T00:00:00Z",
+)
+```
+
+Some historical Binance 5m totals differ from Binance's own 1d totals. A discrepancy becomes an explicit source warning only when a separate 5m REST response corroborates the saved 5m candles and a separate 1d REST response corroborates the H5 reference. Both response hashes and both sets of values are retained in `frequency_discrepancies`. Nothing is rescaled or rewritten. `source_complete` describes structural coverage; `daily_consistency_ok` separately records cross-frequency agreement. An unresolved difference still fails validation, while a corroborated source discrepancy is accepted with this warning.
+
+When the official archive and official REST candles themselves disagree, preserve the checksum-verified archive and record both aggregates, response hashes, differing-candle count and daily-reference comparison in `source_conflicts`. A third frequency is not used to choose an arbitrary winner among conflicting valid observations. These unresolved days keep `ok=false`, even if `source_complete=true`: a complete download is distinct from reconciled data. `quality_exclusions.json` includes both confirmed and unresolved differences so that initial research can conservatively exclude all affected symbol-days. For example, after reading a bounded symbol history, remove rows whose `date.dt.normalize()` belongs to that symbol's exclusions. Apply historical membership separately.
+
+If the official 5m candle itself has structurally invalid fields and the 5m API does not repair it, the updater attempts exact aggregation of observed 1m API candles. It requires consecutive complete one-minute observations, five per resulting bucket, and validates the reconstructed result. Such days are separately recorded in `reconstructed_days`, with the minute-response hash; original 5m ZIPs remain in the archive cache. For these days the independent source is the 1m response, not the invalid 5m archive. Cross-frequency discrepancies still require separate confirmation of the daily reference.
+
+The reader includes only candles completed by the end/cutoff timestamp. Collection of the historical symbol union is not trading eligibility: factor research must still apply the historical monthly memberships and their effective dates. Quality flags computed after a day closes must not be used for that day's opening decision.
+
+### Backfill result: 2026-10-04
+
+The complete collection and independent re-read audit cover 106 historical crypto50 symbols, 3,358 symbol/month partitions and 28,396,225 candles. The combined date range is 2023-07-05 00:00:00 through 2026-10-03 23:59:59.999 UTC; individual symbols follow their available daily-history ranges. ZIP archives, Parquet files and reports occupy about 2.8 GB. All 98,616 required symbol/day observations are represented, with zero missing required days, duplicate keys or internal missing bars. There are 35 explicitly reported partial lifecycle days and 2,708 published flat zero-volume candles; these are preserved rather than filled.
+
+The daily H5 SHA256 remained `49301cfb48795f2b207144770bec1e1f460f7e541cdb0d5785dee3160fe827b9` throughout collection and independent validation. A bounded live read at `2026-09-01T00:15:00Z` returned only the three completed BTC candles, ending at 00:14:59.999.
+
+Daily aggregation disagrees on 116 symbol-days (approximately 0.12% of required observations): 73 independently confirmed frequency discrepancies and 43 unresolved archive/REST conflicts. The unresolved conflicts occur on 2023-09-20 (1 symbol), 2023-11-10 (38 symbols) and 2023-11-14 (4 symbols), affecting 41 monthly partitions. Accordingly, `source_complete=true`, `daily_consistency_ok=false`, and `ok=false`; the commands exit 2 to preserve these unresolved quality failures. Initial research should exclude all 116 symbol-days listed in `quality_exclusions.json`.
+
+Three structurally invalid source days were reconstructed from observed complete 1m candles: DOTUSDT and SUIUSDT on 2023-11-10, and FILUSDT on 2023-11-14. Their remaining frequency differences are separately confirmed and recorded. An additional independent check of `quote_volume / volume` against each candle's low/high found six violations, all already covered by the exclusion list; see `additional_sanity.json`.
+
+Executed collection/audit commands:
+
+```bash
+./.venv/bin/python data/update_crypto_quant.py backfill-5m --workers 6
+./.venv/bin/python data/update_crypto_quant.py validate-5m --workers 6
+./.venv/bin/python -m pytest tests/test_crypto_quant_intraday.py tests/test_crypto_quant_binance.py tests/test_update_crypto_quant_cli.py -q
+./.venv/bin/python -m py_compile data/crypto_quant/intraday.py data/crypto_quant/binance.py data/update_crypto_quant.py tests/test_crypto_quant_intraday.py tests/test_update_crypto_quant_cli.py
+git diff --check
+```
+
+The targeted tests passed (52 tests), as did syntax and whitespace checks. The broader compatibility run passed 279 tests and encountered two existing failures: `test_cmc_historical_gap_survives_incremental_overlap` and `test_validate_store_rejects_missing_and_empty_stores`. Both failures were reproduced with the original HEAD Binance normalizer restored in memory. The affected pipeline/store validation code was not changed. Logs are under `logs/crypto_quant_5m_*.log`; the independent data audit is `data/crypto_quant_5m/validation.json`.
+
+Files changed for this addition:
+
+- `data/crypto_quant/intraday.py`: collection, validation, provenance, bounded reads and exclusions.
+- `data/crypto_quant/binance.py`: vectorized normalization, preserving the existing candle schema.
+- `data/update_crypto_quant.py`: the three 5m commands.
+- `tests/test_crypto_quant_intraday.py`, `tests/test_update_crypto_quant_cli.py`: meaningful data/CLI regression coverage.
+- `.gitignore`: exclude the generated intraday dataset.
+- `docs/crypto_quant_data.md`: commands, schema, actual results and limitations.
+- `docs/superpowers/specs/2026-10-04-crypto-5m-backfill-design.md`, `docs/superpowers/plans/2026-10-04-crypto-5m-backfill.md`: scope and execution record.
+
+No factor calculation, return label, daily H5 table, scheduler or unrelated existing workspace change was modified.
+
+## Daily reference tables
+
 The daily kline and research-panel schemas use the canonical `quote_volume` name for Binance's quote-asset volume. `open_time` is not stored; `date` is derived from Binance's candle-open timestamp and `close_time` is retained. Existing stores must be backfilled or updated once after this schema change so that historical `quote_volume` values are fetched again.
 
 Example query:

@@ -1,0 +1,1117 @@
+{
+  "axes": {
+    "columns": [
+      "1INCHUSDT",
+      "2ZUSDT",
+      "AAVEUSDT",
+      "ADAUSDT",
+      "AGIXUSDT",
+      "ALGOUSDT",
+      "APEUSDT",
+      "APTUSDT",
+      "ARBUSDT",
+      "ARUSDT",
+      "ASTERUSDT",
+      "ASTRUSDT",
+      "ATOMUSDT",
+      "AUSDT",
+      "AVAXUSDT",
+      "AXSUSDT",
+      "BATUSDT",
+      "BCHUSDT",
+      "BEATUSDT",
+      "BERAUSDT",
+      "BLURUSDT",
+      "BNBUSDT",
+      "BOMEUSDT",
+      "BSVUSDT",
+      "BTCUSDT",
+      "BUSDT",
+      "CAKEUSDT",
+      "CCUSDT",
+      "CFXUSDT",
+      "CHZUSDT",
+      "CKBUSDT",
+      "CRVUSDT",
+      "DASHUSDT",
+      "DEEPUSDT",
+      "DOGEUSDT",
+      "DOGSUSDT",
+      "DOTUSDT",
+      "DYDXUSDT",
+      "DYMUSDT",
+      "EDGEUSDT",
+      "EGLDUSDT",
+      "EIGENUSDT",
+      "ENAUSDT",
+      "ENSUSDT",
+      "EOSUSDT",
+      "ETCUSDT",
+      "ETHFIUSDT",
+      "ETHUSDT",
+      "FARTCOINUSDT",
+      "FETUSDT",
+      "FFUSDT",
+      "FILUSDT",
+      "FLOWUSDT",
+      "FORMUSDT",
+      "FTMUSDT",
+      "FTTUSDT",
+      "GALAUSDT",
+      "GMTUSDT",
+      "GRASSUSDT",
+      "GRTUSDT",
+      "HBARUSDT",
+      "HNTUSDT",
+      "HUSDT",
+      "ICPUSDT",
+      "IMXUSDT",
+      "INJUSDT",
+      "IOTAUSDT",
+      "JASMYUSDT",
+      "JSTUSDT",
+      "JTOUSDT",
+      "JUPUSDT",
+      "KAITOUSDT",
+      "KASUSDT",
+      "KAVAUSDT",
+      "KITEUSDT",
+      "KLAYUSDT",
+      "LAYERUSDT",
+      "LDOUSDT",
+      "LINKUSDT",
+      "LITUSDT",
+      "LTCUSDT",
+      "MANAUSDT",
+      "MANTAUSDT",
+      "MATICUSDT",
+      "MELANIAUSDT",
+      "MEWUSDT",
+      "MINAUSDT",
+      "MKRUSDT",
+      "MONUSDT",
+      "MORPHOUSDT",
+      "MOVEUSDT",
+      "MUSDT",
+      "MYXUSDT",
+      "NEARUSDT",
+      "NEIROUSDT",
+      "NEOUSDT",
+      "NIGHTUSDT",
+      "NOTUSDT",
+      "OMUSDT",
+      "ONDOUSDT",
+      "OPUSDT",
+      "ORDIUSDT",
+      "PENDLEUSDT",
+      "PENGUUSDT",
+      "PIEVERSEUSDT",
+      "PIPPINUSDT",
+      "PNUTUSDT",
+      "POLUSDT",
+      "PONSUSDT",
+      "PUMPUSDT",
+      "PYTHUSDT",
+      "QNTUSDT",
+      "RAYUSDT",
+      "RIVERUSDT",
+      "ROSEUSDT",
+      "RUNEUSDT",
+      "SANDUSDT",
+      "SEIUSDT",
+      "SENTUSDT",
+      "SIRENUSDT",
+      "SKYAIUSDT",
+      "SNXUSDT",
+      "SOLUSDT",
+      "SPXUSDT",
+      "STABLEUSDT",
+      "STRKUSDT",
+      "STXUSDT",
+      "SUIUSDT",
+      "SUNUSDT",
+      "SUPERUSDT",
+      "SUSDT",
+      "SYRUPUSDT",
+      "THETAUSDT",
+      "TIAUSDT",
+      "TRUMPUSDT",
+      "TRXUSDT",
+      "TWTUSDT",
+      "UNIUSDT",
+      "VELVETUSDT",
+      "VETUSDT",
+      "VIRTUALUSDT",
+      "VVVUSDT",
+      "WALUSDT",
+      "WIFUSDT",
+      "WLDUSDT",
+      "WLFIUSDT",
+      "WOOUSDT",
+      "WUSDT",
+      "XLMUSDT",
+      "XMRUSDT",
+      "XPLUSDT",
+      "XRPUSDT",
+      "XTZUSDT",
+      "ZECUSDT",
+      "ZKJUSDT",
+      "ZKUSDT",
+      "ZROUSDT",
+      "\u5e01\u5b89\u4eba\u751fUSDT"
+    ],
+    "dates": [
+      "2024-02-01T00:00:00",
+      "2024-02-02T00:00:00",
+      "2024-02-03T00:00:00",
+      "2024-02-04T00:00:00",
+      "2024-02-05T00:00:00",
+      "2024-02-06T00:00:00",
+      "2024-02-07T00:00:00",
+      "2024-02-08T00:00:00",
+      "2024-02-09T00:00:00",
+      "2024-02-10T00:00:00",
+      "2024-02-11T00:00:00",
+      "2024-02-12T00:00:00",
+      "2024-02-13T00:00:00",
+      "2024-02-14T00:00:00",
+      "2024-02-15T00:00:00"
+    ]
+  },
+  "diagnostics": {
+    "missing_count": 1620,
+    "valid_count": 750
+  },
+  "factor_id": "First_Hour_Momentum_Factor",
+  "framework_version": "1",
+  "metadata": {
+    "input_hashes": {
+      "close": "d7a9258b9a1c4d757a487c3dd9d4ed1f10d8f48c6cbadcee8869aba49d7e01d1",
+      "membership": "34c035859a2329222a279b217715fd8b5ef76362c08969267520cfb4aab71148",
+      "open": "41fd581a98f4d561c0da623efe4e9dc29ec810ee480d270e06349f30d19c83f8"
+    },
+    "loaded_end": "2024-02-15",
+    "loaded_start": "2024-02-01",
+    "pipeline_fingerprint": "9a4f521706b1a92a20ce8e307ded026a7d931881d1f47413a7aa6c03fbf9b840",
+    "requested_end": "2024-02-15",
+    "requested_start": "2024-02-01",
+    "settings": {
+      "context_eligible": false,
+      "data_frequency": "5m",
+      "data_needed": [
+        "open",
+        "close"
+      ],
+      "factor_direction": 1,
+      "intraday_window_minutes": 60,
+      "params": {},
+      "preprocessing": "none",
+      "universe": "historical_top50",
+      "warmup_bars": 0
+    },
+    "source_sha256": "76b630d20a3ba922732f7ebbb4a14120a58f78a54e3edafb2dc1a1ab7ae2e720",
+    "source_stat_before": {
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant.h5": {
+        "mtime_ns": 1791072920977469850,
+        "size": 190303493
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m": {
+        "mtime_ns": 1791090108419436499,
+        "size": 320
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines": {
+        "mtime_ns": 1791089124923890658,
+        "size": 3456
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/AAVEUSDT": {
+        "mtime_ns": 1791089715485855111,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/AAVEUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087499841614555,
+        "size": 458028
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ADAUSDT": {
+        "mtime_ns": 1791089348897722508,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ADAUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087516118219154,
+        "size": 484302
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/AGIXUSDT": {
+        "mtime_ns": 1791087534216759106,
+        "size": 704
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/AGIXUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087533932275958,
+        "size": 511034
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ALGOUSDT": {
+        "mtime_ns": 1791089715191283992,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ALGOUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087538581575903,
+        "size": 480841
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/APTUSDT": {
+        "mtime_ns": 1791089715930795968,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/APTUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087559201051690,
+        "size": 493946
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ARBUSDT": {
+        "mtime_ns": 1791089716864480473,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ARBUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087581011308037,
+        "size": 539961
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ARUSDT": {
+        "mtime_ns": 1791089717926529612,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ARUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087605856375234,
+        "size": 518426
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ASTERUSDT": {
+        "mtime_ns": 1791087631056161038,
+        "size": 960
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ATOMUSDT": {
+        "mtime_ns": 1791089718729110825,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ATOMUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087634588770827,
+        "size": 506292
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/AVAXUSDT": {
+        "mtime_ns": 1791089354174408506,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/AVAXUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087655509006171,
+        "size": 506396
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/AXSUSDT": {
+        "mtime_ns": 1791089719725286652,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/AXSUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087679601359107,
+        "size": 456762
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/BCHUSDT": {
+        "mtime_ns": 1791089356003086701,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/BCHUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087701405825600,
+        "size": 515562
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/BEATUSDT": {
+        "mtime_ns": 1791087726747054114,
+        "size": 768
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/BNBUSDT": {
+        "mtime_ns": 1791089720917213629,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/BNBUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087729951603566,
+        "size": 512810
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/BSVUSDT": {
+        "mtime_ns": 1791089722174268713,
+        "size": 2432
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/BSVUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087750312499176,
+        "size": 432635
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/BTCUSDT": {
+        "mtime_ns": 1791089721823175547,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/BTCUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087770792090482,
+        "size": 569585
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/CAKEUSDT": {
+        "mtime_ns": 1791089722581254011,
+        "size": 2368
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/CAKEUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087793144463887,
+        "size": 518503
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/CCUSDT": {
+        "mtime_ns": 1791087819194035405,
+        "size": 896
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/CFXUSDT": {
+        "mtime_ns": 1791089723899211421,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/CFXUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087822891038633,
+        "size": 467265
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/CHZUSDT": {
+        "mtime_ns": 1791089724147660255,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/CHZUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087843400243415,
+        "size": 549099
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/CRVUSDT": {
+        "mtime_ns": 1791089725627298078,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/CRVUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087866620265923,
+        "size": 455240
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/DASHUSDT": {
+        "mtime_ns": 1791087894139679966,
+        "size": 1216
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/DOGEUSDT": {
+        "mtime_ns": 1791089363218176087,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/DOGEUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087902385834711,
+        "size": 518793
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/DOTUSDT": {
+        "mtime_ns": 1791089366216150006,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/DOTUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087924234854087,
+        "size": 487383
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/EGLDUSDT": {
+        "mtime_ns": 1791089726716588890,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/EGLDUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087947345644186,
+        "size": 434792
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ENAUSDT": {
+        "mtime_ns": 1791087980841223514,
+        "size": 2048
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ENSUSDT": {
+        "mtime_ns": 1791089727453435748,
+        "size": 2560
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ENSUSDT/2024-02.parquet": {
+        "mtime_ns": 1791087984144698796,
+        "size": 507009
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/EOSUSDT": {
+        "mtime_ns": 1791089366993362915,
+        "size": 1536
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/EOSUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088002825081877,
+        "size": 453924
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ETCUSDT": {
+        "mtime_ns": 1791089368040732434,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ETCUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088017397963606,
+        "size": 522875
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ETHUSDT": {
+        "mtime_ns": 1791089368417391747,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ETHUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088036977299598,
+        "size": 596016
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/FARTCOINUSDT": {
+        "mtime_ns": 1791088069752223111,
+        "size": 1536
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/FETUSDT": {
+        "mtime_ns": 1791089369144821249,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/FETUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088074339488395,
+        "size": 526277
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/FILUSDT": {
+        "mtime_ns": 1791089369851737330,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/FILUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088093920943175,
+        "size": 508415
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/FLOWUSDT": {
+        "mtime_ns": 1791089729547438571,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/FLOWUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088116785554131,
+        "size": 459220
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/FORMUSDT": {
+        "mtime_ns": 1791088142009830335,
+        "size": 1344
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/FTMUSDT": {
+        "mtime_ns": 1791089730491819504,
+        "size": 1280
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/FTMUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088147391951635,
+        "size": 475348
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/GALAUSDT": {
+        "mtime_ns": 1791089731459667412,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/GALAUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088158275539136,
+        "size": 508666
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/GRTUSDT": {
+        "mtime_ns": 1791089373352867444,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/GRTUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088181064474169,
+        "size": 612394
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/HBARUSDT": {
+        "mtime_ns": 1791089732517696146,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/HBARUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088202564591225,
+        "size": 553530
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/HUSDT": {
+        "mtime_ns": 1791088229174940404,
+        "size": 1152
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ICPUSDT": {
+        "mtime_ns": 1791089733012122779,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ICPUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088235629626604,
+        "size": 463717
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/IMXUSDT": {
+        "mtime_ns": 1791089733934966773,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/IMXUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088257808009382,
+        "size": 548958
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/INJUSDT": {
+        "mtime_ns": 1791089734011802679,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/INJUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088280423382257,
+        "size": 527316
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/IOTAUSDT": {
+        "mtime_ns": 1791089378626957441,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/IOTAUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088304024903926,
+        "size": 477712
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/JASMYUSDT": {
+        "mtime_ns": 1791089735216754370,
+        "size": 2496
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/JASMYUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088326094608365,
+        "size": 597834
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/JSTUSDT": {
+        "mtime_ns": 1791088355144784783,
+        "size": 1152
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/JTOUSDT": {
+        "mtime_ns": 1791088370040182144,
+        "size": 1792
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/JUPUSDT": {
+        "mtime_ns": 1791088390070313687,
+        "size": 2240
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/JUPUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088371512536232,
+        "size": 480641
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/KASUSDT": {
+        "mtime_ns": 1791088408734738316,
+        "size": 2368
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/KASUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088390903044017,
+        "size": 564218
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/LDOUSDT": {
+        "mtime_ns": 1791089381105025394,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/LDOUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088413447884111,
+        "size": 541072
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/LINKUSDT": {
+        "mtime_ns": 1791089381383495663,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/LINKUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088438236848554,
+        "size": 525590
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/LITUSDT": {
+        "mtime_ns": 1791088463175812409,
+        "size": 768
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/LTCUSDT": {
+        "mtime_ns": 1791089381774998737,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/LTCUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088466374272232,
+        "size": 499960
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MANAUSDT": {
+        "mtime_ns": 1791089737747105615,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MANAUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088488373684343,
+        "size": 476669
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MATICUSDT": {
+        "mtime_ns": 1791089738197799247,
+        "size": 1024
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MATICUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088509729361659,
+        "size": 506303
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MINAUSDT": {
+        "mtime_ns": 1791089738944085078,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MINAUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088518161334381,
+        "size": 502985
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MKRUSDT": {
+        "mtime_ns": 1791089739252287992,
+        "size": 1792
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MKRUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088540696694005,
+        "size": 474153
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MORPHOUSDT": {
+        "mtime_ns": 1791088577332255766,
+        "size": 1216
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MOVEUSDT": {
+        "mtime_ns": 1791088586423786126,
+        "size": 1536
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MUSDT": {
+        "mtime_ns": 1791088591858155856,
+        "size": 1088
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/MYXUSDT": {
+        "mtime_ns": 1791088601001004054,
+        "size": 1152
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/NEARUSDT": {
+        "mtime_ns": 1791089740506461250,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/NEARUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088604409194109,
+        "size": 461815
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/NEOUSDT": {
+        "mtime_ns": 1791089386564862861,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/NEOUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088629082207697,
+        "size": 500536
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/NIGHTUSDT": {
+        "mtime_ns": 1791088646297878419,
+        "size": 768
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/NOTUSDT": {
+        "mtime_ns": 1791088659538775200,
+        "size": 1984
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/OMUSDT": {
+        "mtime_ns": 1791088668903459538,
+        "size": 1664
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/OMUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088658411599553,
+        "size": 353975
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ONDOUSDT": {
+        "mtime_ns": 1791088683180911523,
+        "size": 2240
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ONDOUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088669008846672,
+        "size": 509001
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/OPUSDT": {
+        "mtime_ns": 1791089389068385821,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/OPUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088686049654447,
+        "size": 568404
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ORDIUSDT": {
+        "mtime_ns": 1791089389055424113,
+        "size": 2368
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ORDIUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088699028227856,
+        "size": 551530
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/PENGUUSDT": {
+        "mtime_ns": 1791088722914683092,
+        "size": 1536
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/PIPPINUSDT": {
+        "mtime_ns": 1791088728291126246,
+        "size": 1088
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/POLUSDT": {
+        "mtime_ns": 1791088741750387592,
+        "size": 1728
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/PUMPUSDT": {
+        "mtime_ns": 1791088746059728670,
+        "size": 1088
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/PYTHUSDT": {
+        "mtime_ns": 1791088760654146453,
+        "size": 2368
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/PYTHUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088747578556065,
+        "size": 504786
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/QNTUSDT": {
+        "mtime_ns": 1791089744396845202,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/QNTUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088762353247194,
+        "size": 406200
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/RUNEUSDT": {
+        "mtime_ns": 1791089744500151199,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/RUNEUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088777630822466,
+        "size": 456487
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SANDUSDT": {
+        "mtime_ns": 1791089745456082350,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SANDUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088791585932559,
+        "size": 477552
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SEIUSDT": {
+        "mtime_ns": 1791089746878100755,
+        "size": 2560
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SEIUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088805997301641,
+        "size": 515596
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SNXUSDT": {
+        "mtime_ns": 1791089747163170484,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SNXUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088818670357315,
+        "size": 469137
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SOLUSDT": {
+        "mtime_ns": 1791089747448406796,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SOLUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088834399095980,
+        "size": 539836
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SPXUSDT": {
+        "mtime_ns": 1791088853601009876,
+        "size": 1536
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/STABLEUSDT": {
+        "mtime_ns": 1791088856656551660,
+        "size": 832
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/STRKUSDT": {
+        "mtime_ns": 1791088869336594014,
+        "size": 2176
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/STRKUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088855869127207,
+        "size": 183088
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/STXUSDT": {
+        "mtime_ns": 1791089750386006922,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/STXUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088871924139830,
+        "size": 561425
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SUIUSDT": {
+        "mtime_ns": 1791089406857834738,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SUIUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088887431347728,
+        "size": 534586
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/SUSDT": {
+        "mtime_ns": 1791088908189330372,
+        "size": 1472
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/THETAUSDT": {
+        "mtime_ns": 1791089750740820202,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/THETAUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088910954205543,
+        "size": 534799
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/TIAUSDT": {
+        "mtime_ns": 1791088938822293055,
+        "size": 2432
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/TIAUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088925764995356,
+        "size": 573344
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/TRUMPUSDT": {
+        "mtime_ns": 1791088946792981738,
+        "size": 1472
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/TRXUSDT": {
+        "mtime_ns": 1791089406398631170,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/TRXUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088949059712343,
+        "size": 526188
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/UNIUSDT": {
+        "mtime_ns": 1791089752057339242,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/UNIUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088962796211195,
+        "size": 473099
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/VELVETUSDT": {
+        "mtime_ns": 1791088978693922682,
+        "size": 704
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/VETUSDT": {
+        "mtime_ns": 1791089752646065564,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/VETUSDT/2024-02.parquet": {
+        "mtime_ns": 1791088981380644069,
+        "size": 510886
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/VIRTUALUSDT": {
+        "mtime_ns": 1791089002235622195,
+        "size": 1536
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/VVVUSDT": {
+        "mtime_ns": 1791089006942111535,
+        "size": 896
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/WIFUSDT": {
+        "mtime_ns": 1791089022201091136,
+        "size": 2240
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/WIFUSDT/2024-02.parquet": {
+        "mtime_ns": 1791089009460370092,
+        "size": 536601
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/WLDUSDT": {
+        "mtime_ns": 1791089753358405741,
+        "size": 2496
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/WLDUSDT/2024-02.parquet": {
+        "mtime_ns": 1791089022886624853,
+        "size": 590747
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/WLFIUSDT": {
+        "mtime_ns": 1791089042794814674,
+        "size": 1024
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/XLMUSDT": {
+        "mtime_ns": 1791089410487901026,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/XLMUSDT/2024-02.parquet": {
+        "mtime_ns": 1791089043969313606,
+        "size": 497095
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/XMRUSDT": {
+        "mtime_ns": 1791089411113778745,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/XMRUSDT/2024-02.parquet": {
+        "mtime_ns": 1791089058265007834,
+        "size": 506515
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/XPLUSDT": {
+        "mtime_ns": 1791089076973522878,
+        "size": 1024
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/XRPUSDT": {
+        "mtime_ns": 1791089411718019438,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/XRPUSDT/2024-02.parquet": {
+        "mtime_ns": 1791089080505792699,
+        "size": 501988
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/XTZUSDT": {
+        "mtime_ns": 1791089411801451637,
+        "size": 2624
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/XTZUSDT/2024-02.parquet": {
+        "mtime_ns": 1791089096552257001,
+        "size": 454103
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ZECUSDT": {
+        "mtime_ns": 1791089119985227555,
+        "size": 2112
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/ZROUSDT": {
+        "mtime_ns": 1791089125197033721,
+        "size": 1024
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/klines/\u5e01\u5b89\u4eba\u751fUSDT": {
+        "mtime_ns": 1791089129723339253,
+        "size": 832
+      },
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant_5m/quality_exclusions.json": {
+        "mtime_ns": 1791090108418874625,
+        "size": 12311
+      }
+    },
+    "source_type": "module",
+    "validation": {
+      "cutoff": {
+        "cutoffs": [
+          {
+            "cutoff": "2024-02-08T00:00:00",
+            "excluded_columns": [
+              "2ZUSDT",
+              "ASTERUSDT",
+              "AUSDT",
+              "BATUSDT",
+              "BEATUSDT",
+              "BERAUSDT",
+              "BOMEUSDT",
+              "BUSDT",
+              "CCUSDT",
+              "DASHUSDT",
+              "DEEPUSDT",
+              "DOGSUSDT",
+              "EDGEUSDT",
+              "EIGENUSDT",
+              "ENAUSDT",
+              "ETHFIUSDT",
+              "FARTCOINUSDT",
+              "FFUSDT",
+              "FORMUSDT",
+              "GRASSUSDT",
+              "HUSDT",
+              "JSTUSDT",
+              "JTOUSDT",
+              "KAITOUSDT",
+              "KITEUSDT",
+              "LAYERUSDT",
+              "LITUSDT",
+              "MELANIAUSDT",
+              "MEWUSDT",
+              "MONUSDT",
+              "MORPHOUSDT",
+              "MOVEUSDT",
+              "MUSDT",
+              "MYXUSDT",
+              "NEIROUSDT",
+              "NIGHTUSDT",
+              "NOTUSDT",
+              "OMUSDT",
+              "PENGUUSDT",
+              "PIEVERSEUSDT",
+              "PIPPINUSDT",
+              "PNUTUSDT",
+              "POLUSDT",
+              "PONSUSDT",
+              "PUMPUSDT",
+              "RIVERUSDT",
+              "SENTUSDT",
+              "SIRENUSDT",
+              "SKYAIUSDT",
+              "SPXUSDT",
+              "STABLEUSDT",
+              "STRKUSDT",
+              "SUNUSDT",
+              "SUPERUSDT",
+              "SUSDT",
+              "SYRUPUSDT",
+              "TRUMPUSDT",
+              "TWTUSDT",
+              "VELVETUSDT",
+              "VIRTUALUSDT",
+              "VVVUSDT",
+              "WALUSDT",
+              "WLFIUSDT",
+              "WUSDT",
+              "XPLUSDT",
+              "ZECUSDT",
+              "ZKJUSDT",
+              "ZKUSDT",
+              "ZROUSDT",
+              "\u5e01\u5b89\u4eba\u751fUSDT"
+            ],
+            "index_equal": true,
+            "mask_equal": true,
+            "max_abs_diff": 0.0
+          },
+          {
+            "cutoff": "2024-02-14T00:00:00",
+            "excluded_columns": [
+              "2ZUSDT",
+              "ASTERUSDT",
+              "AUSDT",
+              "BATUSDT",
+              "BEATUSDT",
+              "BERAUSDT",
+              "BOMEUSDT",
+              "BUSDT",
+              "CCUSDT",
+              "DASHUSDT",
+              "DEEPUSDT",
+              "DOGSUSDT",
+              "EDGEUSDT",
+              "EIGENUSDT",
+              "ENAUSDT",
+              "ETHFIUSDT",
+              "FARTCOINUSDT",
+              "FFUSDT",
+              "FORMUSDT",
+              "GRASSUSDT",
+              "HUSDT",
+              "JSTUSDT",
+              "JTOUSDT",
+              "KAITOUSDT",
+              "KITEUSDT",
+              "LAYERUSDT",
+              "LITUSDT",
+              "MELANIAUSDT",
+              "MEWUSDT",
+              "MONUSDT",
+              "MORPHOUSDT",
+              "MOVEUSDT",
+              "MUSDT",
+              "MYXUSDT",
+              "NEIROUSDT",
+              "NIGHTUSDT",
+              "NOTUSDT",
+              "PENGUUSDT",
+              "PIEVERSEUSDT",
+              "PIPPINUSDT",
+              "PNUTUSDT",
+              "POLUSDT",
+              "PONSUSDT",
+              "PUMPUSDT",
+              "RIVERUSDT",
+              "SENTUSDT",
+              "SIRENUSDT",
+              "SKYAIUSDT",
+              "SPXUSDT",
+              "STABLEUSDT",
+              "STRKUSDT",
+              "SUNUSDT",
+              "SUPERUSDT",
+              "SUSDT",
+              "SYRUPUSDT",
+              "TRUMPUSDT",
+              "TWTUSDT",
+              "VELVETUSDT",
+              "VIRTUALUSDT",
+              "VVVUSDT",
+              "WALUSDT",
+              "WLFIUSDT",
+              "WUSDT",
+              "XPLUSDT",
+              "ZECUSDT",
+              "ZKJUSDT",
+              "ZKUSDT",
+              "ZROUSDT",
+              "\u5e01\u5b89\u4eba\u751fUSDT"
+            ],
+            "index_equal": true,
+            "mask_equal": true,
+            "max_abs_diff": 0.0
+          }
+        ],
+        "policy": "common-axis: drop all-NaN future-only columns absent from the truncated replay; separately assert no finite historical output was removed",
+        "status": "verified"
+      },
+      "static_scan": {
+        "findings": [],
+        "status": "clean"
+      }
+    }
+  },
+  "run_id": "98a1baa7327f6095"
+}

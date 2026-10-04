@@ -1,0 +1,128 @@
+{
+  "purpose": "DIAGNOSTIC_ONLY: five-minute-input/daily-output compatibility",
+  "status": "complete",
+  "signal_start": "2024-01-02",
+  "signal_end": "2024-03-31",
+  "valid_values": 4500,
+  "eligible_count": 4500,
+  "raw_formula_max_abs_diff": 0.0,
+  "static_scan": [],
+  "cutoff_replays": [
+    {
+      "cutoff": "2024-02-15T00:00:00",
+      "max_abs_diff": 0.0,
+      "mask_equal": true
+    },
+    {
+      "cutoff": "2024-03-30T00:00:00",
+      "max_abs_diff": 0.0,
+      "mask_equal": true
+    }
+  ],
+  "utc_alignment_example": {
+    "symbol": "BTCUSDT",
+    "signal_day": "2024-01-02",
+    "first_open": 44230.3,
+    "last_close": 45179.8,
+    "available_at": "2024-01-02T01:00:00Z",
+    "factor": 0.021467184260563377,
+    "entry": "2024-01-03T00:00:00Z",
+    "exit_1d": "2024-01-04T00:00:00Z",
+    "entry_open": 44979.7,
+    "exit_open_1d": 42849.5,
+    "return_label": -0.04735914201295244,
+    "label_max_abs_diff": 0.0
+  },
+  "rank_ic": 0.0060094376692071995,
+  "trading_net": {
+    "total_return": -0.1693698933976422,
+    "annual_return": -0.5249437424434731,
+    "volatility": 0.011567678081261643,
+    "annual_volatility": 0.2210001794342504,
+    "sharpe": -3.2551046353244186,
+    "max_drawdown": 0.22366795215114638,
+    "win_rate": 0.3956043956043956,
+    "profit_loss_ratio": 0.9821104846579652,
+    "n_periods": 91,
+    "turnover": 1.4613357703097736
+  },
+  "correlation": {
+    "status": "diagnostic_cached_overlap_only",
+    "tested_cached_factors": 39,
+    "uncovered_cached_factors": [
+      "example_momentum"
+    ],
+    "top": [
+      {
+        "factor_id": "ubl_factor",
+        "mean_daily_spearman": 0.07283818072508633,
+        "dates": 90
+      },
+      {
+        "factor_id": "gp_54259975793e7dc6",
+        "mean_daily_spearman": 0.05666078142148252,
+        "dates": 90
+      },
+      {
+        "factor_id": "price_path_efficiency_factor",
+        "mean_daily_spearman": 0.056653639537716224,
+        "dates": 90
+      },
+      {
+        "factor_id": "volatility_order_flow_factor",
+        "mean_daily_spearman": 0.049294066896336565,
+        "dates": 90
+      },
+      {
+        "factor_id": "tbq_acc_factor",
+        "mean_daily_spearman": 0.042432820075094704,
+        "dates": 90
+      },
+      {
+        "factor_id": "retail_friction_illiquidity_factor",
+        "mean_daily_spearman": -0.041326112523596054,
+        "dates": 90
+      },
+      {
+        "factor_id": "directional_momentum_factor",
+        "mean_daily_spearman": 0.04017484371819928,
+        "dates": 90
+      },
+      {
+        "factor_id": "volatility_efficiency",
+        "mean_daily_spearman": 0.03933038628819791,
+        "dates": 90
+      },
+      {
+        "factor_id": "directional_volatility_factor",
+        "mean_daily_spearman": 0.03492238362762897,
+        "dates": 90
+      }
+    ],
+    "limitations": "Only existing overlapping caches, not a complete library gate; no library factors recomputed.",
+    "self_cache_excluded": true
+  },
+  "report_path": "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/reports/First_Hour_Momentum_Factor_1d_3ae519775e9181be.html",
+  "paths": {
+    "run_id": "3ae519775e9181be",
+    "evaluation_id": "43b9574917d0bbb6",
+    "factor_path": "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/factor_results/first_hour_momentum_factor.parquet",
+    "metadata_path": "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/factor_results/first_hour_momentum_factor.meta.json",
+    "evaluation_dir": "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/factor_results",
+    "report_path": "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/reports/First_Hour_Momentum_Factor_1d_3ae519775e9181be.html"
+  },
+  "h5_sha256": "49301cfb48795f2b207144770bec1e1f460f7e541cdb0d5785dee3160fe827b9",
+  "tests": {
+    "command": "./.venv/bin/python -m pytest tests/factor_common -q",
+    "passed": 382,
+    "warnings": 212,
+    "log": "logs/first_hour_momentum_tests.log"
+  },
+  "notebook_verification": {
+    "window": "2024-02-01..2024-02-15",
+    "executed_files": [
+      "outputs/first_hour_momentum_compatibility/factor_common_usage.executed.ipynb",
+      "outputs/first_hour_momentum_compatibility/factor_common_template_usage.executed.ipynb"
+    ]
+  }
+}

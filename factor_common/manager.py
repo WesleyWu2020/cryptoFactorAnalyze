@@ -50,7 +50,7 @@ from .profiles import resolve_profile
 from .reporting import render_result
 from .storage import FactorStorage, snapshot_source_stats
 from .validation import check_cutoff, scan_future_leaks
-from .value_engine import _quality_mask, compute_factor, value_pipeline_fingerprint
+from .value_engine import _quality_mask, compute_factor, load_factor_context, value_pipeline_fingerprint
 
 _SCENARIO_TABLES = (
     "ledger",
@@ -206,7 +206,7 @@ class FactorManager:
     """
 
     def __init__(self, h5_path=None, base_dir=None, *, reports_dir=None,
-                 project_root=None, persist_evaluations=False, as_of=None):
+                 project_root=None, persist_evaluations=False, as_of=None, intraday_dir=None):
         if project_root is not None:
             root = Path(project_root).resolve()
         else:
@@ -215,6 +215,8 @@ class FactorManager:
         self.h5_path = (
             Path(h5_path) if h5_path is not None else root / "data" / "crypto_quant.h5"
         )
+        self.intraday_dir = (Path(intraday_dir) if intraday_dir is not None
+                             else self.h5_path.parent / "crypto_quant_5m")
         self.base_dir = (
             Path(base_dir) if base_dir is not None else root / "data" / "factor_results"
         )
@@ -237,7 +239,7 @@ class FactorManager:
     def dp(self) -> DataProvider:
         """Point-in-time data provider over the configured H5 store."""
         if self._dp is None:
-            self._dp = DataProvider(self.h5_path, as_of=self._as_of)
+            self._dp = DataProvider(self.h5_path, as_of=self._as_of, intraday_dir=self.intraday_dir)
         return self._dp
 
     # ------------------------------------------------------------------
@@ -305,7 +307,7 @@ class FactorManager:
                 # The manager cutoff is the tighter bound: a replay must
                 # never see past it even if the internal candidate does.
                 cutoff = self._as_of
-            truncated = DataProvider(self.h5_path, as_of=cutoff)
+            truncated = DataProvider(self.h5_path, as_of=cutoff, intraday_dir=self.intraday_dir)
             matrix, _ = compute_factor(
                 spec, truncated, start=replay_start, end=min(end, cutoff)
             )
@@ -406,11 +408,13 @@ class FactorManager:
                 raise ValueError("start must be on or before end")
             warmup = spec.setting["warmup_bars"]
             history_start = start - pd.Timedelta(days=warmup)
+            source_paths = [self.h5_path]
+            if spec.setting.get("data_frequency", "daily") == "5m":
+                source_paths.extend(self.dp.intraday_source_paths(start=history_start, end=end))
+                stat_before = snapshot_source_stats(source_paths)
             input_hashes = {
-                field: _hash_frame(
-                    self.dp.get_single_data(field, start=history_start, end=end)
-                )
-                for field in spec.setting["data_needed"]
+                field: _hash_frame(matrix)
+                for field, matrix in load_factor_context(spec, self.dp, start=history_start, end=end).items()
             }
             input_hashes["membership"] = _hash_frame(
                 self.dp.get_universe(start=history_start, end=end)
@@ -427,19 +431,15 @@ class FactorManager:
                 "pipeline_fingerprint": value_pipeline_fingerprint(),
             }
             if not spec.setting.get("context_eligible", False):
-                stat_after_hash = snapshot_source_stats([self.h5_path])
+                stat_after_hash = snapshot_source_stats(source_paths)
                 if stat_after_hash != stat_before:
                     # The input hashes may have been built across a source
                     # update. Refresh both the snapshot and hashes before
                     # recomputing so the replacement cache is self-consistent.
                     stat_before = stat_after_hash
                     input_hashes = {
-                        field: _hash_frame(
-                            self.dp.get_single_data(
-                                field, start=history_start, end=end
-                            )
-                        )
-                        for field in spec.setting["data_needed"]
+                        field: _hash_frame(matrix)
+                        for field, matrix in load_factor_context(spec, self.dp, start=history_start, end=end).items()
                     }
                     input_hashes["membership"] = _hash_frame(
                         self.dp.get_universe(start=history_start, end=end)
@@ -715,14 +715,14 @@ class FactorManager:
             paths["report_path"] = info["output_path"]
         return result
 
-    def create_template(self, factor_name="example_factor", *, output_dir=None):
+    def create_template(self, factor_name="example_factor", *, output_dir=None, data_frequency="daily"):
         """Return a new daily factor file path; never overwrite an existing file."""
         directory = (
             Path(output_dir)
             if output_dir is not None
             else self.project_root / "factor_analyse" / "factor_mining"
         )
-        return _create_template(factor_name, directory)
+        return _create_template(factor_name, directory, data_frequency=data_frequency)
 
     def get_value(self, factor_name, *, run_id=None):
         """Return the saved date-by-instrument matrix."""

@@ -6,7 +6,8 @@ import pytest
 
 from Genetic_Algorithm.config import SearchConfig, Stage, STAGES, load_config
 from Genetic_Algorithm.cost_fitness import (
-    aggregate_cost_score, evaluate_cost_window, score_all_costs,
+    aggregate_cost_score, evaluate_cost_window, evaluate_dual_window,
+    funding_adverse_evidence, regime_context, cross_regime_evidence, score_all_costs,
     summarize_net_stability, training_parameter_stability,
 )
 from Genetic_Algorithm.data import load_stage
@@ -213,6 +214,35 @@ def test_accounting_matches_replay_and_fails_closed(gp_h5, tmp_path):
     quality.loc[:, "funding_coverage_status"] = "unknown"
     with pytest.raises(ValueError, match="uncertified"):
         evaluate_cost_window(values, replace(data, accounting_quality=quality), c, 1, stage.start, stage.end)
+
+
+def test_three_day_objective_matches_replay_and_separates_funding(gp_h5, tmp_path):
+    c = config(hold_days=3)
+    stage = Stage("parity", "2024-04-01", "2024-06-30")
+    data = load_stage(gp_h5, stage, 90, sorted(RAW_FIELDS), include_accounting=True)
+    values = evaluate_tree(Node("close"), data.features, data.eligible).loc[data.opens.index]
+    dual = evaluate_dual_window(values, data, c, 1, stage.start, stage.end, include_positions=True)
+    outcome = replay({"tree": Node("close")}, stage, gp_h5, tmp_path / "replay3d",
+                     direction=1, n_groups=5, rebalance_days=3, render_reports=False)
+    assert outcome["profile"].rebalance_days == 3
+    for name in ("sharpe", "total_return", "max_drawdown"):
+        assert dual["all_costs"]["metrics"][name] == pytest.approx(outcome["metrics"][name], abs=1e-12)
+    assert dual["trading_net"]["returns"].index.equals(dual["all_costs"]["returns"].index)
+    assert funding_adverse_evidence(dual, c)["days"] >= 0
+
+
+def test_regime_thresholds_are_frozen_from_2024_and_exposures_are_recorded(gp_h5):
+    c = config(hold_days=3)
+    data = load_stage(gp_h5, STAGES["train"], 90, sorted(RAW_FIELDS), include_accounting=True)
+    values = evaluate_tree(Node("close"), data.features, data.eligible).loc[data.opens.index]
+    start = pd.Timestamp("2024-04-01")
+    dual = evaluate_dual_window(values, data, c, 1, start, data.stage.end, include_positions=True)
+    context = regime_context(data)
+    evidence = cross_regime_evidence(dual, data, c, context, start=start)
+    assert len(evidence["groups"]) == 6
+    assert set(evidence["style_exposure"]) == {"beta", "volatility", "liquidity"}
+    assert all(row["days"] >= c.min_quarter_days for row in evidence["groups"].values())
+    assert evidence["thresholds"] == context["thresholds"]
 
 
 def test_real_training_cost_path_and_boundary_purge(gp_h5, tmp_path):

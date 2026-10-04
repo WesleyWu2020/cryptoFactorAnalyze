@@ -46,6 +46,7 @@ class StageData:
     accounting_quality: pd.DataFrame | None = None
     fitness_diagnostics: dict[str, Any] = field(default_factory=dict)
     reference_evidence: dict = field(default_factory=dict, compare=False, repr=False)
+    selection_evidence: dict = field(default_factory=dict, compare=False, repr=False)
 
 
 def _day(value: Any) -> pd.Timestamp:

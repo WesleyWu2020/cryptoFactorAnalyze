@@ -1,5 +1,111 @@
 # Daily genetic-algorithm workflow
 
+## 2026-09-27：信号覆盖、独立收益与受控变异
+
+默认启动配置 `configs/daily_5groups_robust_library.json` 对新运行增加三道检查；
+旧运行的冻结产物和其他配置不会被追溯修改。
+
+* 训练 Q2–Q4 与验证 2025 年逐日检查最大同值块、实际净多空人数和并列抵消后的
+  毛敞口。至少 80% 有效日需同时满足：最大同值块不超过 40%，两侧人数各为
+  理论组大小的 0.5–1.5 倍，净毛敞口不低于目标的 80%。大量零值的公式在
+  训练阶段即不能成为精英。
+* 已通过基础训练评分的候选，以及每个参数扰动邻域，另以相同 Q2–Q4 区间、
+  冻结方向和成本规则检查 3 日执行；训练质量取 1 日与 3 日稳健目标的较低者。
+  2025 年验证要求风格残差净收益/夏普为正，同时要求 3 日执行净收益/夏普为正。
+  这些是单因子入库门槛，不计算组合增量。
+* 停滞只由“新晋升且不重复的稳健精英”判定。进入恢复期后变异概率封顶 50%，
+  窗口/字段/剪枝/子树权重为 0.25/0.30/0.25/0.20；随机新公式预算保持 30%。
+  `progress.json` 额外记录新增精英数和每次独立评估的晋升比例。
+
+这些阈值是事前筛选规则，不能把已看过的 2026 年重新称为未见样本外；
+也不保证未来表现。若门槛导致零候选，应如实记录，而非事后按 2026 结果调阈值。
+
+## 2026-09-26：保守净收益目标、参数平台与自适应探索（历史配置说明）
+
+启动脚本现在默认读取 `configs/daily_5groups_robust_library.json`；
+`GA_CONFIG` 可显式选择旧配置。旧配置与默认 API 行为不变。
+
+1. **目标函数**：2024 Q1 固定方向，Q2–Q4 连续全成本账本上取
+   `min(Sharpe - HAC_SE, 季度 Sharpe 的 25% 分位数, 去最佳季度 Sharpe)`，
+   再扣连续/季度最大回撤及每个节点 0.01 的复杂度成本。HAC 使用 10 日
+   Bartlett 权重和 Sharpe 的 delta-method influence function，考虑收益自相关
+   与波动率估计误差；不允许负自相关把误差缩至独立日估计以下。
+   `z=1` 是事前固定的保守评分，不是多重检验后的显著性保证。
+2. **晋升适应度**：逐窗口 ±20% 扰动也计算完全相同的目标，方向、成本、
+   评分窗口不变。最终质量为 `min(原始质量, 邻域质量的 25% 分位数)`；
+   邻域有无法认证的回测即不晋升，至少 75% 邻域需通过完整目标资格门。
+   不再混合“收益差 + 夏普差”扣分。无可扰动窗口时保留基础评分并明确记录不适用。
+3. **变异和预算**：开启有量纲约束的结构化变异；初始交叉/变异/复制为
+   0.60/0.40/0.00，窗口/字段/剪枝/子树变异权重为 0.15/0.20/0.30/0.35。
+   已检查精英最佳质量连续 3 代无提升后，交叉/变异变为 0.35/0.65，
+   子树变异权重升至 0.55、新公式预算从 30% 升至 50%；精英保留容量不缩减。
+   连续 8 代无提升则早停，最多 200 个体 ×20 代，最大 11 节点。
+   改善后恢复初始提案比例；目标函数与验证门不随代数变化。
+
+研究登记：op_type=search_engine_regularization；假设是短账本的估计误差与
+窄参数峰值会被大量公式搜索放大；预期提高邻域与时间稳健性，可能更少甚至
+没有候选。固定 seed=44，不扫种子。2025 只验证训练短名单，不重新排序；
+2026 不参与本次训练、验证或自动测试。此前已看过 2026，之后复评不能再称
+其为从未见过的测试集。DSR 仍仅作诊断，不能宣称已消除搜索选择偏差。
+
+`progress.json` 增加最佳已检查质量、停滞代数、自适应比例和早停标志。
+回归检查：`./.venv/bin/python -m pytest tests/genetic_algorithm/test_robust_library.py -q`。
+
+## 因子库模式：质量、低冗余与稳健晋升
+
+新配置 `configs/daily_5groups_factor_library.json` 面向独立因子入库。
+`training_reference_objective=similarity_only` 在训练与验证中只检查参考因子
+重复程度，不计算组合增量，也不从质量评分里扣除相似度。旧配置保留其原有模式。
+
+`quality_diversity_elites=true` 复用分层精英池：每代从基础质量合格者中
+提名至多 `training_parameter_stability_top_k` 个未检查候选；完成参数扰动、
+满足正收益邻域比例且调整后评分为正，才有资格晋升。未检查者仅在探索池
+参与繁殖，不能挤掉已检查精英或进入最终短名单。探索预算由
+`exploration_fraction` 保留；默认每代检查 10 个，探索比例 30%。
+
+每代按调整后质量排序，先与固定参考库比较，再对候选的训练期净收益和
+同方向持仓去重，相似者保留更强代表。剩余候选采用质量与收益新颖度两个
+目标的 Pareto 选择，复用现有非支配排序和拥挤距离。新颖度定义为
+`1 - max(0, 与参考库及其他非重复代表的收益相关性)`，不取收益相关性的
+绝对值；持仓重合独立用于重复检查。家族均衡仍可用于生成和探索，
+该模式的精英及入库短名单不再受家族数量硬配额限制。最终仍保留因子值
+Spearman 去重及短名单计算预算。验证通过者沿用训练质量顺序，不按验证
+Sharpe 重新争夺冻结名额。
+
+训练 Q1 固定方向，Q2–Q4 使用一条连续全成本账本，统一计算季度表现、
+收益集中度和剔除最佳季度后的表现；扰动基准、邻域回测和精英相似度也使用
+同一 Q2–Q4 窗口。基础训练资格同时检查最差季度和去最佳季度后收益。
+验证沿用同样的连续账本统计方法，时间范围为整个 2025 年。
+风格残差与期限分析仍为诊断，未升级为入库门槛。
+
+固定参考由 `reference_factor` 配置。可额外传入 `search --archive`
+指定通过哈希校验的 `training_candidates.json`；其当前语义版本的公式
+与冻结方向会在当前训练数据上重算账本，并在每代精英保留时参与比较。
+不会用库里的历史收益或验证结果代替本次训练证据。
+每代结果写入 `search_research.json` 的 `quality_diversity`；
+`generations.jsonl`/进度文件记录精英数量、待检查数量和相似度淘汰数量。
+
+```bash
+bash scripts/run_ga_factor_library.sh --smoke  # 8 个体 × 2 代，流程检查
+bash scripts/run_ga_factor_library.sh         # 200 个体 × 20 代
+```
+
+脚本执行 search → validate → freeze。每次运行的外层目录保存
+`run.log`、`progress.json`、`status.txt` 和 `input_config.json`，
+`artifacts/` 子目录保存不可覆盖的训练、验证与冻结产物；
+不会自动运行 2026 测试或导出因子。通过 `GA_ARCHIVE` 指定额外训练归档，
+`GA_RUN_DIR` 指定全新运行目录，`GA_SEED`/`GA_POPULATION`/`GA_GENERATIONS`
+覆盖预算；旧目录拒绝覆盖。本次另提供 `/tmp/run_ga_factor_library.sh` 副本。
+运行时代码哈希变化后需新建 run；历史验证已被查看，后续重评属于研究证据。
+
+验证：`./.venv/bin/python -m pytest tests/genetic_algorithm/test_factor_library.py -q`。
+
+变更文件：`Genetic_Algorithm/config.py`、`data.py`、`cost_fitness.py`、
+`incremental.py`、`research.py`、`evolution.py`、`selection.py`、`cli.py`、
+`configs/daily_5groups_factor_library.json`、本说明，以及
+`tests/genetic_algorithm/test_factor_library.py`、`test_cli.py`、
+`scripts/run_ga_factor_library.sh` 和 `/tmp/run_ga_factor_library.sh`。
+
 ## 第三批：预测期限与执行周期
 
 `configs/daily_5groups_all_costs.json` 已启用 `horizon_diagnostics`。2025 验证
@@ -377,3 +483,35 @@ bash /Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/tmp/run_parameter_stabi
 
 已有多种子入口可通过 GP_CONFIG 指向此新配置；应另建实验目录。要判断具体机制
 的贡献，分别关闭其余新开关进行单变量对照，并同时报告实际公式数与扰动回测成本。
+
+### 3 日跨状态与资金费分项实验
+
+`configs/daily_5groups_3d_regime_library.json` 是独立实验配置。`hold_days=3`
+同时决定 GP 标签、主适应度、参数扰动、2025 验证 replay 和最终 replay 的
+执行间隔。先要求 2024 Q2–Q4 的 3 日交易净收益与 Sharpe 为正，再使用含资金费
+账本的连续季度稳健分数排序；2025 精英检查重复同样的分账要求。对资金费造成
+日收益拖累的日期单独复算含资金费收益，亏损不得超过配置的 10%。
+
+此配置的 `reference_factor=GP_Factor` 会读取
+`factor_analyse/factor_mining/GP_Factor/` 中所有成对的 `.py` 与
+`.export_manifest.json`，校验公式、冻结方向、封装脚本和运行时哈希。
+每代精英及 2025 验证与整个目录比较同一 3 日全成本账本的收益相关性和持仓重合度；
+运行产物的 `reference_library.json` 固定参考库清单，验证时若目录变化则拒绝继续。
+当前重复门槛为收益相关性 0.6、同向持仓重合度 0.7；若需要更严格的低相关目标，
+应在下一次训练前固定新阈值。
+
+只有通过 2024 参数扰动的候选才进入跨状态精英检查。状态采用前一日可见的
+市场 20 日波动率、币种 beta 离散度、市场中位流动性；高低分界由 2024 Q2–Q4
+中位数固定，2025 沿用，不重新拟合。分别记录六个状态下的 3 日含资金费收益、
+多空 beta/波动率/流动性标准化暴露在前后半期的变化。候选需达到配置的状态
+正收益比例。Barra 残差仍进入验证报告，但仅是诊断。
+
+本实验明确把 2025 用作精英选择期，所以 `training_candidates.json` 中的 2024
+因子值仍是训练数据，但最终分数已经受 2025 筛选影响；不能再将 2025 绩效解释
+为未见样本。`search_research.json` 固定记录 2025 数据与资金费指纹，后续验证会
+复核。2026 不在启动脚本中读取，须冻结后单独运行最终检验；此前已看过的
+2026 因子报告也不能视为完全未见的盲测。
+
+```bash
+bash /private/tmp/run_ga_factor_library.sh
+```

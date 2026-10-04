@@ -61,8 +61,9 @@ EPS = 1e-12
 
 META = {
     "factor_name": "crypto_alpha_bybit_heat_standard_tier_20_120",
+    "description": "crypto_alpha_bybit_heat_standard_tier_20_120",
     "author": "wesleywu",
-    "level": "minutes",
+    "level": "daily",
     "tag": "bybit_heat_standard_tier",
     "category": "sentiment",
 }
@@ -70,8 +71,10 @@ META = {
 SETTING = {
     "data_needed": ["turnover", "close", "standards"],
     "universe": "tradable_mask",
-    "pasteurization": True,
     "warmup_bars": WARMUP_BARS,
+    "preprocessing": "mad_rank",
+    "params": {},
+    "factor_direction": 1,  # 库内惯例默认值（原文件未标注方向）
 }
 
 

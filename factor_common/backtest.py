@@ -550,10 +550,19 @@ def run_target_backtest(
     signal_end,
     portfolio_name: str = PORTFOLIO,
     settlement_prices: pd.DataFrame | None = None,
+    scenario_names: tuple[str, ...] = SCENARIOS,
 ) -> dict:
-    """Backtest explicit targets and settle terminal contracts at known prices."""
+    """Backtest targets; optionally evaluate a subset of the default scenarios.
+
+    Selecting ``("all_costs",)`` avoids redundant gross/trading-only runs
+    while preserving exactly the same net accounting and validation.
+    """
     if portfolio_name != PORTFOLIO:
         raise ValueError(f"unsupported portfolio_name: {portfolio_name}")
+    if (not isinstance(scenario_names, tuple) or not scenario_names
+            or len(set(scenario_names)) != len(scenario_names)
+            or any(name not in SCENARIOS for name in scenario_names)):
+        raise ValueError("scenario_names must be a nonempty tuple of unique supported scenarios")
     if not isinstance(profile, BacktestProfile):
         raise TypeError("profile must be a BacktestProfile")
     _validate_axes(targets, name="targets")
@@ -588,7 +597,7 @@ def run_target_backtest(
     signal_days = [d for d in dates if signal_start <= d <= signal_end and not targets.loc[d].isna().all()]
     if not signal_days:
         return {"status": "complete", "portfolio": portfolio_name, "profile_id": profile.profile_id,
-                "scenarios": {n: _empty_scenario(instruments) for n in SCENARIOS},
+                "scenarios": {n: _empty_scenario(instruments) for n in scenario_names},
                 "diagnostics": {**base_diagnostics,
                                 "scheduled_dates": [], "usable_execution_dates": [], "executed_dates": [],
                                 "no_usable_signals": True}}
@@ -664,11 +673,13 @@ def run_target_backtest(
                    placeholder_same_day=placeholder_same_day,
                    settlement_prices=settlement_prices, contract_ended=contract_ended,
                    liquidation=liquidation, missing_tail=liquidation > dates[-1], strict_target=True)
-    scenarios = {"gross": _run_scenario(ctx, fees=False, funding=False),
-                 "trading_net": _run_scenario(ctx, fees=True, funding=False),
-                 "all_costs": _run_scenario(ctx, fees=True, funding=profile.include_funding)}
+    scenarios = {
+        name: _run_scenario(ctx, fees=name != "gross",
+                            funding=name == "all_costs" and profile.include_funding)
+        for name in scenario_names
+    }
     status = "complete" if all(s["status"] == "complete" for s in scenarios.values()) else "incomplete"
-    orders = scenarios["gross"]["orders"]
+    orders = scenarios["gross" if "gross" in scenarios else scenario_names[0]]["orders"]
     executed = [_iso(d) for d in sorted(orders.loc[orders.status == "filled", "date"].unique())] if not orders.empty else []
     return {"status": status, "portfolio": portfolio_name, "profile_id": profile.profile_id,
             "scenarios": scenarios,

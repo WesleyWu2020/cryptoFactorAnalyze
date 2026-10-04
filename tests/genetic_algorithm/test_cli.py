@@ -35,7 +35,29 @@ def test_help_lists_the_six_pipeline_commands():
         assert command in result.stdout
 
 
-def test_cost_fixed_year_validation_binds_training_and_never_loads_test(monkeypatch, tmp_path):
+def test_validation_rejects_changed_gp_factor_library(monkeypatch, tmp_path):
+    from dataclasses import asdict
+    from Genetic_Algorithm.config import SearchConfig
+    from Genetic_Algorithm import incremental
+
+    write_artifact(tmp_path / "training_candidates.json", {"candidates": []}, immutable=True)
+    write_artifact(tmp_path / "provenance.json", {}, immutable=True)
+    write_artifact(tmp_path / "config.json", asdict(SearchConfig(
+        fitness_mode="all_costs_sharpe", reference_factor="GP_Factor",
+    )), immutable=True)
+    write_artifact(tmp_path / "reference_library.json", {
+        "reference_factor": "GP_Factor", "factors": [{"identifier": "old"}],
+    }, immutable=True)
+    monkeypatch.setattr(cli, "_verify_training_runtime", lambda _: None)
+    monkeypatch.setattr(incremental, "reference_library_snapshot", lambda _: {
+        "reference_factor": "GP_Factor", "factors": [{"identifier": "new"}],
+    })
+    with pytest.raises(ValueError, match="library changed since search"):
+        cli._validate(argparse.Namespace(run_dir=tmp_path, h5="unused"))
+
+
+@pytest.mark.parametrize("library_mode", [False, True])
+def test_cost_fixed_year_validation_binds_training_and_never_loads_test(monkeypatch, tmp_path, library_mode):
     from types import SimpleNamespace
     from dataclasses import asdict
     import pandas as pd
@@ -47,7 +69,11 @@ def test_cost_fixed_year_validation_binds_training_and_never_loads_test(monkeypa
 
     config = SearchConfig(fitness_mode="all_costs_sharpe", n_groups=5, render_reports=False,
                           validation_stability=True, exposure_residual_mode="diagnostic",
-                          horizon_diagnostics=True)
+                          horizon_diagnostics=True, **(dict(
+                              reference_factor="064185107a8f267e", training_reference_objective="similarity_only",
+                              quality_diversity_elites=True, layered_elites=True,
+                              training_parameter_stability=True, stability_mode="continuous_leave_best_out",
+                          ) if library_mode else {}))
     write_artifact(tmp_path / "config.json", asdict(config), immutable=True)
     write_artifact(tmp_path / "training_candidates.json", {"candidates": [
         {"expression_id": "archived", "ast": asdict(Node("open")), "training_direction": 1},
@@ -67,22 +93,32 @@ def test_cost_fixed_year_validation_binds_training_and_never_loads_test(monkeypa
         stages.append(stage.name)
         assert stage.end < pd.Timestamp("2026-01-01")
         panel = pd.DataFrame(1.0, index=pd.date_range(stage.start, stage.end), columns=["A"])
-        return SimpleNamespace(fingerprint=f"{stage.name}-fingerprint", features={"close": panel},
+        return SimpleNamespace(stage=stage, fingerprint=f"{stage.name}-fingerprint", features={"close": panel},
                                opens=panel, eligible=panel.astype(bool), audit={"accounting_fingerprint": "accounting"})
     def cost(values, data, config, direction, start, end, **kwargs):
-        assert start == pd.Timestamp("2024-01-01") and end == pd.Timestamp("2024-12-31")
+        expected_start = "2024-04-01" if library_mode else "2024-01-01"
+        if data.stage.name == "validation":
+            assert library_mode
+            expected_start = "2025-01-01"
+        assert start == pd.Timestamp(expected_start) and end == data.stage.end
         assert kwargs["include_positions"]
         return {}, values.iloc[:, 0], values
     def select(candidates, outcomes, config, *, trading_evidence):
         assert trading_evidence["a"][0].index.max().year == 2024
         assert outcomes["a"]["net_sharpe"] == 1.5
         assert outcomes["a"]["cost_stability"]["passed"] is True
+        if library_mode:
+            assert outcomes["a"]["reference_similarity"]["passed"]
+            assert "incremental" not in outcomes["a"]
         return ValidationSelectionResult(tuple(candidates), (), {})
     def stability(values, data, config, direction):
         assert values.index.min() == pd.Timestamp("2025-01-01")
         assert values.index.max() == pd.Timestamp("2025-12-31")
         return {"passed": True, "reasons": []}
     monkeypatch.setattr(cli, "load_stage", load)
+    from Genetic_Algorithm import incremental
+    monkeypatch.setattr(incremental, "similarity_evidence", lambda *a, **k: {"passed": True})
+    monkeypatch.setattr(incremental, "incremental_evidence", lambda *a, **k: pytest.fail("unexpected portfolio evaluation"))
     monkeypatch.setattr(cost_fitness, "evaluate_cost_window", cost)
     monkeypatch.setattr(cost_fitness, "validation_cost_stability", stability)
     monkeypatch.setattr(cli, "replay", lambda *a, **k: {"metrics": {"total_return": 0.1, "sharpe": 1.5, "turnover": 0.1}, "artifact_path": "replay.json"})

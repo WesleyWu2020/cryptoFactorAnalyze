@@ -1,0 +1,32 @@
+"""Daily first-hour UTC momentum from twelve observed five-minute bars.
+
+Available at D 01:00 UTC; the daily framework executes at D+1 00:00 UTC.
+Missing observations stay NaN. Do not shift signal dates to execution dates.
+"""
+import pandas as pd
+
+TYPE = "regular"
+
+META = {"factor_name": "example_momentum", "author": "local",
+        "level": "daily", "category": "momentum",
+        "description": "UTC first-hour momentum from 5m bars (daily next-open execution)"}
+
+SETTING = {"data_needed": ["open", "close"], "data_frequency": "5m",
+           "intraday_window_minutes": 60, "universe": "historical_top50",
+           "warmup_bars": 0, "preprocessing": "none", "params": {}, "factor_direction": 1}
+
+
+def calc_factor(data_ctx):
+    opens, closes = data_ctx["open"], data_ctx["close"]
+    days = pd.DatetimeIndex(opens.index.normalize().unique(), name="date")
+    minutes = opens.index.hour * 60 + opens.index.minute
+    first_hour = minutes < 60
+    hour_opens, hour_closes = opens.loc[first_hour], closes.loc[first_hour]
+    day_open = hour_opens.loc[hour_opens.index.minute == 0].copy()
+    day_close = hour_closes.loc[hour_closes.index.minute == 55].copy()
+    day_open.index = day_open.index.normalize()
+    day_close.index = day_close.index.normalize()
+    complete = (hour_opens.notna() & hour_closes.notna()).groupby(hour_opens.index.normalize()).sum().eq(12)
+    factor = (day_close.reindex(days) / day_open.reindex(days) - 1).where(complete.reindex(days))
+    factor.index.name, factor.columns.name = "date", None
+    return factor

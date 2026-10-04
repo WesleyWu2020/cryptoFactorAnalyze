@@ -1,0 +1,52 @@
+{
+  "axes": {
+    "columns": [
+      "1INCHUSDT",
+      "2ZUSDT",
+      "AAVEUSDT",
+      "ADAUSDT",
+      "AGIXUSDT",
+      "ALGOUSDT",
+      "APEUSDT",
+      "APTUSDT",
+      "ARBUSDT",
+      "ARUSDT",
+      "ASTERUSDT",
+      "ASTRUSDT"
+    ],
+    "dates": [
+      "2024-02-11T00:00:00",
+      "2024-02-12T00:00:00",
+      "2024-02-13T00:00:00",
+      "2024-02-14T00:00:00",
+      "2024-02-15T00:00:00"
+    ]
+  },
+  "diagnostics": {
+    "missing_count": 0,
+    "valid_count": 60
+  },
+  "factor_id": "external_demo",
+  "framework_version": "1",
+  "metadata": {
+    "input_hashes": {
+      "external_matrix": "61e15f5273bb932fee5b22821d1ce5a5c598c9356d71cbbe7ed99b314ef35be1"
+    },
+    "loaded_end": "2024-02-15",
+    "loaded_start": "2024-02-11",
+    "requested_end": "2024-02-15",
+    "requested_start": "2024-02-11",
+    "settings": {
+      "external": true
+    },
+    "source_sha256": "61e15f5273bb932fee5b22821d1ce5a5c598c9356d71cbbe7ed99b314ef35be1",
+    "source_stat_before": {
+      "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant.h5": {
+        "mtime_ns": 1791072920977469850,
+        "size": 190303493
+      }
+    },
+    "source_type": "dataframe"
+  },
+  "run_id": "9044c5c6dec4a24d"
+}

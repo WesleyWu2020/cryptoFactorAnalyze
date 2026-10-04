@@ -37,6 +37,32 @@ def value_pipeline_fingerprint() -> str:
     return digest.hexdigest()
 
 
+def load_factor_context(spec, dp, *, start, end):
+    """Load declared inputs together; the five-minute branch retains open times."""
+    setting = spec.setting
+    if setting.get("data_frequency", "daily") == "5m":
+        return dp.get_intraday_data(setting["data_needed"], start=start, end=end,
+                                    window_minutes=setting.get("intraday_window_minutes", 1440))
+    return {field: dp.get_single_data(field, start=start, end=end)
+            for field in setting["data_needed"]}
+
+
+def _validate_intraday_axes(matrix, *, name, expected=None, window_minutes=1440):
+    if not isinstance(matrix, pd.DataFrame) or not isinstance(matrix.index, pd.DatetimeIndex):
+        raise ValueError(f"{name} must have a five-minute DatetimeIndex")
+    index = matrix.index
+    if index.tz is not None or index.hasnans or not index.is_unique or not matrix.columns.is_unique:
+        raise ValueError(f"{name} must have unique UTC-naive axes without NaT")
+    if len(index):
+        days = pd.date_range(index[0].normalize(), index[-1].normalize(), freq="D")
+        offsets = pd.timedelta_range(start="0min", periods=window_minutes // 5, freq="5min")
+        grid = pd.DatetimeIndex((days.to_numpy()[:, None] + offsets.to_numpy()).reshape(-1)).as_unit("ns")
+        if not index.equals(grid):
+            raise ValueError(f"{name} must preserve the requested five-minute grid including gaps")
+    if expected is not None and (not index.equals(expected[0]) or not matrix.columns.equals(expected[1])):
+        raise ValueError(f"{name} axes must exactly match context axes")
+
+
 def _validate_axes(matrix, *, name, expected=None):
     if not isinstance(matrix, pd.DataFrame):
         raise TypeError(f"{name} must be a DataFrame with daily axes")
@@ -126,23 +152,38 @@ def compute_factor(spec: FactorSpec, dp, *, start, end) -> tuple[pd.DataFrame, d
     if start > end:
         raise ValueError("start must be on or before end")
     history_start = start - pd.Timedelta(days=warmup)
-    ctx = {field: dp.get_single_data(field, start=history_start, end=end)
-           for field in setting["data_needed"]}
+    ctx = load_factor_context(spec, dp, start=history_start, end=end)
     if not ctx:
         raise ValueError("data_needed must not be empty")
     axes = None
+    intraday = setting.get("data_frequency", "daily") == "5m"
     for field, matrix in ctx.items():
-        _validate_axes(matrix, name=f"context {field}", expected=axes)
+        if intraday:
+            _validate_intraday_axes(matrix, name=f"context {field}", expected=axes,
+                                    window_minutes=setting.get("intraday_window_minutes", 1440))
+        else:
+            _validate_axes(matrix, name=f"context {field}", expected=axes)
         if axes is None:
             axes = (matrix.index.copy(), matrix.columns.copy())
     context_eligible = setting.get("context_eligible", False)
     eligible = None
+    if intraday:
+        eligible = dp.get_universe(start=history_start, end=end)
+        days = pd.DatetimeIndex(axes[0].normalize().unique(), name="date")
+        _validate_universe(eligible, expected=(days, axes[1]))
+        axes = (eligible.index.copy(), eligible.columns.copy())
     if context_eligible:
         universe = dp.get_universe(start=history_start, end=end)
         _validate_universe(universe, expected=axes)
         quality = _quality_mask(dp, start=history_start, end=end, expected=axes)
         eligible = universe & quality
-        ctx["__eligible__"] = eligible
+        if intraday:
+            bar_index = next(iter(ctx.values())).index
+            bar_eligible = eligible.reindex(bar_index.normalize()).copy()
+            bar_eligible.index = bar_index
+            ctx["__eligible__"] = bar_eligible
+        else:
+            ctx["__eligible__"] = eligible
 
     raw = spec.calc_factor(ctx)
     _validate_axes(raw, name="factor output", expected=axes)

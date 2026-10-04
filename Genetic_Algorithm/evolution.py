@@ -298,6 +298,18 @@ def _random_tree(rng: np.random.Generator, config: Any, depth: int = 0, family=N
     return Node(str(rng.choice(matches)))
 
 
+def adaptive_search_config(config, stagnant_generations):
+    """Favor local edits after checked, novel elites stop arriving."""
+    if not config.adaptive_variation or stagnant_generations < config.stagnation_patience:
+        return config
+    mutation = 0.5
+    # Keep the random-immigrant budget fixed; additional search should not
+    # multiply structural trials against the same training period.
+    return replace(config, mutation_probability=mutation, copy_probability=0.0,
+                   crossover_probability=1.0 - mutation,
+                   mutation_weights=(0.25, 0.30, 0.25, 0.20))
+
+
 def _structured_mutation(parent, kind, rng, config):
     """One local edit, with bounded validation and unchanged-parent fallback."""
     paths = _paths(parent)
@@ -446,6 +458,7 @@ def _training_evaluate(
         from .cost_fitness import score_all_costs
         score, accepted, reasons, direction, diagnostics = score_all_costs(
             values, labels, stage_data, config, node_count(tree),
+            **({"selection_key": expression_hash(tree)} if config.quality_diversity_elites else {}),
         )
         stage_data.fitness_diagnostics[expression_hash(tree)] = diagnostics
         return score, accepted, reasons, values, direction
@@ -457,7 +470,7 @@ def _training_evaluate(
     return tuple(score.objective_vector), score.eligible, score.reasons, values, score.direction
 
 
-def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchResult:
+def search(stage_data: Any, config: Any, *, progress_callback=None, library_candidates=(), selection_data=None) -> SearchResult:
     """Run a deterministic GP search using one local random generator."""
     from .config import SearchConfig
 
@@ -481,12 +494,52 @@ def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchRes
     logs: list[dict[str, Any]] = []
     supplied = list(_value(config, "initial_trees", ()))
     robustness_checked: set[str] = set()
+    cross_regime_checked: set[str] = set()
     base_scores = {}
     elite_archive = {}
     elite_pool = []
     exploration_pool = []
     diagnostics = _value(stage_data, "fitness_diagnostics", {})
     exploration_slots = min(population_size - 1, max(1, int(np.ceil(population_size * config.exploration_fraction))))
+    library_evidence = {}
+    similarity_cache = {}
+    selection_history = []
+    best_checked_quality = float("-inf")
+    stagnant_generations = 0
+    seen_robust_elites = set()
+    if config.cross_regime_elites:
+        from .config import STAGES
+        from .cost_fitness import regime_context
+        if selection_data is None or selection_data.stage != STAGES["validation"]:
+            raise ValueError("cross-regime elite selection requires bounded 2025 data")
+        if selection_data.funding_events is None:
+            raise ValueError("cross-regime elite selection requires 2025 accounting")
+        train_context = regime_context(stage_data)
+        selection_context = regime_context(selection_data, thresholds=train_context["thresholds"])
+    if config.quality_diversity_elites:
+        from .cost_fitness import evaluate_cost_window
+        from .expression import history_days
+        from .incremental import reference_evidence
+        start = (stage_data.stage.start.to_period("Q") + 1).start_time
+        end = stage_data.stage.end
+        if config.reference_factor:
+            library_evidence.update({r["reference_id"]: (r["returns"], r["positions"])
+                                     for r in reference_evidence(stage_data, config, start=start, end=end)})
+        for candidate in library_candidates:
+            if candidate.direction not in (-1, 1) or history_days(candidate.tree) > config.max_history:
+                raise ValueError("library candidate needs a frozen direction and sufficient warmup")
+            values = evaluate_tree(candidate.tree, stage_data.features, stage_data.eligible).loc[stage_data.opens.index]
+            _, returns, positions = evaluate_cost_window(
+                values, stage_data, config, candidate.direction, start, end, include_positions=True,
+            )
+            library_evidence[candidate.expression_id] = (returns, positions)
+
+    def quality_select(items, limit):
+        from .research import select_quality_diverse
+        return select_quality_diverse(
+            items, limit, stage_data.selection_evidence, library_evidence, config,
+            comparison_cache=similarity_cache,
+        )
 
     def diverse_select(items, limit):
         if limit <= 0:
@@ -618,14 +671,18 @@ def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchRes
                 for path in _paths(candidate.tree)
             ))
         ]
-        unchecked = diverse_select(unchecked, config.training_parameter_stability_top_k) if config.behavior_diversity else unchecked[:config.training_parameter_stability_top_k]
+        if config.quality_diversity_elites:
+            unchecked, _ = quality_select(unchecked, config.training_parameter_stability_top_k)
+        else:
+            unchecked = diverse_select(unchecked, config.training_parameter_stability_top_k) if config.behavior_diversity else unchecked[:config.training_parameter_stability_top_k]
         replacements: dict[str, Candidate] = {}
         for candidate in unchecked:
             identifier = candidate.expression_id
             diagnostics = stage_data.fitness_diagnostics.get(identifier)
             if not isinstance(diagnostics, dict):
                 raise ValueError(f"missing base fitness diagnostics for {identifier}")
-            baseline = diagnostics.get("full_training_period")
+            baseline = diagnostics.get("scoring_period" if config.stability_mode == "continuous_leave_best_out"
+                                       else "full_training_period")
             if not isinstance(baseline, dict):
                 raise ValueError(f"missing 2024 baseline metrics for {identifier}")
             evidence = training_parameter_stability(
@@ -639,6 +696,17 @@ def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchRes
                 _objective_value(candidate.score[0]) - penalty,
                 *candidate.score[1:],
             )
+            if config.parameter_plateau_fitness:
+                neighbor_score = evidence.get("neighbor_objective_q25")
+                if not evidence["applicable"]:
+                    adjusted_primary = _objective_value(candidate.score[0])
+                elif neighbor_score is None or not evidence.get("all_neighbors_valid"):
+                    adjusted_primary = min(0.0, _objective_value(candidate.score[0]))
+                else:
+                    adjusted_primary = min(_objective_value(candidate.score[0]), float(neighbor_score))
+                adjusted_score = (adjusted_primary, *candidate.score[1:])
+                penalty = _objective_value(candidate.score[0]) - adjusted_primary
+                evidence["fitness_method"] = "min_base_neighbor_objective_q25"
             evidence["penalty_weight"] = config.training_parameter_stability_penalty
             evidence["fitness_penalty"] = penalty
             evidence["base_score"] = list(candidate.score)
@@ -650,6 +718,12 @@ def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchRes
             if config.layered_elites and _objective_value(adjusted_score[0]) <= 0:
                 eligible = False
                 failure_reasons += ("stability-adjusted objective is not positive",)
+            if config.quality_diversity_elites:
+                fraction = evidence["positive_fraction"]
+                if evidence["applicable"] and (fraction is None or fraction < config.parameter_min_positive_fraction):
+                    eligible = False
+                    failure_reasons += ("training neighboring parameters lack positive net stability",)
+                evidence["admission_status"] = "passed" if eligible else "rejected"
             adjusted = replace(candidate, score=adjusted_score, eligible=eligible, reasons=failure_reasons)
             replacements[identifier] = adjusted
             score, _, _, tree, values, direction = cache[identifier]
@@ -674,14 +748,88 @@ def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchRes
                              reasons=base_scores[c.expression_id][2])
                      for c in merged.values()]
         checked = apply_training_parameter_stability(proposals, log)
+        if config.cross_regime_elites:
+            from .cost_fitness import (cross_regime_evidence, evaluate_dual_window,
+                                       funding_adverse_evidence, training_net_stability,
+                                       aggregate_cost_score)
+            from .expression import node_count
+            pending = [c for c in sorted(checked, key=_cost_key)
+                       if c.eligible and c.expression_id in robustness_checked
+                       and c.expression_id not in cross_regime_checked]
+            log["cross_regime_candidates"] = 0
+            for candidate in pending[:config.training_parameter_stability_top_k]:
+                identifier = candidate.expression_id
+                detail = {"passed": False, "reasons": []}
+                try:
+                    train_values = cache[identifier][4]
+                    train_start = (stage_data.stage.start.to_period("Q") + 1).start_time
+                    train_dual = evaluate_dual_window(
+                        train_values, stage_data, config, candidate.direction,
+                        train_start, stage_data.stage.end, include_positions=True)
+                    train_regime = cross_regime_evidence(
+                        train_dual, stage_data, config, train_context, start=train_start)
+                    selection_values = evaluate_tree(
+                        candidate.tree, selection_data.features, selection_data.eligible,
+                        cache_bytes=config.cache_bytes).loc[selection_data.opens.index]
+                    selection_dual = evaluate_dual_window(
+                        selection_values, selection_data, config, candidate.direction,
+                        selection_data.stage.start, selection_data.stage.end,
+                        include_positions=True)
+                    selection_regime = cross_regime_evidence(
+                        selection_dual, selection_data, config, selection_context,
+                        start=selection_data.stage.start)
+                    selection_trading = selection_dual["trading_net"]["metrics"]
+                    selection_funded = selection_dual["all_costs"]["metrics"]
+                    adverse = funding_adverse_evidence(selection_dual, config)
+                    stability = training_net_stability(selection_dual["all_costs"]["returns"], config)
+                    selection_score, selection_reasons = aggregate_cost_score(
+                        list(stability["quarters"].values()), selection_funded,
+                        config, node_count(candidate.tree), stability=stability)
+                    reasons = list(selection_reasons)
+                    if not train_regime["passed"] or not selection_regime["passed"]:
+                        reasons.append("3-day gains depend on too few market states")
+                    if (selection_trading["total_return"] <= 0 or
+                            selection_trading["sharpe"] <= config.min_trading_net_sharpe):
+                        reasons.append("2025 3-day trading-net edge is insufficient")
+                    if not adverse["passed"]:
+                        reasons.append("2025 adverse-funding return breaches limit")
+                    detail.update(passed=not reasons, reasons=reasons,
+                                  training_regimes=train_regime,
+                                  selection_2025_regimes=selection_regime,
+                                  selection_2025_trading_net=selection_trading,
+                                  selection_2025_all_costs=selection_funded,
+                                  selection_2025_adverse_funding=adverse,
+                                  selection_2025_score=list(selection_score))
+                    if not reasons:
+                        base_score = cache[identifier][0]
+                        adjusted = (min(_objective_value(base_score[0]), selection_score[0]),
+                                    min(_objective_value(base_score[1]), selection_score[1]), base_score[2])
+                        _, _, _, tree, values, direction = cache[identifier]
+                        cache[identifier] = (adjusted, True, (), tree, values, direction)
+                        stage_data.fitness_diagnostics[identifier]["score"] = list(adjusted)
+                except ValueError as exc:
+                    detail["reasons"] = [str(exc)]
+                if not detail["passed"]:
+                    _, _, _, tree, values, direction = cache[identifier]
+                    cache[identifier] = (cache[identifier][0], False, tuple(detail["reasons"]),
+                                         tree, values, direction)
+                stage_data.fitness_diagnostics[identifier]["cross_regime_selection"] = detail
+                cross_regime_checked.add(identifier)
+                log["cross_regime_candidates"] += 1
         final = []
         for candidate in checked:
             identifier = candidate.expression_id
-            if identifier in robustness_checked:
+            if identifier in robustness_checked and (not config.cross_regime_elites or identifier in cross_regime_checked):
                 score, eligible, reasons, tree, _, direction = cache[identifier]
                 if eligible:
                     final.append(Candidate(tree, identifier, score, eligible, reasons, direction))
-        elite_pool = diverse_select(final, population_size - exploration_slots)
+        if config.quality_diversity_elites:
+            elite_pool, selection = quality_select(final, population_size - exploration_slots)
+            selection_history.append({"generation": log["generation"], "candidates": selection})
+            log["similarity_rejections"] = sum("rejected" in row for row in selection.values())
+            log["pending_parameter_checks"] = sum(c.eligible and c.expression_id not in robustness_checked for c in proposals)
+        else:
+            elite_pool = diverse_select(final, population_size - exploration_slots)
         elite_archive = {c.expression_id: c for c in elite_pool}
         # Separate ranking and reserved slots: an unchecked score never
         # displaces a checked elite. Nonelite parents retain base fitness.
@@ -694,6 +842,21 @@ def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchRes
         return elite_pool + exploration_pool
 
     def log_research(log, current):
+        nonlocal best_checked_quality, stagnant_generations
+        if config.adaptive_variation:
+            checked_quality = max((_objective_value(c.score[0]) for c in elite_pool), default=float("-inf"))
+            best_checked_quality = max(best_checked_quality, checked_quality)
+            new_ids = {c.expression_id for c in elite_pool} - seen_robust_elites
+            seen_robust_elites.update(new_ids)
+            log["new_robust_elites"] = len(new_ids)
+            log["robust_elite_yield"] = len(new_ids) / max(1, log["unique_evaluations"])
+            if new_ids:
+                stagnant_generations = 0
+            elif log["generation"] > 0:
+                stagnant_generations += 1
+            log["best_checked_quality"] = best_checked_quality if np.isfinite(best_checked_quality) else None
+            log["stagnant_generations"] = stagnant_generations
+            log["early_stop"] = stagnant_generations >= config.early_stop_patience
         log["cumulative_evaluations"] = evaluations
         log["cumulative_parameter_stability_candidates"] = len(robustness_checked)
         log["cumulative_parameter_stability_backtests"] = sum(
@@ -719,6 +882,9 @@ def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchRes
     if cost_mode:
         print(f"generation 0: evaluations={evaluations}, eligible={sum(c.eligible for c in current)}/{population_size}", flush=True)
     for generation in range(1, generations):
+        variation_config = adaptive_search_config(config, stagnant_generations)
+        immigrant_slots = min(population_size - 1, max(1, int(np.ceil(
+            population_size * variation_config.exploration_fraction))))
         parents = current if current else exploratory_current
         offspring: list[Node] = []
         variation_statistics = Counter()
@@ -734,28 +900,36 @@ def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchRes
                 if identifier not in cache and identifier not in fresh:
                     fresh.add(identifier)
                     offspring.append(tree)
-                if len(offspring) == exploration_slots:
+                if len(offspring) == immigrant_slots:
                     break
-            if len(offspring) < exploration_slots:
+            if len(offspring) < immigrant_slots:
                 raise SearchFormationError("could not reserve fresh exploration formula budget")
         while len(offspring) < population_size:
             def choose_parent():
                 pool = parents
                 if config.layered_elites:
-                    pool = exploration_pool if rng.random() < config.exploration_fraction else elite_pool
+                    pool = exploration_pool if rng.random() < variation_config.exploration_fraction else elite_pool
                     pool = pool or parents
                 return research_parent(pool) if config.behavior_diversity else _tournament(pool, rng, config)
             parent_a = choose_parent()
             parent_b = choose_parent()
             if config.structured_mutation:
-                offspring.append(_variation(parent_a.tree, parent_b.tree, rng, config, variation_statistics))
+                offspring.append(_variation(parent_a.tree, parent_b.tree, rng, variation_config, variation_statistics))
             else:
                 offspring.append(_variation(parent_a.tree, parent_b.tree, rng, config))
         offspring_valid, offspring_exploratory, log = fill(offspring, generation)
         if config.structured_mutation:
             log["mutation_statistics"] = dict(variation_statistics)
         if config.layered_elites:
-            log["random_exploration_proposals"] = exploration_slots
+            log["random_exploration_proposals"] = immigrant_slots
+        if config.adaptive_variation:
+            log["variation_schedule"] = {
+                "mutation_probability": variation_config.mutation_probability,
+                "crossover_probability": variation_config.crossover_probability,
+                "copy_probability": variation_config.copy_probability,
+                "mutation_weights": list(variation_config.mutation_weights),
+                "exploration_fraction": variation_config.exploration_fraction,
+            }
         if cost_mode:
             merged = {c.expression_id: c for c in (*current, *offspring_exploratory)}
             if config.layered_elites:
@@ -780,6 +954,9 @@ def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchRes
             progress_callback(dict(log))
         if cost_mode:
             print(f"generation {generation}: evaluations={evaluations}, eligible={sum(c.eligible for c in current)}/{population_size}", flush=True)
+        if log.get("early_stop"):
+            print(f"early stop: checked elite quality unchanged for {stagnant_generations} generations", flush=True)
+            break
     current = tuple(c for c in (elite_pool if config.layered_elites else current) if c.eligible)
     retained_values = {
         candidate.expression_id: values_by_id[candidate.expression_id]
@@ -787,6 +964,19 @@ def search(stage_data: Any, config: Any, *, progress_callback=None) -> SearchRes
         if candidate.expression_id in values_by_id
     }
     research = {}
+    if config.quality_diversity_elites:
+        research["quality_diversity"] = {
+            "objectives": ["stability_adjusted_quality", "return_novelty"],
+            "library_ids": sorted(library_evidence), "generations": selection_history,
+        }
+    if config.cross_regime_elites:
+        research["cross_regime_selection"] = {
+            "selection_stage": "2025", "final_test_stage": "2026",
+            "selection_fingerprint": selection_data.fingerprint,
+            "selection_accounting_fingerprint": selection_data.audit["accounting_fingerprint"],
+            "regime_thresholds_from_2024": train_context["thresholds"],
+            "checked_candidates": len(cross_regime_checked),
+        }
     if config.dsr_diagnostics:
         from .research import dsr_report
         research["dsr"] = dsr_report(diagnostics, config.dsr_effective_trials, evaluations)

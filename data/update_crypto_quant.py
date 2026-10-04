@@ -6,7 +6,7 @@ import json
 import os
 import sys
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Sequence
 
@@ -106,6 +106,14 @@ def _parser() -> argparse.ArgumentParser:
     for command in ("validate", "inspect"):
         sub = subparsers.add_parser(command)
         sub.add_argument("--store", type=Path, default=Path("data/crypto_quant.h5"))
+    for command in ("backfill-5m", "update-5m", "validate-5m"):
+        sub = subparsers.add_parser(command)
+        sub.add_argument("--store", type=Path, default=Path("data/crypto_quant.h5"))
+        sub.add_argument("--output", type=Path, default=Path("data/crypto_quant_5m"))
+        sub.add_argument("--workers", type=int, default=6)
+        sub.add_argument("--symbols", nargs="+", default=None)
+        sub.add_argument("--start", type=date.fromisoformat, default=None)
+        sub.add_argument("--end", type=date.fromisoformat, default=None)
     return parser
 
 
@@ -166,6 +174,18 @@ def _run_inspect(store_path: Path) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
+        if args.command in {"backfill-5m", "update-5m", "validate-5m"}:
+            from data.crypto_quant.intraday import backfill_intraday, validate_intraday
+            method = validate_intraday if args.command == "validate-5m" else backfill_intraday
+            result = method(args.store, args.output, workers=args.workers,
+                            symbols=args.symbols, start=args.start, end=args.end)
+            compact = {key: value for key, value in result.items() if key not in {"partial_days", "invalid_partitions", "failures", "frequency_discrepancies", "reconstructed_days", "source_conflicts", "quality_exclusions"}}
+            compact["reconstructed_days"] = len(result.get("reconstructed_days", []))
+            compact["source_conflict_days"] = len(result.get("source_conflicts", []))
+            compact["invalid_partitions"] = len(result["invalid_partitions"])
+            compact["failed_partitions"] = len(result["failures"])
+            print(json.dumps(compact, ensure_ascii=False, sort_keys=True))
+            return 0 if result["ok"] else 2
         if args.command == "validate":
             return _run_validate(args.store)
         if args.command == "inspect":

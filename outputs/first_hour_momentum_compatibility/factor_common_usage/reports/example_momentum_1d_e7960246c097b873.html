@@ -1,0 +1,5178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Factor report: example_momentum (UTC)</title>
+<script type="text/javascript" src="https://assets.pyecharts.org/assets/v5/echarts.min.js"></script>
+<style>
+body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 24px; color: #1f2933; }
+h1 { font-size: 22px; }
+h2 { font-size: 17px; margin-top: 32px; border-bottom: 1px solid #d9e2ec; padding-bottom: 4px; }
+h3 { font-size: 14px; margin-top: 20px; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+th, td { border: 1px solid #cbd2d9; padding: 4px 10px; text-align: right; }
+th { background: #f0f4f8; text-align: left; }
+td:first-child { text-align: left; }
+.banner { padding: 10px 14px; border-radius: 4px; margin: 12px 0; font-size: 14px; }
+.banner.complete { background: #e3f2e5; border: 1px solid #7ba889; }
+.banner.incomplete { background: #fdecea; border: 1px solid #d98080; }
+.banner.warning { background: #fff8e1; border: 1px solid #d9b44a; }
+.null { color: #9aa5b1; font-style: italic; }
+.unavailable { color: #7b8794; background: #f5f7fa; border: 1px dashed #cbd2d9; padding: 10px 14px; border-radius: 4px; font-size: 13px; margin: 8px 0; }
+.chart { width: 100%; height: 420px; }
+.note { color: #52606d; font-size: 12px; }
+ul.warnings { color: #8a6116; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Factor report: example_momentum (UTC)</h1>
+<div class="banner complete">Status: complete — all cost scenarios certified.</div>
+<table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Factor</td><td>example_momentum</td></tr><tr><td>Profile</td><td>perp_1d</td></tr><tr><td>Group tie policy</td><td>legacy_instrument</td></tr><tr><td>Factor direction</td><td>1</td></tr><tr><td>Evaluation status</td><td>complete</td></tr><tr><td>Split date</td><td>2023-08-19</td></tr><tr><td>Hold days</td><td>1</td></tr><tr><td>In-sample signal dates</td><td>0</td></tr><tr><td>Out-of-sample signal dates</td><td>15</td></tr><tr><td>Purged signal dates</td><td>0 ()</td></tr><tr><td>Display window (UTC)</td><td>2024-02-01 to 2024-02-15</td></tr><tr><td>Generated at (UTC)</td><td>2026-10-04T06:37:47+00:00</td></tr></tbody></table>
+
+<h2>Scenario performance</h2>
+<h3>gross</h3><table><thead><tr><th>Metric</th><th>Full</th><th>In-sample</th><th>Out-of-sample</th></tr></thead><tbody><tr><td>Total return</td><td>0.0082</td><td><span class="null">null</span></td><td>0.0082</td></tr><tr><td>Annual return</td><td>0.2049</td><td><span class="null">null</span></td><td>0.2049</td></tr><tr><td>Volatility (daily)</td><td>0.0207</td><td><span class="null">null</span></td><td>0.0207</td></tr><tr><td>Annual volatility</td><td>0.3955</td><td><span class="null">null</span></td><td>0.3955</td></tr><tr><td>Sharpe</td><td>0.6592</td><td><span class="null">null</span></td><td>0.6592</td></tr><tr><td>Max drawdown</td><td>0.0840</td><td><span class="null">null</span></td><td>0.0840</td></tr><tr><td>Win rate</td><td>0.5625</td><td><span class="null">null</span></td><td>0.5625</td></tr><tr><td>Profit/loss ratio</td><td>0.7321</td><td><span class="null">null</span></td><td>0.7321</td></tr><tr><td>Turnover (mean daily)</td><td>0.4746</td><td><span class="null">null</span></td><td>0.4746</td></tr><tr><td>Periods</td><td>16</td><td>0</td><td>16</td></tr></tbody></table><p class="note">in_sample: no observations.</p><h3>trading_net</h3><table><thead><tr><th>Metric</th><th>Full</th><th>In-sample</th><th>Out-of-sample</th></tr></thead><tbody><tr><td>Total return</td><td>-0.0032</td><td><span class="null">null</span></td><td>-0.0032</td></tr><tr><td>Annual return</td><td>-0.0706</td><td><span class="null">null</span></td><td>-0.0706</td></tr><tr><td>Volatility (daily)</td><td>0.0208</td><td><span class="null">null</span></td><td>0.0208</td></tr><tr><td>Annual volatility</td><td>0.3973</td><td><span class="null">null</span></td><td>0.3973</td></tr><tr><td>Sharpe</td><td>0.0044</td><td><span class="null">null</span></td><td>0.0044</td></tr><tr><td>Max drawdown</td><td>0.0859</td><td><span class="null">null</span></td><td>0.0859</td></tr><tr><td>Win rate</td><td>0.5000</td><td><span class="null">null</span></td><td>0.5000</td></tr><tr><td>Profit/loss ratio</td><td>1.0006</td><td><span class="null">null</span></td><td>1.0006</td></tr><tr><td>Turnover (mean daily)</td><td>0.4748</td><td><span class="null">null</span></td><td>0.4748</td></tr><tr><td>Periods</td><td>16</td><td>0</td><td>16</td></tr></tbody></table><p class="note">in_sample: no observations.</p><h3>all_costs</h3><table><thead><tr><th>Metric</th><th>Full</th><th>In-sample</th><th>Out-of-sample</th></tr></thead><tbody><tr><td>Total return</td><td>-0.0066</td><td><span class="null">null</span></td><td>-0.0066</td></tr><tr><td>Annual return</td><td>-0.1407</td><td><span class="null">null</span></td><td>-0.1407</td></tr><tr><td>Volatility (daily)</td><td>0.0209</td><td><span class="null">null</span></td><td>0.0209</td></tr><tr><td>Annual volatility</td><td>0.3989</td><td><span class="null">null</span></td><td>0.3989</td></tr><tr><td>Sharpe</td><td>-0.1904</td><td><span class="null">null</span></td><td>-0.1904</td></tr><tr><td>Max drawdown</td><td>0.0877</td><td><span class="null">null</span></td><td>0.0877</td></tr><tr><td>Win rate</td><td>0.5000</td><td><span class="null">null</span></td><td>0.5000</td></tr><tr><td>Profit/loss ratio</td><td>0.9733</td><td><span class="null">null</span></td><td>0.9733</td></tr><tr><td>Turnover (mean daily)</td><td>0.4749</td><td><span class="null">null</span></td><td>0.4749</td></tr><tr><td>Periods</td><td>16</td><td>0</td><td>16</td></tr></tbody></table><p class="note">in_sample: no observations.</p>
+<h2>IC summary</h2>
+<table><thead><tr><th>Metric</th><th>Full</th><th>In-sample</th><th>Out-of-sample</th></tr></thead><tbody><tr><td>IC mean</td><td>0.0566</td><td><span class="null">null</span></td><td>0.0566</td></tr><tr><td>RankIC mean</td><td>-0.0222</td><td><span class="null">null</span></td><td>-0.0222</td></tr><tr><td>ICIR</td><td>0.2449</td><td><span class="null">null</span></td><td>0.2449</td></tr><tr><td>Annualized ICIR</td><td>4.6788</td><td><span class="null">null</span></td><td>4.6788</td></tr><tr><td>RankICIR</td><td>-0.0902</td><td><span class="null">null</span></td><td>-0.0902</td></tr><tr><td>Annualized RankICIR</td><td>-1.7238</td><td><span class="null">null</span></td><td>-1.7238</td></tr><tr><td>t-stat</td><td>0.9485</td><td><span class="null">null</span></td><td>0.9485</td></tr><tr><td>p-value</td><td>0.3590</td><td><span class="null">null</span></td><td>0.3590</td></tr><tr><td>IC dates</td><td>15</td><td>0</td><td>15</td></tr><tr><td>Mean label coverage</td><td>1.7573</td><td><span class="null">null</span></td><td>1.7573</td></tr><tr><td>Coverage dates</td><td>15</td><td>0</td><td>15</td></tr><tr><td>RankIC half-life</td><td><span class="null">null</span></td><td><span class="null">null</span></td><td><span class="null">null</span></td></tr></tbody></table><p class="note">in_sample: no observations.</p>
+<h2>Net asset value</h2>
+<div id="chart_nav" class="chart"></div>
+<script>
+var chart_chart_nav = echarts.init(document.getElementById("chart_nav"));
+var option_chart_nav = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "line",
+            "name": "gross",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    null
+                ],
+                [
+                    "2024-02-02",
+                    1.0
+                ],
+                [
+                    "2024-02-03",
+                    1.008147
+                ],
+                [
+                    "2024-02-04",
+                    1.001875
+                ],
+                [
+                    "2024-02-05",
+                    1.019194
+                ],
+                [
+                    "2024-02-06",
+                    1.035063
+                ],
+                [
+                    "2024-02-07",
+                    0.982105
+                ],
+                [
+                    "2024-02-08",
+                    0.952738
+                ],
+                [
+                    "2024-02-09",
+                    0.948107
+                ],
+                [
+                    "2024-02-10",
+                    0.970768
+                ],
+                [
+                    "2024-02-11",
+                    0.984337
+                ],
+                [
+                    "2024-02-12",
+                    0.990642
+                ],
+                [
+                    "2024-02-13",
+                    0.984919
+                ],
+                [
+                    "2024-02-14",
+                    0.995463
+                ],
+                [
+                    "2024-02-15",
+                    1.026229
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "trading_net",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    null
+                ],
+                [
+                    "2024-02-02",
+                    1.0
+                ],
+                [
+                    "2024-02-03",
+                    1.007235
+                ],
+                [
+                    "2024-02-04",
+                    1.000046
+                ],
+                [
+                    "2024-02-05",
+                    1.016422
+                ],
+                [
+                    "2024-02-06",
+                    1.03191
+                ],
+                [
+                    "2024-02-07",
+                    0.978199
+                ],
+                [
+                    "2024-02-08",
+                    0.948505
+                ],
+                [
+                    "2024-02-09",
+                    0.943313
+                ],
+                [
+                    "2024-02-10",
+                    0.965212
+                ],
+                [
+                    "2024-02-11",
+                    0.978386
+                ],
+                [
+                    "2024-02-12",
+                    0.984337
+                ],
+                [
+                    "2024-02-13",
+                    0.978272
+                ],
+                [
+                    "2024-02-14",
+                    0.988412
+                ],
+                [
+                    "2024-02-15",
+                    1.018614
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "all_costs",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    null
+                ],
+                [
+                    "2024-02-02",
+                    1.0
+                ],
+                [
+                    "2024-02-03",
+                    1.00733
+                ],
+                [
+                    "2024-02-04",
+                    1.000143
+                ],
+                [
+                    "2024-02-05",
+                    1.016607
+                ],
+                [
+                    "2024-02-06",
+                    1.03223
+                ],
+                [
+                    "2024-02-07",
+                    0.978086
+                ],
+                [
+                    "2024-02-08",
+                    0.947539
+                ],
+                [
+                    "2024-02-09",
+                    0.941661
+                ],
+                [
+                    "2024-02-10",
+                    0.962894
+                ],
+                [
+                    "2024-02-11",
+                    0.975611
+                ],
+                [
+                    "2024-02-12",
+                    0.981384
+                ],
+                [
+                    "2024-02-13",
+                    0.975191
+                ],
+                [
+                    "2024-02-14",
+                    0.984937
+                ],
+                [
+                    "2024-02-15",
+                    1.014871
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "CMC100",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    1.0
+                ],
+                [
+                    "2024-02-02",
+                    1.011822
+                ],
+                [
+                    "2024-02-03",
+                    1.017428
+                ],
+                [
+                    "2024-02-04",
+                    1.01223
+                ],
+                [
+                    "2024-02-05",
+                    1.003057
+                ],
+                [
+                    "2024-02-06",
+                    1.005402
+                ],
+                [
+                    "2024-02-07",
+                    1.017835
+                ],
+                [
+                    "2024-02-08",
+                    1.045353
+                ],
+                [
+                    "2024-02-09",
+                    1.061252
+                ],
+                [
+                    "2024-02-10",
+                    1.099674
+                ],
+                [
+                    "2024-02-11",
+                    1.111394
+                ],
+                [
+                    "2024-02-12",
+                    1.118732
+                ],
+                [
+                    "2024-02-13",
+                    1.162046
+                ],
+                [
+                    "2024-02-14",
+                    1.15532
+                ],
+                [
+                    "2024-02-15",
+                    1.205259
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "gross",
+                "trading_net",
+                "all_costs",
+                "CMC100"
+            ],
+            "selected": {},
+            "show": true,
+            "top": "6%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "name": "UTC date",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "2024-02-01",
+                "2024-02-02",
+                "2024-02-03",
+                "2024-02-04",
+                "2024-02-05",
+                "2024-02-06",
+                "2024-02-07",
+                "2024-02-08",
+                "2024-02-09",
+                "2024-02-10",
+                "2024-02-11",
+                "2024-02-12",
+                "2024-02-13",
+                "2024-02-14",
+                "2024-02-15"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "NAV",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "NAV (rebased to display start = 1.0)",
+            "target": "blank",
+            "subtarget": "blank",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ],
+    "dataZoom": [
+        {
+            "show": true,
+            "type": "slider",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 0,
+            "end": 100,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter"
+        },
+        {
+            "show": true,
+            "type": "inside",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 20,
+            "end": 80,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter",
+            "disabled": false,
+            "zoomOnMouseWheel": true,
+            "moveOnMouseMove": true,
+            "moveOnMouseWheel": true,
+            "preventDefaultMouseMove": true
+        }
+    ]
+};
+chart_chart_nav.setOption(option_chart_nav);
+</script>
+<h2>Group returns</h2>
+<div id="chart_group_nav" class="chart"></div>
+<script>
+var chart_chart_group_nav = echarts.init(document.getElementById("chart_group_nav"));
+var option_chart_group_nav = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "line",
+            "name": "group_1",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.009757
+                ],
+                [
+                    "2024-02-02",
+                    0.002525
+                ],
+                [
+                    "2024-02-03",
+                    -0.021647
+                ],
+                [
+                    "2024-02-04",
+                    -0.008225
+                ],
+                [
+                    "2024-02-05",
+                    0.001136
+                ],
+                [
+                    "2024-02-06",
+                    0.090167
+                ],
+                [
+                    "2024-02-07",
+                    0.09498
+                ],
+                [
+                    "2024-02-08",
+                    0.1355
+                ],
+                [
+                    "2024-02-09",
+                    0.126836
+                ],
+                [
+                    "2024-02-10",
+                    0.126565
+                ],
+                [
+                    "2024-02-11",
+                    0.182968
+                ],
+                [
+                    "2024-02-12",
+                    0.171547
+                ],
+                [
+                    "2024-02-13",
+                    0.188169
+                ],
+                [
+                    "2024-02-14",
+                    0.202863
+                ],
+                [
+                    "2024-02-15",
+                    0.201415
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_2",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.011355
+                ],
+                [
+                    "2024-02-02",
+                    0.008328
+                ],
+                [
+                    "2024-02-03",
+                    -0.013985
+                ],
+                [
+                    "2024-02-04",
+                    -0.008967
+                ],
+                [
+                    "2024-02-05",
+                    0.001959
+                ],
+                [
+                    "2024-02-06",
+                    0.026741
+                ],
+                [
+                    "2024-02-07",
+                    0.034558
+                ],
+                [
+                    "2024-02-08",
+                    0.066245
+                ],
+                [
+                    "2024-02-09",
+                    0.065022
+                ],
+                [
+                    "2024-02-10",
+                    0.065311
+                ],
+                [
+                    "2024-02-11",
+                    0.094709
+                ],
+                [
+                    "2024-02-12",
+                    0.091747
+                ],
+                [
+                    "2024-02-13",
+                    0.120797
+                ],
+                [
+                    "2024-02-14",
+                    0.131558
+                ],
+                [
+                    "2024-02-15",
+                    0.134676
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_3",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.008007
+                ],
+                [
+                    "2024-02-02",
+                    -0.000656
+                ],
+                [
+                    "2024-02-03",
+                    -0.030214
+                ],
+                [
+                    "2024-02-04",
+                    -0.01547
+                ],
+                [
+                    "2024-02-05",
+                    0.006441
+                ],
+                [
+                    "2024-02-06",
+                    0.027925
+                ],
+                [
+                    "2024-02-07",
+                    0.043845
+                ],
+                [
+                    "2024-02-08",
+                    0.072677
+                ],
+                [
+                    "2024-02-09",
+                    0.071554
+                ],
+                [
+                    "2024-02-10",
+                    0.071589
+                ],
+                [
+                    "2024-02-11",
+                    0.094038
+                ],
+                [
+                    "2024-02-12",
+                    0.065182
+                ],
+                [
+                    "2024-02-13",
+                    0.100207
+                ],
+                [
+                    "2024-02-14",
+                    0.124507
+                ],
+                [
+                    "2024-02-15",
+                    0.121851
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_4",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.009935
+                ],
+                [
+                    "2024-02-02",
+                    -5.3e-05
+                ],
+                [
+                    "2024-02-03",
+                    -0.018462
+                ],
+                [
+                    "2024-02-04",
+                    -0.012754
+                ],
+                [
+                    "2024-02-05",
+                    0.011972
+                ],
+                [
+                    "2024-02-06",
+                    0.05134
+                ],
+                [
+                    "2024-02-07",
+                    0.064851
+                ],
+                [
+                    "2024-02-08",
+                    0.095158
+                ],
+                [
+                    "2024-02-09",
+                    0.096963
+                ],
+                [
+                    "2024-02-10",
+                    0.100868
+                ],
+                [
+                    "2024-02-11",
+                    0.149934
+                ],
+                [
+                    "2024-02-12",
+                    0.144329
+                ],
+                [
+                    "2024-02-13",
+                    0.17149
+                ],
+                [
+                    "2024-02-14",
+                    0.190255
+                ],
+                [
+                    "2024-02-15",
+                    0.203297
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_5",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.012327
+                ],
+                [
+                    "2024-02-02",
+                    0.000473
+                ],
+                [
+                    "2024-02-03",
+                    -0.0138
+                ],
+                [
+                    "2024-02-04",
+                    0.000381
+                ],
+                [
+                    "2024-02-05",
+                    0.01844
+                ],
+                [
+                    "2024-02-06",
+                    0.037893
+                ],
+                [
+                    "2024-02-07",
+                    0.052616
+                ],
+                [
+                    "2024-02-08",
+                    0.099953
+                ],
+                [
+                    "2024-02-09",
+                    0.09799
+                ],
+                [
+                    "2024-02-10",
+                    0.125567
+                ],
+                [
+                    "2024-02-11",
+                    0.161251
+                ],
+                [
+                    "2024-02-12",
+                    0.15532
+                ],
+                [
+                    "2024-02-13",
+                    0.181241
+                ],
+                [
+                    "2024-02-14",
+                    0.204286
+                ],
+                [
+                    "2024-02-15",
+                    0.196306
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_6",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.016013
+                ],
+                [
+                    "2024-02-02",
+                    0.015145
+                ],
+                [
+                    "2024-02-03",
+                    -0.014739
+                ],
+                [
+                    "2024-02-04",
+                    -0.017882
+                ],
+                [
+                    "2024-02-05",
+                    -0.007565
+                ],
+                [
+                    "2024-02-06",
+                    0.03229
+                ],
+                [
+                    "2024-02-07",
+                    0.038576
+                ],
+                [
+                    "2024-02-08",
+                    0.063981
+                ],
+                [
+                    "2024-02-09",
+                    0.075492
+                ],
+                [
+                    "2024-02-10",
+                    0.069921
+                ],
+                [
+                    "2024-02-11",
+                    0.119882
+                ],
+                [
+                    "2024-02-12",
+                    0.117145
+                ],
+                [
+                    "2024-02-13",
+                    0.170078
+                ],
+                [
+                    "2024-02-14",
+                    0.163328
+                ],
+                [
+                    "2024-02-15",
+                    0.163292
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_7",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.035375
+                ],
+                [
+                    "2024-02-02",
+                    0.025571
+                ],
+                [
+                    "2024-02-03",
+                    -0.000803
+                ],
+                [
+                    "2024-02-04",
+                    0.000454
+                ],
+                [
+                    "2024-02-05",
+                    0.002957
+                ],
+                [
+                    "2024-02-06",
+                    0.04104
+                ],
+                [
+                    "2024-02-07",
+                    0.046423
+                ],
+                [
+                    "2024-02-08",
+                    0.082242
+                ],
+                [
+                    "2024-02-09",
+                    0.073716
+                ],
+                [
+                    "2024-02-10",
+                    0.074537
+                ],
+                [
+                    "2024-02-11",
+                    0.109782
+                ],
+                [
+                    "2024-02-12",
+                    0.091234
+                ],
+                [
+                    "2024-02-13",
+                    0.146863
+                ],
+                [
+                    "2024-02-14",
+                    0.155646
+                ],
+                [
+                    "2024-02-15",
+                    0.160842
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_8",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.021564
+                ],
+                [
+                    "2024-02-02",
+                    0.019185
+                ],
+                [
+                    "2024-02-03",
+                    0.014764
+                ],
+                [
+                    "2024-02-04",
+                    0.015539
+                ],
+                [
+                    "2024-02-05",
+                    0.009176
+                ],
+                [
+                    "2024-02-06",
+                    0.035933
+                ],
+                [
+                    "2024-02-07",
+                    0.040428
+                ],
+                [
+                    "2024-02-08",
+                    0.08285
+                ],
+                [
+                    "2024-02-09",
+                    0.083696
+                ],
+                [
+                    "2024-02-10",
+                    0.08771
+                ],
+                [
+                    "2024-02-11",
+                    0.133539
+                ],
+                [
+                    "2024-02-12",
+                    0.107494
+                ],
+                [
+                    "2024-02-13",
+                    0.155577
+                ],
+                [
+                    "2024-02-14",
+                    0.214233
+                ],
+                [
+                    "2024-02-15",
+                    0.195524
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_9",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.000377
+                ],
+                [
+                    "2024-02-02",
+                    -0.013643
+                ],
+                [
+                    "2024-02-03",
+                    -0.034648
+                ],
+                [
+                    "2024-02-04",
+                    -0.046531
+                ],
+                [
+                    "2024-02-05",
+                    -0.042575
+                ],
+                [
+                    "2024-02-06",
+                    -0.022819
+                ],
+                [
+                    "2024-02-07",
+                    0.022584
+                ],
+                [
+                    "2024-02-08",
+                    0.037257
+                ],
+                [
+                    "2024-02-09",
+                    0.067586
+                ],
+                [
+                    "2024-02-10",
+                    0.057757
+                ],
+                [
+                    "2024-02-11",
+                    0.086544
+                ],
+                [
+                    "2024-02-12",
+                    0.070702
+                ],
+                [
+                    "2024-02-13",
+                    0.119952
+                ],
+                [
+                    "2024-02-14",
+                    0.126086
+                ],
+                [
+                    "2024-02-15",
+                    0.119398
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_10",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.026052
+                ],
+                [
+                    "2024-02-02",
+                    0.006378
+                ],
+                [
+                    "2024-02-03",
+                    0.016778
+                ],
+                [
+                    "2024-02-04",
+                    0.061339
+                ],
+                [
+                    "2024-02-05",
+                    -0.031627
+                ],
+                [
+                    "2024-02-06",
+                    -0.0024
+                ],
+                [
+                    "2024-02-07",
+                    -0.007309
+                ],
+                [
+                    "2024-02-08",
+                    0.081013
+                ],
+                [
+                    "2024-02-09",
+                    0.100304
+                ],
+                [
+                    "2024-02-10",
+                    0.112844
+                ],
+                [
+                    "2024-02-11",
+                    0.157694
+                ],
+                [
+                    "2024-02-12",
+                    0.167684
+                ],
+                [
+                    "2024-02-13",
+                    0.246117
+                ],
+                [
+                    "2024-02-14",
+                    0.223798
+                ],
+                [
+                    "2024-02-15",
+                    0.224272
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "group_1",
+                "group_2",
+                "group_3",
+                "group_4",
+                "group_5",
+                "group_6",
+                "group_7",
+                "group_8",
+                "group_9",
+                "group_10"
+            ],
+            "selected": {},
+            "show": true,
+            "top": "6%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "name": "UTC date",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "2024-02-01",
+                "2024-02-02",
+                "2024-02-03",
+                "2024-02-04",
+                "2024-02-05",
+                "2024-02-06",
+                "2024-02-07",
+                "2024-02-08",
+                "2024-02-09",
+                "2024-02-10",
+                "2024-02-11",
+                "2024-02-12",
+                "2024-02-13",
+                "2024-02-14",
+                "2024-02-15"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "cumulative return",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "Group cumulative return (simple sum, from saved group returns)",
+            "target": "blank",
+            "subtarget": "blank",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ],
+    "dataZoom": [
+        {
+            "show": true,
+            "type": "slider",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 0,
+            "end": 100,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter"
+        },
+        {
+            "show": true,
+            "type": "inside",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 20,
+            "end": 80,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter",
+            "disabled": false,
+            "zoomOnMouseWheel": true,
+            "moveOnMouseMove": true,
+            "moveOnMouseWheel": true,
+            "preventDefaultMouseMove": true
+        }
+    ]
+};
+chart_chart_group_nav.setOption(option_chart_group_nav);
+</script>
+<div id="chart_group_demeaned" class="chart"></div>
+<script>
+var chart_chart_group_demeaned = echarts.init(document.getElementById("chart_group_demeaned"));
+var option_chart_group_demeaned = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "line",
+            "name": "group_1",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    -0.005319
+                ],
+                [
+                    "2024-02-02",
+                    0.001519
+                ],
+                [
+                    "2024-02-03",
+                    -0.006171
+                ],
+                [
+                    "2024-02-04",
+                    0.004957
+                ],
+                [
+                    "2024-02-05",
+                    0.009119
+                ],
+                [
+                    "2024-02-06",
+                    0.054251
+                ],
+                [
+                    "2024-02-07",
+                    -0.006532
+                ],
+                [
+                    "2024-02-08",
+                    0.001988
+                ],
+                [
+                    "2024-02-09",
+                    -0.012892
+                ],
+                [
+                    "2024-02-10",
+                    -0.003622
+                ],
+                [
+                    "2024-02-11",
+                    0.016636
+                ],
+                [
+                    "2024-02-12",
+                    -0.000625
+                ],
+                [
+                    "2024-02-13",
+                    -0.025189
+                ],
+                [
+                    "2024-02-14",
+                    0.001087
+                ],
+                [
+                    "2024-02-15",
+                    0.000121
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_2",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    -0.003722
+                ],
+                [
+                    "2024-02-02",
+                    0.005724
+                ],
+                [
+                    "2024-02-03",
+                    -0.004312
+                ],
+                [
+                    "2024-02-04",
+                    -0.003446
+                ],
+                [
+                    "2024-02-05",
+                    0.010684
+                ],
+                [
+                    "2024-02-06",
+                    -0.009998
+                ],
+                [
+                    "2024-02-07",
+                    -0.003527
+                ],
+                [
+                    "2024-02-08",
+                    -0.006846
+                ],
+                [
+                    "2024-02-09",
+                    -0.005451
+                ],
+                [
+                    "2024-02-10",
+                    -0.003062
+                ],
+                [
+                    "2024-02-11",
+                    -0.010369
+                ],
+                [
+                    "2024-02-12",
+                    0.007834
+                ],
+                [
+                    "2024-02-13",
+                    -0.012761
+                ],
+                [
+                    "2024-02-14",
+                    -0.002847
+                ],
+                [
+                    "2024-02-15",
+                    0.004687
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_3",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    -0.00707
+                ],
+                [
+                    "2024-02-02",
+                    8.8e-05
+                ],
+                [
+                    "2024-02-03",
+                    -0.011558
+                ],
+                [
+                    "2024-02-04",
+                    0.006281
+                ],
+                [
+                    "2024-02-05",
+                    0.021668
+                ],
+                [
+                    "2024-02-06",
+                    -0.013296
+                ],
+                [
+                    "2024-02-07",
+                    0.004576
+                ],
+                [
+                    "2024-02-08",
+                    -0.0097
+                ],
+                [
+                    "2024-02-09",
+                    -0.005351
+                ],
+                [
+                    "2024-02-10",
+                    -0.003316
+                ],
+                [
+                    "2024-02-11",
+                    -0.017319
+                ],
+                [
+                    "2024-02-12",
+                    -0.01806
+                ],
+                [
+                    "2024-02-13",
+                    -0.006786
+                ],
+                [
+                    "2024-02-14",
+                    0.010693
+                ],
+                [
+                    "2024-02-15",
+                    -0.001087
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_4",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    -0.005142
+                ],
+                [
+                    "2024-02-02",
+                    -0.001237
+                ],
+                [
+                    "2024-02-03",
+                    -0.000409
+                ],
+                [
+                    "2024-02-04",
+                    -0.002755
+                ],
+                [
+                    "2024-02-05",
+                    0.024483
+                ],
+                [
+                    "2024-02-06",
+                    0.004589
+                ],
+                [
+                    "2024-02-07",
+                    0.002167
+                ],
+                [
+                    "2024-02-08",
+                    -0.008225
+                ],
+                [
+                    "2024-02-09",
+                    -0.002424
+                ],
+                [
+                    "2024-02-10",
+                    0.000554
+                ],
+                [
+                    "2024-02-11",
+                    0.009299
+                ],
+                [
+                    "2024-02-12",
+                    0.005191
+                ],
+                [
+                    "2024-02-13",
+                    -0.014649
+                ],
+                [
+                    "2024-02-14",
+                    0.005158
+                ],
+                [
+                    "2024-02-15",
+                    0.014611
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_5",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    -0.00275
+                ],
+                [
+                    "2024-02-02",
+                    -0.003103
+                ],
+                [
+                    "2024-02-03",
+                    0.003728
+                ],
+                [
+                    "2024-02-04",
+                    0.005718
+                ],
+                [
+                    "2024-02-05",
+                    0.017815
+                ],
+                [
+                    "2024-02-06",
+                    -0.015326
+                ],
+                [
+                    "2024-02-07",
+                    0.003378
+                ],
+                [
+                    "2024-02-08",
+                    0.008805
+                ],
+                [
+                    "2024-02-09",
+                    -0.006191
+                ],
+                [
+                    "2024-02-10",
+                    0.024226
+                ],
+                [
+                    "2024-02-11",
+                    -0.004083
+                ],
+                [
+                    "2024-02-12",
+                    0.004865
+                ],
+                [
+                    "2024-02-13",
+                    -0.01589
+                ],
+                [
+                    "2024-02-14",
+                    0.009438
+                ],
+                [
+                    "2024-02-15",
+                    -0.006411
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_6",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.000937
+                ],
+                [
+                    "2024-02-02",
+                    0.007882
+                ],
+                [
+                    "2024-02-03",
+                    -0.011882
+                ],
+                [
+                    "2024-02-04",
+                    -0.011607
+                ],
+                [
+                    "2024-02-05",
+                    0.010074
+                ],
+                [
+                    "2024-02-06",
+                    0.005075
+                ],
+                [
+                    "2024-02-07",
+                    -0.005058
+                ],
+                [
+                    "2024-02-08",
+                    -0.013127
+                ],
+                [
+                    "2024-02-09",
+                    0.007283
+                ],
+                [
+                    "2024-02-10",
+                    -0.008923
+                ],
+                [
+                    "2024-02-11",
+                    0.010193
+                ],
+                [
+                    "2024-02-12",
+                    0.008059
+                ],
+                [
+                    "2024-02-13",
+                    0.011122
+                ],
+                [
+                    "2024-02-14",
+                    -0.020357
+                ],
+                [
+                    "2024-02-15",
+                    0.001533
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_7",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.020299
+                ],
+                [
+                    "2024-02-02",
+                    -0.001054
+                ],
+                [
+                    "2024-02-03",
+                    -0.008373
+                ],
+                [
+                    "2024-02-04",
+                    -0.007207
+                ],
+                [
+                    "2024-02-05",
+                    0.00226
+                ],
+                [
+                    "2024-02-06",
+                    0.003303
+                ],
+                [
+                    "2024-02-07",
+                    -0.005961
+                ],
+                [
+                    "2024-02-08",
+                    -0.002713
+                ],
+                [
+                    "2024-02-09",
+                    -0.012754
+                ],
+                [
+                    "2024-02-10",
+                    -0.00253
+                ],
+                [
+                    "2024-02-11",
+                    -0.004521
+                ],
+                [
+                    "2024-02-12",
+                    -0.007753
+                ],
+                [
+                    "2024-02-13",
+                    0.013818
+                ],
+                [
+                    "2024-02-14",
+                    -0.004824
+                ],
+                [
+                    "2024-02-15",
+                    0.006764
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_8",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.006488
+                ],
+                [
+                    "2024-02-02",
+                    0.006371
+                ],
+                [
+                    "2024-02-03",
+                    0.013579
+                ],
+                [
+                    "2024-02-04",
+                    -0.007689
+                ],
+                [
+                    "2024-02-05",
+                    -0.006606
+                ],
+                [
+                    "2024-02-06",
+                    -0.008023
+                ],
+                [
+                    "2024-02-07",
+                    -0.006849
+                ],
+                [
+                    "2024-02-08",
+                    0.00389
+                ],
+                [
+                    "2024-02-09",
+                    -0.003382
+                ],
+                [
+                    "2024-02-10",
+                    0.000663
+                ],
+                [
+                    "2024-02-11",
+                    0.006061
+                ],
+                [
+                    "2024-02-12",
+                    -0.015249
+                ],
+                [
+                    "2024-02-13",
+                    0.006272
+                ],
+                [
+                    "2024-02-14",
+                    0.045049
+                ],
+                [
+                    "2024-02-15",
+                    -0.017141
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_9",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    -0.014699
+                ],
+                [
+                    "2024-02-02",
+                    -0.005269
+                ],
+                [
+                    "2024-02-03",
+                    -0.003004
+                ],
+                [
+                    "2024-02-04",
+                    -0.020347
+                ],
+                [
+                    "2024-02-05",
+                    0.003713
+                ],
+                [
+                    "2024-02-06",
+                    -0.015023
+                ],
+                [
+                    "2024-02-07",
+                    0.034059
+                ],
+                [
+                    "2024-02-08",
+                    -0.02386
+                ],
+                [
+                    "2024-02-09",
+                    0.0261
+                ],
+                [
+                    "2024-02-10",
+                    -0.01318
+                ],
+                [
+                    "2024-02-11",
+                    -0.01098
+                ],
+                [
+                    "2024-02-12",
+                    -0.005047
+                ],
+                [
+                    "2024-02-13",
+                    0.007439
+                ],
+                [
+                    "2024-02-14",
+                    -0.007473
+                ],
+                [
+                    "2024-02-15",
+                    -0.005119
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "group_10",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.010976
+                ],
+                [
+                    "2024-02-02",
+                    -0.010923
+                ],
+                [
+                    "2024-02-03",
+                    0.028401
+                ],
+                [
+                    "2024-02-04",
+                    0.036097
+                ],
+                [
+                    "2024-02-05",
+                    -0.093209
+                ],
+                [
+                    "2024-02-06",
+                    -0.005553
+                ],
+                [
+                    "2024-02-07",
+                    -0.016253
+                ],
+                [
+                    "2024-02-08",
+                    0.04979
+                ],
+                [
+                    "2024-02-09",
+                    0.015062
+                ],
+                [
+                    "2024-02-10",
+                    0.00919
+                ],
+                [
+                    "2024-02-11",
+                    0.005083
+                ],
+                [
+                    "2024-02-12",
+                    0.020785
+                ],
+                [
+                    "2024-02-13",
+                    0.036623
+                ],
+                [
+                    "2024-02-14",
+                    -0.035926
+                ],
+                [
+                    "2024-02-15",
+                    0.002042
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "top minus bottom",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.016295
+                ],
+                [
+                    "2024-02-02",
+                    -0.012442
+                ],
+                [
+                    "2024-02-03",
+                    0.034572
+                ],
+                [
+                    "2024-02-04",
+                    0.03114
+                ],
+                [
+                    "2024-02-05",
+                    -0.102327
+                ],
+                [
+                    "2024-02-06",
+                    -0.059804
+                ],
+                [
+                    "2024-02-07",
+                    -0.009721
+                ],
+                [
+                    "2024-02-08",
+                    0.047802
+                ],
+                [
+                    "2024-02-09",
+                    0.027955
+                ],
+                [
+                    "2024-02-10",
+                    0.012812
+                ],
+                [
+                    "2024-02-11",
+                    -0.011554
+                ],
+                [
+                    "2024-02-12",
+                    0.021411
+                ],
+                [
+                    "2024-02-13",
+                    0.061812
+                ],
+                [
+                    "2024-02-14",
+                    -0.037013
+                ],
+                [
+                    "2024-02-15",
+                    0.001922
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "group_1",
+                "group_2",
+                "group_3",
+                "group_4",
+                "group_5",
+                "group_6",
+                "group_7",
+                "group_8",
+                "group_9",
+                "group_10",
+                "top minus bottom"
+            ],
+            "selected": {},
+            "show": true,
+            "top": "6%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "name": "UTC date",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "2024-02-01",
+                "2024-02-02",
+                "2024-02-03",
+                "2024-02-04",
+                "2024-02-05",
+                "2024-02-06",
+                "2024-02-07",
+                "2024-02-08",
+                "2024-02-09",
+                "2024-02-10",
+                "2024-02-11",
+                "2024-02-12",
+                "2024-02-13",
+                "2024-02-14",
+                "2024-02-15"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "demeaned return",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "Demeaned group daily returns",
+            "target": "blank",
+            "subtarget": "blank",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ],
+    "dataZoom": [
+        {
+            "show": true,
+            "type": "slider",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 0,
+            "end": 100,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter"
+        },
+        {
+            "show": true,
+            "type": "inside",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 20,
+            "end": 80,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter",
+            "disabled": false,
+            "zoomOnMouseWheel": true,
+            "moveOnMouseMove": true,
+            "moveOnMouseWheel": true,
+            "preventDefaultMouseMove": true
+        }
+    ]
+};
+chart_chart_group_demeaned.setOption(option_chart_group_demeaned);
+</script>
+<h2>Cumulative RankIC</h2>
+<div id="chart_cumic" class="chart"></div>
+<script>
+var chart_chart_cumic = echarts.init(document.getElementById("chart_cumic"));
+var option_chart_cumic = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "line",
+            "name": "full",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.152941
+                ],
+                [
+                    "2024-02-02",
+                    0.025258
+                ],
+                [
+                    "2024-02-03",
+                    0.4012
+                ],
+                [
+                    "2024-02-04",
+                    0.216086
+                ],
+                [
+                    "2024-02-05",
+                    -0.144402
+                ],
+                [
+                    "2024-02-06",
+                    -0.439084
+                ],
+                [
+                    "2024-02-07",
+                    -0.477452
+                ],
+                [
+                    "2024-02-08",
+                    -0.425831
+                ],
+                [
+                    "2024-02-09",
+                    -0.149186
+                ],
+                [
+                    "2024-02-10",
+                    -0.271407
+                ],
+                [
+                    "2024-02-11",
+                    -0.260698
+                ],
+                [
+                    "2024-02-12",
+                    -0.367253
+                ],
+                [
+                    "2024-02-13",
+                    0.097525
+                ],
+                [
+                    "2024-02-14",
+                    -0.185267
+                ],
+                [
+                    "2024-02-15",
+                    -0.33342
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "out_of_sample",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-01",
+                    0.152941
+                ],
+                [
+                    "2024-02-02",
+                    0.025258
+                ],
+                [
+                    "2024-02-03",
+                    0.4012
+                ],
+                [
+                    "2024-02-04",
+                    0.216086
+                ],
+                [
+                    "2024-02-05",
+                    -0.144402
+                ],
+                [
+                    "2024-02-06",
+                    -0.439084
+                ],
+                [
+                    "2024-02-07",
+                    -0.477452
+                ],
+                [
+                    "2024-02-08",
+                    -0.425831
+                ],
+                [
+                    "2024-02-09",
+                    -0.149186
+                ],
+                [
+                    "2024-02-10",
+                    -0.271407
+                ],
+                [
+                    "2024-02-11",
+                    -0.260698
+                ],
+                [
+                    "2024-02-12",
+                    -0.367253
+                ],
+                [
+                    "2024-02-13",
+                    0.097525
+                ],
+                [
+                    "2024-02-14",
+                    -0.185267
+                ],
+                [
+                    "2024-02-15",
+                    -0.33342
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "full",
+                "out_of_sample"
+            ],
+            "selected": {},
+            "show": true,
+            "top": "6%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "name": "UTC date",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "2024-02-01",
+                "2024-02-02",
+                "2024-02-03",
+                "2024-02-04",
+                "2024-02-05",
+                "2024-02-06",
+                "2024-02-07",
+                "2024-02-08",
+                "2024-02-09",
+                "2024-02-10",
+                "2024-02-11",
+                "2024-02-12",
+                "2024-02-13",
+                "2024-02-14",
+                "2024-02-15"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "cumulative RankIC",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "Cumulative RankIC",
+            "target": "blank",
+            "subtarget": "blank",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ],
+    "dataZoom": [
+        {
+            "show": true,
+            "type": "slider",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 0,
+            "end": 100,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter"
+        },
+        {
+            "show": true,
+            "type": "inside",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 20,
+            "end": 80,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter",
+            "disabled": false,
+            "zoomOnMouseWheel": true,
+            "moveOnMouseMove": true,
+            "moveOnMouseWheel": true,
+            "preventDefaultMouseMove": true
+        }
+    ]
+};
+chart_chart_cumic.setOption(option_chart_cumic);
+</script>
+<h2>Turnover</h2>
+<div id="chart_turnover" class="chart"></div>
+<script>
+var chart_chart_turnover = echarts.init(document.getElementById("chart_turnover"));
+var option_chart_turnover = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "line",
+            "name": "gross",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-02",
+                    1.0
+                ],
+                [
+                    "2024-02-03",
+                    0.610438
+                ],
+                [
+                    "2024-02-04",
+                    0.610813
+                ],
+                [
+                    "2024-02-05",
+                    0.60731
+                ],
+                [
+                    "2024-02-06",
+                    0.227272
+                ],
+                [
+                    "2024-02-07",
+                    0.609867
+                ],
+                [
+                    "2024-02-08",
+                    0.291775
+                ],
+                [
+                    "2024-02-09",
+                    0.409459
+                ],
+                [
+                    "2024-02-10",
+                    0.456056
+                ],
+                [
+                    "2024-02-11",
+                    0.222468
+                ],
+                [
+                    "2024-02-12",
+                    0.215187
+                ],
+                [
+                    "2024-02-13",
+                    0.256731
+                ],
+                [
+                    "2024-02-14",
+                    0.227158
+                ],
+                [
+                    "2024-02-15",
+                    0.232966
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "trading_net",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-02",
+                    1.0
+                ],
+                [
+                    "2024-02-03",
+                    0.611646
+                ],
+                [
+                    "2024-02-04",
+                    0.610638
+                ],
+                [
+                    "2024-02-05",
+                    0.607316
+                ],
+                [
+                    "2024-02-06",
+                    0.227477
+                ],
+                [
+                    "2024-02-07",
+                    0.61023
+                ],
+                [
+                    "2024-02-08",
+                    0.292806
+                ],
+                [
+                    "2024-02-09",
+                    0.409552
+                ],
+                [
+                    "2024-02-10",
+                    0.45645
+                ],
+                [
+                    "2024-02-11",
+                    0.222197
+                ],
+                [
+                    "2024-02-12",
+                    0.215192
+                ],
+                [
+                    "2024-02-13",
+                    0.257074
+                ],
+                [
+                    "2024-02-14",
+                    0.227092
+                ],
+                [
+                    "2024-02-15",
+                    0.232909
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "all_costs",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-02",
+                    0.999692
+                ],
+                [
+                    "2024-02-03",
+                    0.61132
+                ],
+                [
+                    "2024-02-04",
+                    0.610608
+                ],
+                [
+                    "2024-02-05",
+                    0.607279
+                ],
+                [
+                    "2024-02-06",
+                    0.227433
+                ],
+                [
+                    "2024-02-07",
+                    0.61028
+                ],
+                [
+                    "2024-02-08",
+                    0.294168
+                ],
+                [
+                    "2024-02-09",
+                    0.409872
+                ],
+                [
+                    "2024-02-10",
+                    0.456963
+                ],
+                [
+                    "2024-02-11",
+                    0.221915
+                ],
+                [
+                    "2024-02-12",
+                    0.215221
+                ],
+                [
+                    "2024-02-13",
+                    0.257263
+                ],
+                [
+                    "2024-02-14",
+                    0.227122
+                ],
+                [
+                    "2024-02-15",
+                    0.232881
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "gross",
+                "trading_net",
+                "all_costs"
+            ],
+            "selected": {},
+            "show": true,
+            "top": "6%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "name": "UTC date",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "2024-02-02",
+                "2024-02-03",
+                "2024-02-04",
+                "2024-02-05",
+                "2024-02-06",
+                "2024-02-07",
+                "2024-02-08",
+                "2024-02-09",
+                "2024-02-10",
+                "2024-02-11",
+                "2024-02-12",
+                "2024-02-13",
+                "2024-02-14",
+                "2024-02-15"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "turnover",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "Daily turnover (traded notional / pretrade equity)",
+            "target": "blank",
+            "subtarget": "blank",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ],
+    "dataZoom": [
+        {
+            "show": true,
+            "type": "slider",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 0,
+            "end": 100,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter"
+        },
+        {
+            "show": true,
+            "type": "inside",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 20,
+            "end": 80,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter",
+            "disabled": false,
+            "zoomOnMouseWheel": true,
+            "moveOnMouseMove": true,
+            "moveOnMouseWheel": true,
+            "preventDefaultMouseMove": true
+        }
+    ]
+};
+chart_chart_turnover.setOption(option_chart_turnover);
+</script>
+<h2>Positions</h2>
+<div id="chart_positions" class="chart"></div>
+<script>
+var chart_chart_positions = echarts.init(document.getElementById("chart_positions"));
+var option_chart_positions = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "line",
+            "name": "long count",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-02",
+                    5.0
+                ],
+                [
+                    "2024-02-03",
+                    5.0
+                ],
+                [
+                    "2024-02-04",
+                    5.0
+                ],
+                [
+                    "2024-02-05",
+                    5.0
+                ],
+                [
+                    "2024-02-06",
+                    5.0
+                ],
+                [
+                    "2024-02-07",
+                    5.0
+                ],
+                [
+                    "2024-02-08",
+                    5.0
+                ],
+                [
+                    "2024-02-09",
+                    5.0
+                ],
+                [
+                    "2024-02-10",
+                    5.0
+                ],
+                [
+                    "2024-02-11",
+                    5.0
+                ],
+                [
+                    "2024-02-12",
+                    5.0
+                ],
+                [
+                    "2024-02-13",
+                    5.0
+                ],
+                [
+                    "2024-02-14",
+                    5.0
+                ],
+                [
+                    "2024-02-15",
+                    5.0
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        },
+        {
+            "type": "line",
+            "name": "short count",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "2024-02-02",
+                    5.0
+                ],
+                [
+                    "2024-02-03",
+                    5.0
+                ],
+                [
+                    "2024-02-04",
+                    5.0
+                ],
+                [
+                    "2024-02-05",
+                    5.0
+                ],
+                [
+                    "2024-02-06",
+                    5.0
+                ],
+                [
+                    "2024-02-07",
+                    5.0
+                ],
+                [
+                    "2024-02-08",
+                    5.0
+                ],
+                [
+                    "2024-02-09",
+                    5.0
+                ],
+                [
+                    "2024-02-10",
+                    5.0
+                ],
+                [
+                    "2024-02-11",
+                    5.0
+                ],
+                [
+                    "2024-02-12",
+                    5.0
+                ],
+                [
+                    "2024-02-13",
+                    5.0
+                ],
+                [
+                    "2024-02-14",
+                    5.0
+                ],
+                [
+                    "2024-02-15",
+                    5.0
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "zlevel": 0,
+            "z": 0
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "long count",
+                "short count"
+            ],
+            "selected": {},
+            "show": true,
+            "top": "6%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "name": "UTC date",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "2024-02-02",
+                "2024-02-03",
+                "2024-02-04",
+                "2024-02-05",
+                "2024-02-06",
+                "2024-02-07",
+                "2024-02-08",
+                "2024-02-09",
+                "2024-02-10",
+                "2024-02-11",
+                "2024-02-12",
+                "2024-02-13",
+                "2024-02-14",
+                "2024-02-15"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "count",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "Open positions per day (gross scenario)",
+            "target": "blank",
+            "subtarget": "blank",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ],
+    "dataZoom": [
+        {
+            "show": true,
+            "type": "slider",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 0,
+            "end": 100,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter"
+        },
+        {
+            "show": true,
+            "type": "inside",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 20,
+            "end": 80,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter",
+            "disabled": false,
+            "zoomOnMouseWheel": true,
+            "moveOnMouseMove": true,
+            "moveOnMouseWheel": true,
+            "preventDefaultMouseMove": true
+        }
+    ]
+};
+chart_chart_positions.setOption(option_chart_positions);
+</script>
+<h2>RankIC decay</h2>
+<div id="chart_decay" class="chart"></div>
+<script>
+var chart_chart_decay = echarts.init(document.getElementById("chart_decay"));
+var option_chart_decay = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "bar",
+            "name": "RankIC",
+            "legendHoverLink": true,
+            "data": [
+                -0.000482,
+                -0.02944,
+                -0.06354,
+                -0.057592,
+                -0.018104,
+                -0.027839,
+                -0.016877,
+                0.007945,
+                -0.029841,
+                -0.063192
+            ],
+            "realtimeSort": false,
+            "showBackground": false,
+            "stackStrategy": "samesign",
+            "cursor": "pointer",
+            "barMinHeight": 0,
+            "barCategoryGap": "20%",
+            "barGap": "30%",
+            "large": false,
+            "largeThreshold": 400,
+            "seriesLayoutBy": "column",
+            "datasetIndex": 0,
+            "clip": true,
+            "zlevel": 0,
+            "z": 2,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "RankIC"
+            ],
+            "selected": {},
+            "show": true,
+            "top": "6%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "name": "horizon (signal days)",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "RankIC",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "RankIC decay (full sample)",
+            "target": "blank",
+            "subtarget": "blank",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ]
+};
+chart_chart_decay.setOption(option_chart_decay);
+</script>
+<h2>RankIC autocorrelation</h2>
+<div id="chart_autocorr" class="chart"></div>
+<script>
+var chart_chart_autocorr = echarts.init(document.getElementById("chart_autocorr"));
+var option_chart_autocorr = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "line",
+            "name": "autocorr",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "1",
+                    -0.148312
+                ],
+                [
+                    "2",
+                    -0.042556
+                ],
+                [
+                    "3",
+                    -0.479654
+                ],
+                [
+                    "4",
+                    0.066105
+                ],
+                [
+                    "5",
+                    -0.132706
+                ],
+                [
+                    "6",
+                    0.150623
+                ],
+                [
+                    "7",
+                    -0.39076
+                ],
+                [
+                    "8",
+                    0.023013
+                ],
+                [
+                    "9",
+                    -0.038137
+                ],
+                [
+                    "10",
+                    0.877953
+                ],
+                [
+                    "11",
+                    -0.582771
+                ],
+                [
+                    "12",
+                    0.233544
+                ],
+                [
+                    "13",
+                    -1.0
+                ],
+                [
+                    "14",
+                    null
+                ],
+                [
+                    "15",
+                    null
+                ],
+                [
+                    "16",
+                    null
+                ],
+                [
+                    "17",
+                    null
+                ],
+                [
+                    "18",
+                    null
+                ],
+                [
+                    "19",
+                    null
+                ],
+                [
+                    "20",
+                    null
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "autocorr"
+            ],
+            "selected": {},
+            "show": true,
+            "top": "6%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "name": "UTC date",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16",
+                "17",
+                "18",
+                "19",
+                "20"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "autocorrelation",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "Daily overlapping RankIC autocorrelation (full sample)",
+            "target": "blank",
+            "subtarget": "blank",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ],
+    "dataZoom": [
+        {
+            "show": true,
+            "type": "slider",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 0,
+            "end": 100,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter"
+        },
+        {
+            "show": true,
+            "type": "inside",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 20,
+            "end": 80,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter",
+            "disabled": false,
+            "zoomOnMouseWheel": true,
+            "moveOnMouseMove": true,
+            "moveOnMouseWheel": true,
+            "preventDefaultMouseMove": true
+        }
+    ]
+};
+chart_chart_autocorr.setOption(option_chart_autocorr);
+</script>
+<h2>Rebalance-aligned RankIC autocorrelation</h2>
+<div id="chart_rebalance_autocorr" class="chart"></div>
+<script>
+var chart_chart_rebalance_autocorr = echarts.init(document.getElementById("chart_rebalance_autocorr"));
+var option_chart_rebalance_autocorr = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "line",
+            "name": "autocorr",
+            "connectNulls": false,
+            "xAxisIndex": 0,
+            "symbolSize": 4,
+            "showSymbol": false,
+            "smooth": false,
+            "clip": true,
+            "step": false,
+            "stackStrategy": "samesign",
+            "data": [
+                [
+                    "1",
+                    -0.148312
+                ],
+                [
+                    "2",
+                    -0.042556
+                ],
+                [
+                    "3",
+                    -0.479654
+                ],
+                [
+                    "4",
+                    0.066105
+                ],
+                [
+                    "5",
+                    -0.132706
+                ],
+                [
+                    "6",
+                    0.150623
+                ],
+                [
+                    "7",
+                    -0.39076
+                ],
+                [
+                    "8",
+                    0.023013
+                ],
+                [
+                    "9",
+                    -0.038137
+                ],
+                [
+                    "10",
+                    0.877953
+                ],
+                [
+                    "11",
+                    -0.582771
+                ],
+                [
+                    "12",
+                    0.233544
+                ],
+                [
+                    "13",
+                    -1.0
+                ],
+                [
+                    "14",
+                    null
+                ],
+                [
+                    "15",
+                    null
+                ],
+                [
+                    "16",
+                    null
+                ],
+                [
+                    "17",
+                    null
+                ],
+                [
+                    "18",
+                    null
+                ],
+                [
+                    "19",
+                    null
+                ],
+                [
+                    "20",
+                    null
+                ]
+            ],
+            "hoverAnimation": true,
+            "label": {
+                "show": true,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "logBase": 10,
+            "seriesLayoutBy": "column",
+            "lineStyle": {
+                "show": false
+            },
+            "areaStyle": {
+                "opacity": 0
+            },
+            "markLine": {
+                "silent": false,
+                "precision": 2,
+                "label": {
+                    "show": true,
+                    "margin": 8,
+                    "richInheritPlainLabel": true,
+                    "valueAnimation": false
+                },
+                "data": [
+                    {
+                        "yAxis": 0
+                    }
+                ]
+            },
+            "zlevel": 0,
+            "z": 0
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "autocorr"
+            ],
+            "selected": {},
+            "show": true,
+            "top": "6%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "type": "category",
+            "name": "UTC date",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16",
+                "17",
+                "18",
+                "19",
+                "20"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "autocorrelation",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "Rebalance-aligned RankIC autocorrelation (full sample)",
+            "target": "blank",
+            "subtarget": "blank",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ],
+    "dataZoom": [
+        {
+            "show": true,
+            "type": "slider",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 0,
+            "end": 100,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter"
+        },
+        {
+            "show": true,
+            "type": "inside",
+            "showDetail": true,
+            "showDataShadow": true,
+            "realtime": true,
+            "start": 20,
+            "end": 80,
+            "orient": "horizontal",
+            "zoomLock": false,
+            "filterMode": "filter",
+            "disabled": false,
+            "zoomOnMouseWheel": true,
+            "moveOnMouseMove": true,
+            "moveOnMouseWheel": true,
+            "preventDefaultMouseMove": true
+        }
+    ]
+};
+chart_chart_rebalance_autocorr.setOption(option_chart_rebalance_autocorr);
+</script><p class="note">lag (rebalances); one observation per 1 signal days, matched to the actual execution schedule.</p>
+<h2>Latest groups</h2>
+<p class="note">Group membership on 2024-02-15 (UTC), derived from the saved factor value matrix.</p><table><thead><tr><th>Group</th><th>Instruments (factor value)</th></tr></thead><tbody><tr><td>group_1</td><td>AAVEUSDT (-0.8776), INJUSDT (-0.8367), MKRUSDT (-0.9184), XLMUSDT (-0.9592), XMRUSDT (-1.0000)</td></tr><tr><td>group_2</td><td>DOGEUSDT (-0.6327), LDOUSDT (-0.7143), LTCUSDT (-0.7551), QNTUSDT (-0.7959), XRPUSDT (-0.6735)</td></tr><tr><td>group_3</td><td>ATOMUSDT (-0.5918), AXSUSDT (-0.5102), ICPUSDT (-0.4286), SANDUSDT (-0.5510), TIAUSDT (-0.4694)</td></tr><tr><td>group_4</td><td>ALGOUSDT (-0.2653), BCHUSDT (-0.3469), BSVUSDT (-0.2245), ETCUSDT (-0.3061), HBARUSDT (-0.3878)</td></tr><tr><td>group_5</td><td>ARBUSDT (-0.1020), FILUSDT (-0.1429), FTMUSDT (-0.0204), THETAUSDT (-0.1837), TRXUSDT (-0.0612)</td></tr><tr><td>group_6</td><td>APTUSDT (0.0612), BNBUSDT (0.1429), DOTUSDT (0.1020), MATICUSDT (0.1837), NEARUSDT (0.0204)</td></tr><tr><td>group_7</td><td>BTCUSDT (0.3878), EGLDUSDT (0.2245), GRTUSDT (0.2653), ORDIUSDT (0.3061), SOLUSDT (0.3469)</td></tr><tr><td>group_8</td><td>ADAUSDT (0.4694), ETHUSDT (0.4286), FLOWUSDT (0.5918), OPUSDT (0.5102), UNIUSDT (0.5510)</td></tr><tr><td>group_9</td><td>AVAXUSDT (0.6735), KASUSDT (0.7959), MINAUSDT (0.7143), RUNEUSDT (0.7551), SUIUSDT (0.6327)</td></tr><tr><td>group_10</td><td>IMXUSDT (0.9592), LINKUSDT (0.8776), SEIUSDT (0.8367), STXUSDT (0.9592), VETUSDT (0.9592)</td></tr></tbody></table>
+<h2>Diagnostics</h2>
+<h3>Backtest calendar</h3><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Anchor date</td><td>2024-01-01</td></tr><tr><td>Rebalance days</td><td>1</td></tr><tr><td>Signal delay days</td><td>1</td></tr><tr><td>Signal start</td><td>2024-02-01</td></tr><tr><td>Signal end</td><td>2024-02-15</td></tr><tr><td>Scheduled execution dates</td><td>16</td></tr><tr><td>Usable execution dates</td><td>15</td></tr><tr><td>Executed dates</td><td>16</td></tr><tr><td>No usable signals</td><td>False</td></tr></tbody></table><h3>gross</h3><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Status</td><td>complete</td></tr><tr><td>Halt reason</td><td><span class="null">null</span></td></tr><tr><td>Halt date</td><td><span class="null">null</span></td></tr><tr><td>Halt detail</td><td><span class="null">null</span></td></tr><tr><td>Filled orders</td><td>185</td></tr><tr><td>Failed orders</td><td>0</td></tr><tr><td>First order date</td><td>2024-02-02</td></tr><tr><td>Last order date</td><td>2024-02-17</td></tr><tr><td>Liquidation date</td><td>2024-02-17</td></tr><tr><td>Liquidation reached</td><td>True</td></tr><tr><td>Missing tail</td><td>False</td></tr><tr><td>Tail evaluated through</td><td>2024-02-17</td></tr><tr><td>Funding total</td><td>0.0000</td></tr><tr><td>Total fees (from ledger)</td><td>0.0000</td></tr><tr><td>Total slippage (from ledger)</td><td>0.0000</td></tr><tr><td>Blocked orders</td><td>0</td></tr><tr><td>Retrospective nonexecution events</td><td>0</td></tr></tbody></table><h3>trading_net</h3><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Status</td><td>complete</td></tr><tr><td>Halt reason</td><td><span class="null">null</span></td></tr><tr><td>Halt date</td><td><span class="null">null</span></td></tr><tr><td>Halt detail</td><td><span class="null">null</span></td></tr><tr><td>Filled orders</td><td>185</td></tr><tr><td>Failed orders</td><td>0</td></tr><tr><td>First order date</td><td>2024-02-02</td></tr><tr><td>Last order date</td><td>2024-02-17</td></tr><tr><td>Liquidation date</td><td>2024-02-17</td></tr><tr><td>Liquidation reached</td><td>True</td></tr><tr><td>Missing tail</td><td>False</td></tr><tr><td>Tail evaluated through</td><td>2024-02-17</td></tr><tr><td>Funding total</td><td>0.0000</td></tr><tr><td>Total fees (from ledger)</td><td>0.0038</td></tr><tr><td>Total slippage (from ledger)</td><td>0.0075</td></tr><tr><td>Blocked orders</td><td>0</td></tr><tr><td>Retrospective nonexecution events</td><td>0</td></tr></tbody></table><h3>all_costs</h3><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Status</td><td>complete</td></tr><tr><td>Halt reason</td><td><span class="null">null</span></td></tr><tr><td>Halt date</td><td><span class="null">null</span></td></tr><tr><td>Halt detail</td><td><span class="null">null</span></td></tr><tr><td>Filled orders</td><td>185</td></tr><tr><td>Failed orders</td><td>0</td></tr><tr><td>First order date</td><td>2024-02-02</td></tr><tr><td>Last order date</td><td>2024-02-17</td></tr><tr><td>Liquidation date</td><td>2024-02-17</td></tr><tr><td>Liquidation reached</td><td>True</td></tr><tr><td>Missing tail</td><td>False</td></tr><tr><td>Tail evaluated through</td><td>2024-02-17</td></tr><tr><td>Funding total</td><td>-0.0033</td></tr><tr><td>Total fees (from ledger)</td><td>0.0038</td></tr><tr><td>Total slippage (from ledger)</td><td>0.0075</td></tr><tr><td>Blocked orders</td><td>0</td></tr><tr><td>Retrospective nonexecution events</td><td>0</td></tr></tbody></table><h3>Funding coverage (all_costs)</h3><table><thead><tr><th>Coverage status</th><th>Rows</th></tr></thead><tbody><tr><td>complete</td><td>185</td></tr></tbody></table>
+<p class="note">All dates are UTC daily boundaries. Charts are rendered from the saved
+evaluation result only; no market data was re-read and no portfolio was re-simulated
+to produce this report.</p>
+</body>
+</html>
