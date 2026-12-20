@@ -1,0 +1,222 @@
+{
+  "kind": "pressure_response_finite_training_v1",
+  "frozen_at": "2026-11-01T22:49:50.459731+08:00",
+  "base_config": "pressure_response_3d_study.json",
+  "base_config_sha256": "2761411bf1855b27011cc37670b18c3c86dde5819c0f13ae58ca126903d4e3a1",
+  "engine_hashes": {
+    "Genetic_Algorithm/artifacts.py": "1ce3bf1112e60161305d95187f70f2d838ea1a5940e7eaafe9e649c9a63368b1",
+    "Genetic_Algorithm/cli.py": "f667799fe80931e90ef186b800c301b65b98d7714fcbb73e5e11b83f6223bf8a",
+    "Genetic_Algorithm/config.py": "0dd02fcaffe9245837a4812e1aef07065e27733e09d51b9ac074ac21e340c3c2",
+    "Genetic_Algorithm/configs/default.json": "cd68ff210b363b5679144a492a54c42da593bdc1acfb5623ed3bf42a889c2555",
+    "Genetic_Algorithm/configs/smoke.json": "799f96ff3050a720a3e3f6b44ee0fa795ed5a27b2a66a3a525be9d687ef015a0",
+    "Genetic_Algorithm/cost_fitness.py": "2a8672363fb1835020958195d8e3423d793249cad7469f71d4afc338e6b28e28",
+    "Genetic_Algorithm/daily_intraday/__init__.py": "c57712b91343303c793a66949cb2cda9f7350efc82e6ea6c9952b0d35453e3fa",
+    "Genetic_Algorithm/daily_intraday/evaluator.py": "d1961b04238c985b1c37b9c54b2775c64da44cbce490d00d8d5d11448818cd76",
+    "Genetic_Algorithm/daily_intraday/expression.py": "4061bc3f4a0949f047aaa12a145d6ab847602b7732abc3711baf026a7d2f44ea",
+    "Genetic_Algorithm/daily_intraday/features.py": "fc455ecb7253aa56b1ce8426a808d242236e4ac8f552887e8d8dc3be21dd58ef",
+    "Genetic_Algorithm/data.py": "2b2d2f19efec52f6fe95d2d3d8bd394bf5e8e0eca2486431cad84226f77f0f1a",
+    "Genetic_Algorithm/evaluator.py": "1fdae9296bff6404d00bfaa3d0b402f74c328a29c355212507453c089c6f55d8",
+    "Genetic_Algorithm/evolution.py": "08afcc1fe8ca0b0d2045df1cbc073f58cd88d272a5befa9addcc6cfaf2890b90",
+    "Genetic_Algorithm/experiment.py": "4511420d381c86d1fb9d6eb99a13a94c127ba30673aa0dca3f8d93e1f0c5ed4c",
+    "Genetic_Algorithm/export.py": "47d1c38b4fbb6542fab3c84554e761b951707d665fea837fdbc27a242d66b38d",
+    "Genetic_Algorithm/exposure.py": "8aa63a771680186aa7670012a371a8886cef309509a2c21ec4607026c60dfa79",
+    "Genetic_Algorithm/expression.py": "4a212641018c469b852c392d52f7148d19d6ec2a559af86dc5f5c4cf199d0720",
+    "Genetic_Algorithm/features.py": "fb7f6f0e2ba1b8c4cf155db70398a2dd1f5ff3be1d3b939eae5a8c52695eb017",
+    "Genetic_Algorithm/fitness.py": "28feb9bc52f52c4ac71a0ef7b683bf44423de05fbea1521711401a0650430de8",
+    "Genetic_Algorithm/horizon.py": "76ed9cf580ffc98c72b5af3a8af4beb577fde342e007f139da896573ae72920d",
+    "Genetic_Algorithm/incremental.py": "d97cb9b39af23eaa527d4b4894c3627bfac6f99b157a99b14b8bcc3318d964df",
+    "Genetic_Algorithm/operators.py": "0937154310e95e563fe54a49c4214fdb4139496d5817eefcb15ac0332b761aac",
+    "Genetic_Algorithm/replay.py": "f4a32a577b368ab2b53379fc5966461cac57ffbeb1e352fc8935e2c7d3302372",
+    "Genetic_Algorithm/research.py": "941b7b12699498f3cb40aa459d718ddb4093618dd43a4e393c66e549ad5bd70b",
+    "Genetic_Algorithm/search.py": "6b3e40c869f840e708ab89e9f831d062ddca3f4e53e9e0d2fb7785d3829be4c3",
+    "Genetic_Algorithm/selection.py": "9b16ad96b64a94b4f66d8ac7476588da371a3faa018de0cbbd099a59ba83b2aa",
+    "Genetic_Algorithm/walk_forward.py": "82b15ce434bd19b11eb6881f3aa398b176d53ea0e93558db28fcb5bc34191b25",
+    "barra/crypto_barra_exposure.py": "6198d205451164706d1a332ee0ca93444ab9846dc0aa8bef5eac49f2e8724046",
+    "data/crypto_quant/config.py": "09a945c062e5c24c8ba5a3ca9015949eb4c571a84330df6f8d545514f5a174a7",
+    "data/crypto_quant/panel.py": "7d298bb48a0eba1ec681204d2487f40e9fa49925e567eb2ef2d3d43214927d9f",
+    "data/crypto_quant/reader.py": "79f31edca0b8f16602605305e3044dccf3cf1b73e10c1ed1d40ead584903ca06",
+    "data/crypto_quant/schemas.py": "1fa99f0b6d95859f6a7564334593a01c18af1f1a81ffc8935ccb28f0f684a5d5",
+    "data/crypto_quant/store.py": "e385987c3a4bfd08a4a9b5bbc9cd4c5baeb986f2311f2e87e8d0d60e939fdf86",
+    "factor_common/backtest.py": "9908984ad8539a9a76ca6cfa5ee407f459351ccb0f17202aa026b888cc439577",
+    "factor_common/data_provider.py": "66b1f21d1addb69c88c07de00b76f50273315a9a1628e48910143b5e8934cefb",
+    "factor_common/funding.py": "18084fce22e00f3b96e82fd9c7d623a647243b54b0b8171e43e49e58261cec54",
+    "factor_common/grouping.py": "099cfb75b84d8dd4f3c06c85c42f027a236ffb4bcaf797178ab68105eb0c5596",
+    "factor_common/labels.py": "38520fa05f3db516f1da6b2ee934e4c849ce6a335743453b386d216af44af578",
+    "factor_common/loader.py": "db0116c0ea804dc163eadf948dfa4de0058e827bbe765df827c8cf49cbf333c2",
+    "factor_common/manager.py": "6e3bf1088d9b21d40b04fe384e97b0318733065492ccfd545989fac6d79b303f",
+    "factor_common/metrics.py": "27d46885275c8b055c3fe851d52cbf1df9a22618385b62a309bf82fbc46584f0",
+    "factor_common/profiles.py": "c913171e2bfc0a45b3db1e2aa138604e902e61cfab863ac4a8203210237ed042",
+    "factor_common/reporting.py": "2f61a4866199cacbd9a8f1cb2e1756574b27a0bd9b23f8614659341090ba36e8",
+    "Genetic_Algorithm/__init__.py": "4e99a41365c621364e28c109f1e2dc1b9cbd4223bf4081f3a3e73f00229704a3",
+    "Genetic_Algorithm/__main__.py": "e2239bb807215aa2f48e6de399d1ef8c8fd2075f98ec8e629d2a0298e93c3c45",
+    "Genetic_Algorithm/baseline_protocol.py": "ccaacf60c7e7acc8c7d35c77bbc13569eb8f02311fa87d2f209075b4f2255211",
+    "Genetic_Algorithm/baselines.py": "eaf812f3e1be4d35adaf288e28d69fc0e9073a94ee680bbaf4d189a2cdbfd2f9",
+    "Genetic_Algorithm/daily_intraday/operators.py": "79984f8de20568f606243228d9dc7830265282021c70190edd8b1555dbbf91d4",
+    "Genetic_Algorithm/diagnostic_controls.py": "702bd3e1015b6164580e875424bcad26c6abcd5fcdd8b9afe9d68d0938bc9fac",
+    "Genetic_Algorithm/diagnostic_experiment.py": "e21b627014e5821953745d451ef51190f9dbdf2d0e119b00a1f33746ffb794d6",
+    "Genetic_Algorithm/discovery_audit.py": "38555a825201beb923737b9ee016ad6806c8839dea1811e06000d29e20f5ac19",
+    "Genetic_Algorithm/evidence.py": "0f302b4dacf30cd9bcc326ce9f50426d31e9b7f7054e7c130e2a3a31b0bf9f07",
+    "Genetic_Algorithm/frozen_validation.py": "24e4da9de81a636d7292db987994b8c14b28917da1b11e7e1c49509be1acd8d5",
+    "Genetic_Algorithm/market_discovery_experiment.py": "d9426027d310927d4559085c0bd28d5c6a8b132dd916d63b8eecd5a96a01f540",
+    "Genetic_Algorithm/pressure_response.py": "63a7b00e9bde59afb28387fe8747bfdda412e446a59c5a7558df3810381f62d4",
+    "Genetic_Algorithm/pressure_response_experiment.py": "97fd11672108ed96b89b5d27712b6e3f719b3f40cadf427091bc202ff8eaedc7",
+    "Genetic_Algorithm/raw_account_training_experiment.py": "dab114a086853685eeef18574fbb416f988c04a12324a2e595513103b2512cca",
+    "Genetic_Algorithm/research_protocol.py": "483bf75af467f5a32d245d73b3950a2d44fe89ac25e60f40d6dfff1b9a1f6cdd",
+    "Genetic_Algorithm/runtime_snapshot.py": "886254904558a7a5c191a47c8fca639228b7c647639a9cd22c0e5b19c64f6601",
+    "Genetic_Algorithm/search_budget.py": "acfb148dd9306cc2b7d537f951bf59ac500c881c19eb936d317f2a9f916a8ca1",
+    "Genetic_Algorithm/source_snapshot.py": "b838dc14afca7b69aa2ecb31bccda78530ae5602146dab42ccdc5107cff9859e",
+    "Genetic_Algorithm/telemetry_training_experiment.py": "3d8dfc97dd72e3a020d1900fcdf5e85f98f1566f71772e2b49a12833bfaf4564",
+    "Genetic_Algorithm/temporal.py": "69065cbda2e8d48247bae9a7357ba009083fc5016a23ac5dc382d5e414a4889d",
+    "factor_common/__init__.py": "33dfa762a20e5c7652dfe22c7e6852489f39419f786606db46688a3a0249b85b",
+    "factor_common/compat.py": "9792bffaba06a0ca7c1639e411aa58360d0f849dd4c6386497d56316b205e58b",
+    "factor_common/definitions.py": "8f9a6f0b1112129e714520d0232161e6798bd3034a604ca7409efaf3ddaeecd0",
+    "factor_common/preprocessing.py": "9d2d602686a24d211a7564d73e5e41a72a8f4c585313f1760a6ccd979aacf585",
+    "factor_common/research/__init__.py": "108f327430a23996f78969acca47fe1dc68d2f408a5d051747dd484af0f5cc1d",
+    "factor_common/research/comparison.py": "61c49182c19f9325caf3763464d5b9a945f2dcb60e3165c929b3e83b59d5cf71",
+    "factor_common/research/diagnostics.py": "f38167a72c69edda2732b21d9891042424cc5a04d4ec41b16b3b35543c58d11c",
+    "factor_common/research/evidence.py": "f52365a72abd761c31622c722a432505ad1e933a7cef7970cfc3925ad8778707",
+    "factor_common/research/ledger.py": "7731a6a840f9a33b96fe587d7b210f672efb2320b2752ed53099cbf57fa49174",
+    "factor_common/research/memory.py": "765cef52d479ac224e6d3a08870724292fcda8edc071fb5c5a4d9d00b4119cfc",
+    "factor_common/research/plan.py": "0c5dc3e82e9751b0b1d9e1bbd1b26a4ee969ef0887d3dc27cdffa2d3b23adc86",
+    "factor_common/research/protocol.py": "88a9224c5d129cb5d9429dea78bdc855260195c9c5d6c8c58e63ad6ce9ee0f28",
+    "factor_common/research/runner.py": "f51e8ab1ebcd14020ab3ab8c02fd4f79063d49f80a9f7177924c1625c01c5f65",
+    "factor_common/research/semantics.py": "8b77153f0d3e16b90646bfff9726aeb6d6a37922756a415026f41ae14052f98a",
+    "factor_common/storage.py": "f4c158b88dab9bb26f932ec75ed28c1af0c2192942d09835e0116440632e7070",
+    "factor_common/validation.py": "63c94a13ea99234e7f9643ce699a551e74aec082b6ee3d55a4535964277a6450",
+    "factor_common/value_engine.py": "4db2dc0ae4f9b85c48e8b67865635070dbc3fff09ec3f68e139a58614b27e040",
+    "data/crypto_quant/__init__.py": "ea161533b7ae7fda63ea322c40d0881ab6deeaa9f1de25601a5a0b049c7a7874",
+    "data/crypto_quant/binance.py": "e7d8180bc0f47a5f5aa861a98e9e7c7da46fab0300dacc2a7c5560ec3423f716",
+    "data/crypto_quant/cmc.py": "f88187ecab8080fc50af30e984013050630491b56941c5f719cfc7295117a3e4",
+    "data/crypto_quant/http.py": "20f935a22fe76dd0fd6f0eb2767d4079be7a0921fe899a629e9c1218e7e42c6c",
+    "data/crypto_quant/intraday.py": "ebf268384a4d1006ca761dbbea854496973baba01660d55e7d9a33edc07a21c2",
+    "data/crypto_quant/mapping.py": "94d78898db0dfbe5c58401502263128b004efa22f31df28ca877594cc2ff0712",
+    "data/crypto_quant/pipeline.py": "9c941c38bb741372525743b8a09b33a7aef0b73fa6811b5676a0ab3cea07a6c5",
+    "data/crypto_quant/universe.py": "8a6715dbc99f4a02e1bdfd47abdca27a7913de4588cec27de9c38979bf9736a4",
+    "data/crypto_quant/validation.py": "b24913dd53eeeabb2948a0a6c776fff4eff879b86f5ccad5ab11451541615a61"
+  },
+  "stop_after_training": true,
+  "total_backtest_limit": 256,
+  "mechanism_card": {
+    "mechanism_id": "pressure_conditioned_response_continuation",
+    "proxy_id": "max_absolute_hourly_signed_quote_pressure_next_hour_v4",
+    "actors_and_constraint": "Hypothesized delayed adjustment after aggressive flow; participant identity is unobserved.",
+    "payoff_channel": "Hypothesized persistence in post-pressure price response beyond next-open execution; unverified.",
+    "state_and_timing": "All event and following-hour observations lie inside a fully closed UTC day; next-day execution, hold 3 days.",
+    "observable_mapping": "Taker quote imbalance measures aggressive-flow pressure, not net inflow, liquidation, or inventory.",
+    "competing_explanation": "Response is only contemporaneous price adjustment or ordinary momentum, exhausted before next open.",
+    "novel_prediction": "Pressure magnitude times following response improves the fixed response-only/daily-pressure/daily-return controls.",
+    "expected_raw_direction": 1,
+    "direction_policy": "GA still calibrates in 2024Q2; a negative calibrated direction cannot support this positive-direction mechanism.",
+    "minimal_test": "One fixed five-member bank; fixed 20-day smoothing and 16/24-day parameter neighbors; no sign/window grid.",
+    "source_and_transfer": "Exploratory hypothesis from saved training redundancy/quality diagnostics; no external empirical mechanism claim."
+  },
+  "candidate_bank": {
+    "pressure_magnitude": {
+      "expression_id": "632c23497cdb268f0824a7103826945798fc7f6cbf2e66c1808143f9d0e46f19",
+      "ast": {
+        "op": "rolling_mean_available",
+        "field": null,
+        "window": 20,
+        "children": [
+          {
+            "op": "abs",
+            "field": null,
+            "window": null,
+            "children": [
+              {
+                "op": "event_pressure_5m_daily_v4",
+                "field": null,
+                "window": null,
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "expression_id": "b064f11fc3306384d361ab8f8afdd5201bc8d58e3538e4c72c175399b9c7961a",
+      "ast": {
+        "op": "rolling_mean_available",
+        "field": null,
+        "window": 20,
+        "children": [
+          {
+            "op": "event_response_5m_daily_v4",
+            "field": null,
+            "window": null,
+            "children": []
+          }
+        ]
+      }
+    },
+    "interaction": {
+      "expression_id": "d7eea8e38c45f2e18e9399cb7d0cfe1501e05eb4e910f72e51e58b5879062a21",
+      "ast": {
+        "op": "rolling_mean_available",
+        "field": null,
+        "window": 20,
+        "children": [
+          {
+            "op": "multiply",
+            "field": null,
+            "window": null,
+            "children": [
+              {
+                "op": "abs",
+                "field": null,
+                "window": null,
+                "children": [
+                  {
+                    "op": "event_pressure_5m_daily_v4",
+                    "field": null,
+                    "window": null,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "op": "event_response_5m_daily_v4",
+                "field": null,
+                "window": null,
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "daily_pressure": {
+      "expression_id": "698db078efb7ba1c1872dd62b3b088aa4551a5bc568e68486d18dee280bcccd4",
+      "ast": {
+        "op": "rolling_mean_available",
+        "field": null,
+        "window": 20,
+        "children": [
+          {
+            "op": "taker_quote_ratio",
+            "field": null,
+            "window": null,
+            "children": []
+          }
+        ]
+      }
+    },
+    "daily_return": {
+      "expression_id": "6cc3dcc8b0bd4b242fea117f414a9f61506013a35c9eb5a6b14f0f725ce874f5",
+      "ast": {
+        "op": "rolling_mean_available",
+        "field": null,
+        "window": 20,
+        "children": [
+          {
+            "op": "return_1d",
+            "field": null,
+            "window": null,
+            "children": []
+          }
+        ]
+      }
+    }
+  }
+}

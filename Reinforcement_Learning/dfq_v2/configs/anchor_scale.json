@@ -1,0 +1,9 @@
+{
+  "name": "A2_anchor_scale",
+  "extends": "base.json",
+  "weight_mode": "anchor_scale",
+  "anchor_scale": 0.1,
+  "reward_mode": "level",
+  "window_copies": 10,
+  "completion_mask": false
+}

@@ -1,0 +1,10 @@
+{
+  "name": "local_compute_probe",
+  "extends": "paper_reference.json",
+  "steps": 96,
+  "seeds": [41],
+  "validate_every": 96,
+  "pool": {"adam_steps": 128},
+  "transformer": {"layers": 2, "d_model": 64, "heads": 4, "ffn": 256, "dropout": 0.1},
+  "ppo": {"n_steps": 96, "n_epochs": 4, "batch_size": 32}
+}

@@ -62,6 +62,8 @@ def build_monthly_universe(
     current_trading_symbols: set[str] | None = None,
     current_observed_date: date | None = None,
     contract_end_dates: dict[str, date | pd.Timestamp] | None = None,
+    *,
+    allow_smaller: bool = False,
 ) -> pd.DataFrame:
     """Build monthly accepted memberships using only information known at decision time."""
     if top_n < 1:
@@ -128,14 +130,14 @@ def build_monthly_universe(
                     raise ValueError("current_trading_symbols is required for current_observed_date")
                 eligible = eligible[eligible["binance_symbol"].isin(current_trading_symbols)]
 
-        if len(eligible) < top_n:
+        if eligible.empty or (len(eligible) < top_n and not allow_smaller):
             raise UniverseBuildError(
                 f"decision date {decision_date.date()} eligible contracts: {len(eligible)}"
             )
         eligible = eligible.sort_values(["weight", "cmc_id"], ascending=[False, True], kind="stable").head(top_n).copy()
         eligible["decision_date"] = decision_date
         eligible["effective_date"] = decision_date + pd.Timedelta(days=1)
-        eligible["market_cap_rank"] = range(1, top_n + 1)
+        eligible["market_cap_rank"] = range(1, len(eligible) + 1)
         accepted_months.append(eligible)
 
     if not accepted_months:

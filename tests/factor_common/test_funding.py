@@ -317,3 +317,39 @@ def test_coverage_empty_holdings_are_complete():
     assert rows.empty
     assert diagnostics["status"] == "complete"
     assert diagnostics["days_total"] == 0
+
+
+def test_explicit_interpolated_funding_coverage_is_labeled_and_accepted():
+    quality = _make_quality([('2026-06-24', 'JUPUSDT', 'interpolated')])
+    rows, diagnostics = check_funding_coverage(
+        [('JUPUSDT', '2026-06-24', '2026-06-25')], quality
+    )
+    assert diagnostics['status'] == 'complete'
+    assert rows.iloc[0]['status'] == 'interpolated'
+    assert bool(rows.iloc[0]['accepted'])
+
+
+def test_report_does_not_certify_interpolated_funding_as_observed():
+    from factor_common.reporting import _status_banner
+    scenarios = {name: {'status': 'complete'} for name in ('gross', 'trading_net', 'all_costs')}
+    scenarios['all_costs']['funding_coverage'] = pd.DataFrame({
+        'status': ['interpolated'], 'date': [pd.Timestamp('2026-06-24')],
+        'instrument': ['JUPUSDT'],
+    })
+    banner = _status_banner({'status': 'complete', 'factor_result': {'scenarios': scenarios}})
+    assert 'class="banner warning"' in banner
+    assert 'class="banner incomplete"' not in banner
+    assert 'Report generated successfully' in banner
+    assert 'interpolated' in banner
+    assert 'JUPUSDT' in banner
+    assert 'all cost scenarios certified' not in banner
+
+
+def test_interpolated_event_price_is_counted_as_approximated():
+    events = _make_events([{'funding_time': '2026-06-24T04:00:00Z',
+                           'instrument': 'JUPUSDT', 'funding_rate': -0.00001046,
+                           'mark_price': 0.207000655, 'rate_type': 'Interpolated'}])
+    rows, diagnostics = settle_funding({'JUPUSDT': 1.0}, events,
+                                       profile=STRICT, opens=pd.DataFrame())
+    assert bool(rows.iloc[0]['price_approximated'])
+    assert diagnostics['approximated_events'] == 1

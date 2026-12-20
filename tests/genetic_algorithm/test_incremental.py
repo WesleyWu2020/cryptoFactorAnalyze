@@ -47,13 +47,35 @@ def test_gp_factor_directory_loads_every_verified_export():
 
 
 def test_gp_factor_directory_fails_closed_on_wrapper_or_manifest_change(monkeypatch, tmp_path):
+    import hashlib
+    import json
     from Genetic_Algorithm.export import export_factor
 
     destination = tmp_path / "factor_analyse/factor_mining/GP_Factor"
     exported = export_factor({"tree": Node("close")}, destination, direction=-1)
     monkeypatch.setattr(inc, "__file__", str(tmp_path / "Genetic_Algorithm/incremental.py"))
     c = config(reference_factor="GP_Factor", max_history=180)
+    # A research export with no formal ingestion and no legacy declaration must
+    # be refused, never silently treated as an accepted factor.
+    with pytest.raises(ValueError, match="neither formally ingested nor declared legacy"):
+        inc.reference_specs(c)
+    registry_path = tmp_path / "Genetic_Algorithm/gp_factor_registry.json"
+    registry_path.parent.mkdir(parents=True)
+    manifest = json.loads(exported.manifest_path.read_text())
+    registry_path.write_text(json.dumps({
+        "registry_version": "gp-factor-registry-v1",
+        "factors": {
+            exported.identifier: {
+                "status": "legacy_unverified",
+                "expression_hash": manifest["expression_hash"],
+                "wrapper_sha256": hashlib.sha256(exported.path.read_bytes()).hexdigest(),
+                "manifest_sha256": manifest["sha256"],
+                "missing_evidence": ["search_run"],
+            }
+        },
+    }))
     assert inc.reference_specs(c)[0][2] == -1
+    assert inc.gp_factor_admission() == {exported.identifier: "legacy_unverified"}
     exported.path.write_text(exported.path.read_text() + "\n")
     with pytest.raises(ValueError, match="wrapper hash mismatch"):
         inc.reference_specs(c)

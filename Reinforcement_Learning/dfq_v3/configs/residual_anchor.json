@@ -1,0 +1,61 @@
+{
+  "name": "dfq_v3_residual_anchor",
+  "extends": "../../dfq_v2/configs/base.json",
+  "weight_mode": "anchor_scale",
+  "anchor_scale": 0.1,
+  "reward_mode": "residual",
+  "window_copies": 10,
+  "completion_mask": false,
+  "residual": {
+    "block_days": 5,
+    "min_days": 40,
+    "min_coins": 8,
+    "se_floor": 0.02,
+    "clip": 3.0,
+    "min_rank": 2,
+    "keep_ratio": 0.05
+  },
+  "residual_penalty": 3.0,
+  "folds": [
+    {
+      "fit": [
+        "2024-01-01",
+        "2024-03-31"
+      ],
+      "score": [
+        "2024-04-01",
+        "2024-05-31"
+      ]
+    },
+    {
+      "fit": [
+        "2024-01-01",
+        "2024-04-30"
+      ],
+      "score": [
+        "2024-06-01",
+        "2024-07-31"
+      ]
+    },
+    {
+      "fit": [
+        "2024-01-01",
+        "2024-06-30"
+      ],
+      "score": [
+        "2024-08-01",
+        "2024-09-30"
+      ]
+    },
+    {
+      "fit": [
+        "2024-01-01",
+        "2024-08-31"
+      ],
+      "score": [
+        "2024-10-01",
+        "2024-11-30"
+      ]
+    }
+  ]
+}

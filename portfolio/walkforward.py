@@ -102,7 +102,15 @@ def candidate_weights(n, config, *, seed, previous=None):
     while len(rows) < config.candidates:
         attempts += 1
         if attempts > 100000:
-            raise ValueError("candidate generation exhausted feasible sampling budget")
+            # Rejection sampling can become stuck on an infeasible Dirichlet
+            # branch. Project a fresh local proposal onto the bounded simplex
+            # after the original deterministic sampling budget is exhausted.
+            center = np.asarray(previous) if previous is not None else equal
+            proposal = center + rng.normal(0, 0.035, n)
+            w = _project_box_simplex(proposal, config.min_weight, config.max_weight)
+            if not any(np.allclose(w, r, rtol=0, atol=1e-12) for r in rows):
+                rows.append(w)
+            continue
         # Both global allocations and local changes around previous/equal.
         if len(rows) % 2:
             w = rng.dirichlet(np.full(n, 3.0))
@@ -114,6 +122,27 @@ def candidate_weights(n, config, *, seed, previous=None):
                 and not any(np.allclose(w, r, rtol=0, atol=1e-12) for r in rows)):
             rows.append(w)
     return np.asarray(rows)
+
+
+def _project_box_simplex(values, lower, upper):
+    """Project a vector onto ``sum(w)=1`` with per-coordinate bounds."""
+    values = np.asarray(values, dtype=float)
+    left = float(np.min(lower - values)) - 1.0
+    right = float(np.max(upper - values)) + 1.0
+    for _ in range(80):
+        shift = (left + right) / 2.0
+        total = np.clip(values + shift, lower, upper).sum()
+        if total < 1.0:
+            left = shift
+        else:
+            right = shift
+    result = np.clip(values + (left + right) / 2.0, lower, upper)
+    residual = 1.0 - result.sum()
+    if abs(residual) > 1e-12:
+        free = (result > lower + 1e-12) & (result < upper - 1e-12)
+        if free.any():
+            result[free] += residual / int(free.sum())
+    return result
 
 
 def account_targets(panel, targets, *, signal_start, signal_end, net_only=False):

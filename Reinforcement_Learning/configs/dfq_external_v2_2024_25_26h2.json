@@ -1,0 +1,40 @@
+{
+  "name": "dfq_external_v2_2024_25_26h2",
+  "extends": "crypto_cpu_5x4096_a2_gate_wrc.json",
+  "feature_set": "ext_v3",
+  "confirmation_cutoff": "2026-11-30",
+  "stages": {
+    "train": ["2024-01-01", "2024-12-31"],
+    "validation": ["2025-01-01", "2025-12-31"],
+    "test": ["2026-07-01", "2026-11-30"]
+  },
+  "completion_mask": true,
+  "steps": 16384,
+  "validate_every": 2048,
+  "min_raw_ic_days": 120,
+  "reward_mode": "residual_fixed",
+  "residual_positive_admission": true,
+  "residual": {
+    "block_days": 3,
+    "min_days": 40,
+    "min_coins": 8,
+    "se_floor": 0.02,
+    "clip": 3.0,
+    "min_rank": 2,
+    "keep_ratio": 0.05,
+    "epoch": "2024-01-01"
+  },
+  "pool": {
+    "correlation_limit": 0.70,
+    "protect_initial": true,
+    "anchor_scale": 0.50,
+    "gate": {
+      "enabled": true,
+      "block": 10,
+      "draws": 2000,
+      "redundancy_max": 0.70,
+      "coverage_min": 0.95
+    }
+  },
+  "ppo": {"n_steps": 1024}
+}

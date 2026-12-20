@@ -1,0 +1,9 @@
+{
+  "name": "B_reward_delta",
+  "extends": "base.json",
+  "weight_mode": "refit_all",
+  "anchor_scale": null,
+  "reward_mode": "delta",
+  "window_copies": 10,
+  "completion_mask": false
+}

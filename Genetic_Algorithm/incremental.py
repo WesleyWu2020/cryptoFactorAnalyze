@@ -1,6 +1,7 @@
 """Fixed-reference research on training/validation data, never test data."""
 from dataclasses import asdict, replace
 import hashlib
+import json
 import math
 from pathlib import Path
 
@@ -8,9 +9,9 @@ import numpy as np
 import pandas as pd
 
 from .config import STAGES
-from .expression import Node, expression_hash, history_days, required_fields
-from .evaluator import evaluate_tree
-from .operators import MIN_OPERATOR_WINDOW
+from .daily_intraday.expression import Node, expression_hash, history_days, required_fields
+from .daily_intraday.evaluator import evaluate_tree
+from .daily_intraday.operators import MIN_OPERATOR_WINDOW
 from .selection import trading_similarity
 from factor_common.metrics import summarize_returns
 
@@ -42,8 +43,70 @@ def third_reference_tree():
     return tree
 
 
+def _gp_factor_registry():
+    """Load the declared admission registry for the released GP factor folder."""
+    from .artifacts import read_verified_manifest
+
+    path = Path(__file__).resolve().parent / "gp_factor_registry.json"
+    if not path.is_file():
+        # Fail closed: with no registry, a factor must prove formal ingestion.
+        return {}
+    with path.open(encoding="utf-8") as handle:
+        document = json.load(handle)
+    if not isinstance(document, dict) or document.get("registry_version") != "gp-factor-registry-v1":
+        raise ValueError("unsupported GP_Factor release registry")
+    factors = document.get("factors")
+    if not isinstance(factors, dict):
+        raise ValueError("GP_Factor release registry is malformed")
+    return factors
+
+
+def _verify_formal_manifest(document, identifier, full_hash):
+    """A formally ingested export must carry its verified ingestion chain."""
+    ingestion = document.get("ingestion")
+    provenance = document.get("search_provenance")
+    if document.get("admission_status") != "formal":
+        raise ValueError(f"GP_Factor is neither formally ingested nor declared legacy: {identifier}")
+    if not isinstance(ingestion, dict) or not isinstance(provenance, dict):
+        raise ValueError(f"GP_Factor formal manifest lacks ingestion evidence: {identifier}")
+    if provenance.get("provenance_version") != "gp-search-provenance-v1":
+        raise ValueError(f"GP_Factor has an unsupported search provenance: {identifier}")
+    if not isinstance(ingestion.get("run_id"), str) or not ingestion.get("run_id"):
+        raise ValueError(f"GP_Factor ingestion has no run id: {identifier}")
+    if not isinstance(ingestion.get("search_provenance_sha256"), str):
+        raise ValueError(f"GP_Factor ingestion has no provenance digest: {identifier}")
+    if full_hash not in set(ingestion.get("frozen_candidates", ())):
+        raise ValueError(f"GP_Factor is not bound to its frozen candidate batch: {identifier}")
+    record = (provenance.get("candidates") or {}).get(full_hash)
+    if not isinstance(record, dict) or record.get("expression_hash") != full_hash:
+        raise ValueError(f"GP_Factor is absent from its search provenance: {identifier}")
+    return "formal"
+
+
+def _verify_legacy_entry(entry, identifier, full_hash, wrapper_hash, manifest_hash):
+    if entry.get("status") != "legacy_unverified":
+        raise ValueError(f"GP_Factor registry status is unsupported: {identifier}")
+    for name, expected in (
+        ("expression_hash", full_hash),
+        ("wrapper_sha256", wrapper_hash),
+        ("manifest_sha256", manifest_hash),
+    ):
+        if entry.get(name) != expected:
+            raise ValueError(f"GP_Factor legacy registry {name} mismatch: {identifier}")
+    if not isinstance(entry.get("missing_evidence"), list) or not entry["missing_evidence"]:
+        raise ValueError(f"GP_Factor legacy entry must disclose missing evidence: {identifier}")
+    return "legacy_unverified"
+
+
 def _gp_factor_library():
-    """Load every exported GP factor from verified manifests, without importing wrappers."""
+    """Load every exported GP factor from verified manifests, without importing wrappers.
+
+    Released factors are either formally ingested (the manifest carries the
+    verified search-provenance chain) or explicitly declared
+    ``legacy_unverified`` in the release registry with their exact bytes and
+    disclosed missing evidence. A research-only temporary export has neither
+    and is refused here, so it can never be mistaken for an accepted factor.
+    """
     from .artifacts import read_verified_manifest
     from .export import (_existing_expression_hash, _existing_factor_direction,
                          _node_from_payload, verify_export_runtime)
@@ -54,6 +117,7 @@ def _gp_factor_library():
                  for path in folder.glob("GP_*.export_manifest.json")}
     if not modules or modules.keys() != manifests.keys():
         raise ValueError("GP_Factor requires a matching export manifest for every factor module")
+    registry = _gp_factor_registry()
     records = []
     for identifier in sorted(modules):
         document = read_verified_manifest(manifests[identifier])
@@ -77,14 +141,29 @@ def _gp_factor_library():
                 or document.get("group_tie_policy") != "symmetric_fractional"
                 or document.get("context_eligible") is not True):
             raise ValueError(f"GP_Factor manifest formula or settings mismatch: {identifier}")
+        entry = registry.get(identifier)
+        if entry is not None:
+            admission = _verify_legacy_entry(
+                entry, identifier, full_hash, wrapper_hash, document["sha256"])
+        else:
+            admission = _verify_formal_manifest(document, identifier, full_hash)
         records.append((identifier, tree, direction, {
             "identifier": identifier,
             "expression_hash": full_hash,
             "factor_direction": direction,
             "manifest_sha256": document["sha256"],
             "wrapper_sha256": wrapper_hash,
+            "admission_status": admission,
         }))
     return records
+
+
+def gp_factor_admission():
+    """Report the disclosed admission status of every released GP factor."""
+    return {
+        identifier: record["admission_status"]
+        for identifier, _, _, record in _gp_factor_library()
+    }
 
 
 def reference_library_snapshot(config):
@@ -117,27 +196,40 @@ def reference_specs(config):
 
 def reference_evidence(data, config, *, start=None, end=None):
     from .cost_fitness import evaluate_cost_window
-    if data.stage not in (STAGES["train"], STAGES["validation"]):
+    from .search_budget import backtest_identity, record_cache_event
+    rolling_reference = config.chronological_search and data.stage.name == "walk_forward_train"
+    if config.chronological_search:
+        from .config import require_research_training
+        require_research_training(data.stage, config)
+    elif data.stage not in (STAGES["train"], STAGES["validation"]):
         raise ValueError("reference research only permits fixed train/validation stages")
     start = pd.Timestamp(start) if start is not None else data.stage.start
     end = pd.Timestamp(end) if end is not None else data.stage.end
     if start < data.stage.start or end > data.stage.end or start > end:
         raise ValueError("reference evidence window exceeds bounded stage")
+    reference_fingerprint = (data.audit.get("candidate_placebo", {}).get("base_fingerprint", data.fingerprint)
+                             if getattr(data, "reference_features", None) is not None else data.fingerprint)
     key = (config.reference_factor, config.n_groups, data.stage, start, end,
-           data.fingerprint, data.audit.get("accounting_fingerprint"))
+           reference_fingerprint, data.audit.get("accounting_fingerprint"))
     if key not in data.reference_evidence:
+        record_cache_event(data, kind='reference_evidence', status='miss', key=key)
         specs = reference_specs(config)
         if config.max_history < max(history_days(tree) for _, tree, _ in specs):
             raise ValueError("max_history cannot warm up reference factors")
         records = []
         for identifier, tree, direction in specs:
-            values = evaluate_tree(tree, data.features, data.eligible).loc[data.opens.index]
-            metrics, returns, positions = evaluate_cost_window(
-                values, data, config, direction, start, end,
-                include_positions=True)
+            source = getattr(data, "reference_features", None)
+            values = evaluate_tree(tree, source if source is not None else data.features,
+                                   data.eligible).loc[data.opens.index]
+            with backtest_identity(reference_id=identifier):
+                metrics, returns, positions = evaluate_cost_window(
+                    values, data, config, direction, start, end,
+                    include_positions=True)
             records.append({"reference_id": identifier, "metrics": metrics,
                             "returns": returns, "positions": positions})
         data.reference_evidence[key] = records
+    else:
+        record_cache_event(data, kind='reference_evidence', status='hit', key=key)
     return data.reference_evidence[key]
 
 
@@ -241,8 +333,15 @@ def neighboring_trees(tree, fraction):
 
 def parameter_stability(tree, direction, data, config):
     from .cost_fitness import evaluate_cost_window
-    if data.stage != STAGES["validation"]:
+    rolling_screen = config.chronological_search and data.stage.name in {"walk_forward_validation", "walk_forward_promotion"}
+    if config.chronological_search:
+        quarter = data.stage.start.to_period("Q")
+        if (not rolling_screen or data.stage.start != quarter.start_time
+                or data.stage.end != quarter.end_time.normalize()):
+            raise ValueError("rolling parameter stability requires one bounded screening quarter")
+    elif data.stage != STAGES["validation"]:
         raise ValueError("parameter stability only permits fixed 2025 validation")
+    minimum_days = config.min_quarter_days if rolling_screen else config.min_overlap_days
     records = []
     for variant in neighboring_trees(tree, config.parameter_perturbation):
         record = {"expression_id": expression_hash(variant), "tree": asdict(variant), "passed": False}
@@ -252,18 +351,21 @@ def parameter_stability(tree, direction, data, config):
             values = evaluate_tree(variant, data.features, data.eligible).loc[data.opens.index]
             metrics, returns = evaluate_cost_window(values, data, config, direction,
                                                     data.stage.start, data.stage.end)
-            if len(returns) < config.min_overlap_days:
+            if len(returns) < minimum_days:
                 raise ValueError("insufficient neighbor accounting days")
             record.update(metrics=metrics, passed=bool(all(
                 metrics.get(k) is not None and math.isfinite(metrics[k]) and metrics[k] > 0
                 for k in ("total_return", "sharpe"))))
         except ValueError as exc:
+            if rolling_screen and ("uncertified" in str(exc) or "retains positions" in str(exc)):
+                raise
             record["error"] = str(exc)
         records.append(record)
     # Window-free trees have no tunable windows; this check is not applicable.
     fraction = sum(r["passed"] for r in records) / len(records) if records else None
-    passed = fraction is None or fraction >= config.parameter_min_positive_fraction
-    return {"passed": passed, "applicable": bool(records), "variants": records,
+    passed = fraction >= config.parameter_min_positive_fraction if records else None
+    return {"status": ('passed' if passed else 'failed') if records else 'not_applicable',
+            "passed": passed, "applicable": bool(records), "variants": records,
             "positive_fraction": fraction, "perturbation": config.parameter_perturbation,
             "required_fraction": config.parameter_min_positive_fraction,
-            "reasons": [] if passed else ["neighboring parameters lack positive net stability"]}
+            "reasons": [] if passed or not records else ["neighboring parameters lack positive net stability"]}

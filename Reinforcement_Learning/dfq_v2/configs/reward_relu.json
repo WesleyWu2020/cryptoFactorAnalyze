@@ -1,0 +1,9 @@
+{
+  "name": "B2_reward_relu",
+  "extends": "base.json",
+  "weight_mode": "refit_all",
+  "anchor_scale": null,
+  "reward_mode": "delta_relu",
+  "window_copies": 10,
+  "completion_mask": false
+}

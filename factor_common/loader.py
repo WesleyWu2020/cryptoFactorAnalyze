@@ -11,7 +11,8 @@ from typing import Any
 
 import pandas as pd
 
-from .data_provider import FUNDING_DAILY_FIELDS, INTRADAY_FIELDS, MARKET_FIELDS
+from .data_provider import (EXTERNAL_DAILY_FIELDS, FUNDING_DAILY_FIELDS, INTRADAY_DAILY_FIELDS,
+                            INTRADAY_FIELDS, MARKET_CAP_DAILY_FIELDS, MARKET_FIELDS)
 from .definitions import FactorSpec
 
 
@@ -28,7 +29,9 @@ _SETTING_FIELDS = (
 _OPTIONAL_SETTING_FIELDS = ("context_eligible", "group_tie_policy", "data_frequency", "intraday_window_minutes")
 _RESERVED_CONTEXT_KEYS = frozenset({"__eligible__"})
 _SUPPORTED_PREPROCESSING = frozenset({"none", "mad_rank"})
-_SUPPORTED_FIELDS = frozenset(MARKET_FIELDS) | frozenset(FUNDING_DAILY_FIELDS)
+_SUPPORTED_FIELDS = (frozenset(MARKET_FIELDS) | frozenset(FUNDING_DAILY_FIELDS)
+                     | frozenset(INTRADAY_DAILY_FIELDS) | frozenset(MARKET_CAP_DAILY_FIELDS)
+                     | frozenset(EXTERNAL_DAILY_FIELDS))
 
 
 def _validate_identifier(value: Any, *, field_name: str = "factor identifier") -> str:
@@ -130,9 +133,12 @@ def _validate_settings(setting: dict[str, Any]) -> None:
     if data_frequency not in {"daily", "5m"}:
         raise ValueError("SETTING.data_frequency must be 'daily' or '5m'")
     if data_frequency == "5m":
-        unsupported = sorted(set(data_needed) - set(INTRADAY_FIELDS))
+        allowed = set(INTRADAY_FIELDS) | set(FUNDING_DAILY_FIELDS)
+        unsupported = sorted(set(data_needed) - allowed)
         if unsupported:
             raise ValueError(f"unsupported five-minute input field(s): {unsupported}")
+        if not set(data_needed) & set(INTRADAY_FIELDS):
+            raise ValueError("five-minute inputs require at least one five-minute field")
     if "intraday_window_minutes" in setting:
         window = setting["intraday_window_minutes"]
         if (data_frequency != "5m" or isinstance(window, bool) or not isinstance(window, int)
@@ -179,9 +185,11 @@ def load_factor(path: str | Path) -> FactorSpec:
     module = _load_module(factor_path, factor_id, source_sha256, source)
 
     if hasattr(module, "_EXPRESSION_HASH") and hasattr(module, "_AST"):
-        from Genetic_Algorithm.operators import GP_SEMANTICS_VERSION
-        if getattr(module, "_GP_SEMANTICS_VERSION", None) != GP_SEMANTICS_VERSION:
+        from Genetic_Algorithm.export import verify_export_runtime
+        version = getattr(module, "_GP_SEMANTICS_VERSION", None)
+        if version not in (2, 3, 4, 5, 6, 7):
             raise ValueError("GP semantics version mismatch: re-export under current semantics or use the original runtime")
+        verify_export_runtime(version, getattr(module, "_RUNTIME_HASHES", {}))
 
     if getattr(module, "TYPE", None) != "regular":
         raise ValueError("factor TYPE must be 'regular'")

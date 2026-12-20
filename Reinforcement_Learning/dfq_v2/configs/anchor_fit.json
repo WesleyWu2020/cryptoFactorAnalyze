@@ -1,0 +1,9 @@
+{
+  "name": "A_anchor_fit",
+  "extends": "base.json",
+  "weight_mode": "anchor_fit",
+  "anchor_scale": null,
+  "reward_mode": "level",
+  "window_copies": 10,
+  "completion_mask": false
+}

@@ -156,8 +156,12 @@ The framework can read local five-minute Parquet using
 **output** frequency and must stay `"daily"`. Existing daily modules need no
 setting change. A five-minute module uses the same field names (`open`,
 `close`, `quote_volume`, etc.), but its context matrices have five-minute
-**open timestamps**, rather than daily dates. Funding and `close_time` are
-not five-minute signal fields.
+**open timestamps**, rather than daily dates. The daily field `funding` may
+also be declared in five-minute mode: it is broadcast from its daily matrix
+onto the five-minute grid by UTC day, so day-D bars carry the day-D funding
+mean. Treat it as day-level information only — aggregate it into the day-D
+output, which the framework executes at the next day's open. `close_time`
+is not a five-minute signal field.
 
 ```python
 manager = FactorManager(intraday_dir="data/crypto_quant_5m")
@@ -187,6 +191,13 @@ inputs, the Parquet partitions and the exclusion file. Cutoff replays use
 the same configured intraday directory and truncate both market history
 and historical membership. A cutoff is an inclusive UTC *day*, not a
 within-day trading cutoff.
+
+Five-minute raw matrices and daily path matrices are reused only in the
+current provider's memory. They are not read from or written to
+`data/.cache_crypto_quant_5m`; each new process reads the source Parquet
+files again. This prevents overlapping research requests from accumulating
+large pickle caches on disk. Factor result and evaluation files in
+`data/factor_results` remain separate from these market-data caches.
 
 The supplied `First_Hour_Momentum_Factor.py` computes
 `close[D 00:55] / open[D 00:00] - 1` only when all twelve first-hour open
@@ -221,6 +232,21 @@ it by default and preserves kernel reload safeguards. Environment overrides
 are `FACTOR_COMMON_INTRADAY_DIR`, `FACTOR_COMMON_H5`, `FACTOR_COMMON_START`,
 `FACTOR_COMMON_END`, `FACTOR_COMMON_OUTPUT_DIR`; the template notebook also
 accepts `FACTOR_COMMON_FACTOR`.
+
+For daily statistics of full-day minute amounts, `data_needed` also accepts
+`dollar_volume_5m_daily` and `turnover_5m_daily`. They stream local five-minute
+partitions into UTC daily matrices: respectively `sum(max(close * volume, 0))`
+and `sum(max(quote_volume, 0))`. This avoids allocating full-history wide
+minute matrices just to aggregate them. Both use the same intraday directory,
+cutoff and source-stat guards. Empty symbol-days sum to zero, matching the
+reference factors' `resample.sum()` convention; explicit quality exclusions
+remain NaN and invalidate windows. This zero-sum convention is specific to
+these amount fields: raw five-minute fields still preserve gaps as NaN.
+`dollar_volume_5m_daily` approximates a one-minute close-times-volume measure;
+it is distinct from actual quote-currency turnover. The original factor
+reproductions retain their own `shift(1)` while execution still occurs on the
+next signal day's open. See `docs/dollar_volume_reproduction.md` for the fixed
+formula replication and the endpoint distinction.
 
 ## Artifact schemas
 
@@ -327,6 +353,35 @@ are available only in the non-flat storage mode.
   evidence.
 
 ## Funding price modes and coverage policy
+
+### Metric calibration v2 (2026-10-08)
+
+New evaluations carry `factor_performance.metrics_schema_version="2"` and include
+the version plus full PIT membership fingerprint in `evaluation_inputs`, so
+persisted evaluations with corrected metrics have distinct identities. Factor-value
+cache identities are unchanged. This calibration does not rewrite historical
+batch artifacts or experiment logs; the existing flat persistence mode still
+retains only the latest sidecar/tables per factor, not a history of snapshots.
+
+`icir`, `t_stat`, `p_value` remain Pearson IC statistics. Rank counterparts are
+`rank_icir`, `rank_t_stat`, `rank_p_value`; t/p use the daily sample mean and
+sample standard deviation, not dependence/search-adjusted inference.
+
+Coverage is a mean of per-date fractions: `mean_label_coverage` is finite
+eligible factor+label pairs divided by finite eligible factor support (all finite
+factor support when eligibility is unknown); `mean_signal_coverage` is
+finite eligible signals divided by the full PIT pool; `mean_joint_coverage` is
+finite eligible pairs divided by that pool. PIT members omitted from an external
+matrix remain in the denominator; zero-signal eligible dates count as zero.
+Without an explicit eligibility mask, PIT coverage is null. `evaluate_metrics`
+accepts optional keyword `eligible`; the public manager supplies its historical
+top50 pool. Eligibility affects coverage measurement only, never future-based
+signal selection. The skill's prospective coverage gate uses joint PIT coverage.
+
+This calibration does not change labels (`open[t+1+h]/open[t+1]-1`), portfolio
+grouping, trading costs or accounting. Group returns are signal-aligned label
+means; scenario NAV comes from the dated, costed ledger, so the two are not
+interchangeable performance measures.
 
 - `funding_price_mode="strict"` (default): an invalid or missing mark price
   makes the cash flow unresolved — never approximated, never zero.
@@ -496,3 +551,16 @@ Known data blockers and caveats on the production H5:
   (`has_complete_kline=False`) and block new entries on the following day.
 - The optional CMC100 benchmark is omitted from the report (with an explicit
   warning) when the store lacks `cmc100_daily`.
+
+### 显式资金费率插值
+
+用户授权补齐的资金费率事件使用 `rate_type="Interpolated"`，对应日的
+`funding_coverage_status="interpolated"`，`has_complete_funding=False`。
+该状态允许继续回测结算，但报告标注 `complete with estimated funding`，
+不宣称全部资金费率均为交易所观测数据。该提示使用黄色数据质量警告，并明确
+报告已成功生成；只有回测不完整时使用红色状态提示。重建研究面板会保留插值标签。
+当前仅补齐 JUPUSDT 的 2026-06-24 04:00 UTC：费率与结算标记价格分别取
+00:00 和 08:00 两侧记录的算术均值。原始记录、原面板行和插值来源保存在
+`outputs/funding_repair_20261005/`，H5 元数据的 `funding_interpolations` 留存来源。
+这项插值使用后一个结算时点的观测，属于事后成本估算，不能作为当时已知的
+因子输入或实盘信号；当前 volume ratio 因子的公式没有修改。

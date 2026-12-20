@@ -1,0 +1,9 @@
+{
+  "name": "dfq_residual_fixed_smoke_2026_12_13",
+  "extends": "dfq_next_h5.json",
+  "seeds": [
+    41
+  ],
+  "steps": 512,
+  "validate_every": 512
+}

@@ -1,5 +1,32 @@
 # Daily genetic-algorithm workflow
 
+项目目标、已确定方案、最新进度与下一步计划统一维护在 [PROJECT_STATUS.md](PROJECT_STATUS.md)；开发和实验约定见 [AGENTS.md](AGENTS.md)。以下按时间保留历史功能说明，当前配置与状态以项目进度文档和冻结实验产物为准。
+
+可选日内聚合版本 `closed_utc_realized_moments_v5` 的双幂变差、跳跃式变差占比代理和四次变差，见[定义与使用边界](../docs/ga_intraday_realized_moments_20261104.md)；旧配置不会自动启用。
+
+## 先选择研究入口和口径
+
+下面的入口用于不同协议，**不能混用阶段或直接比较结果**。表格中的配置为示例，实际运行须检查本次冻结的设计、配置、数据与源码；历史设计的源码承诺失效时，应另建新设计，不修改旧哈希。所有命令从仓库根目录执行。
+
+| 用途 | 入口和配置 | 执行与数据口径 | 结果如何解释 |
+| --- | --- | --- | --- |
+| 当前显式日历研究 | 专用市场对照入口 [`scripts/run_ga_market_discovery_pilot.sh`](../scripts/run_ga_market_discovery_pilot.sh) 或 [`scripts/run_ga_parent_budget.sh`](../scripts/run_ga_parent_budget.sh)；显式日历配置示例 [`configs/explicit_calendar_progress_3d_library.json`](configs/explicit_calendar_progress_3d_library.json) | 当前方案为次日开盘、3 日持仓、5 组；2024Q2 校准，2024Q3–2025Q2 搜索评分，2025Q3 筛选，2025Q4 联合检验 | 先冻结全部搜索候选，再访问筛选及联合检验区间。2025 已被反复研究，结果属于历史研究证据；默认不访问 2026。入口脚本使用各自冻结设计，表中的配置示例不代表脚本默认配置，也不保证旧设计仍能启动。 |
+| 旧版年度流程 / 历史复现 | `python -m Genetic_Algorithm search → validate → freeze`；旧示例 [`configs/default.json`](configs/default.json)；[`scripts/run_ga_factor_library.sh`](../scripts/run_ga_factor_library.sh) 则默认使用 [`configs/daily_5groups_robust_library.json`](configs/daily_5groups_robust_library.json) | `default.json` 为 1 日、10 组、`legacy_ic`；脚本默认配置为 1 日、5 组、`all_costs_sharpe`。阶段固定为 2024 train、2025 validation、2026 test。 | 用于旧协议研究或复现，不能直接称为当前 3 日显式日历。**如果启用 `cross_regime_elites=true`，搜索期间会读取 2025 validation 收益并影响精英选择，因此该段不是独立验证集。** 对其他配置也须核实既有访问历史，不能只依据阶段名称宣称样本外。 |
+| 旧版滚动回看 | [`scripts/run_ga_chronological.sh`](../scripts/run_ga_chronological.sh)，默认使用 [`configs/daily_5m_chronological_3d_library.json`](configs/daily_5m_chronological_3d_library.json) | 3 日、5 组；按旧季度协议依次执行搜索、晋升、筛选和外层回看 | 历史诊断，不等于全新未见样本或自动入库。它与当前 `research_stage_plan` 专用的筛选/联合检验流程不同，不能用这个入口承载显式日历配置。 |
+
+**当前显式日历的入口边界：**带 `chronological_search=true` 的配置不能传给年度 `search`；带 `research_stage_plan` 的配置也不能交给普通 `walk-forward` 命令。应使用支持该计划的专用研究入口；每次新实验先冻结假设、对照、预算和访问范围。入口详情、当前状态与限制见 [AGENTS.md](AGENTS.md) 和 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
+
+可先只查看帮助，不启动训练：
+
+```bash
+./.venv/bin/python -B -m Genetic_Algorithm --help
+bash scripts/run_ga_parent_budget.sh --help
+bash scripts/run_ga_market_discovery_pilot.sh --help
+bash scripts/run_ga_chronological.sh --help
+```
+
+下方保留的说明和命令按历史时间记录，除非本节另有说明，不代表当前研究默认值。2026 中已经访问过的区间也不能重新称为从未见过的测试集。
+
 ## 2026-09-27：信号覆盖、独立收益与受控变异
 
 默认启动配置 `configs/daily_5groups_robust_library.json` 对新运行增加三道检查；
@@ -173,10 +200,16 @@ bash scripts/run_ga_factor_library.sh         # 200 个体 × 20 代
 
 回放同时检查市场数据末日覆盖指定阶段末日，避免缺少执行尾部数据时被标为完成。
 
-This package searches causal daily cross-sectional formulas.  A formula at day
+### 历史年度命令示例（不是当前显式日历入口）
+
+The following legacy annual workflow searches causal daily cross-sectional formulas.  A formula at day
 `t` may use only data available at `t` or earlier: rolling windows are trailing,
 membership is point-in-time, and labels are never inputs to the formula.
-Training is 2024, validation is 2025, and test is the frozen 2026 holdout.
+Its fixed stages are 2024 training, 2025 validation, and 2026 test. Stage names
+do not imply unseen data: 2025 and parts of 2026 have already been researched.
+When `cross_regime_elites=true`, the legacy search itself uses 2025 returns for
+elite selection, so 2025 is not independent validation. The example's
+`default.json` uses 1-day holding, 10 groups and `legacy_ic`.
 
 Run each stage explicitly; `search` and `validate` never invoke `test`.
 
@@ -209,16 +242,21 @@ The run directory contains `config.json`, `audit_train.json`, `provenance.json`,
 `training_candidates.json`, `generations.jsonl`, `deduplication.json`,
 `validation.json`, and `frozen.json`.  Replay wrappers and their reports stay
 under that run directory.  Exports alone are written to `factor_analyse/factor_mining`.
-Test receipts are immutable evidence of holdout access; do not repeatedly use a
-holdout as an iterative tuning target.
+Before loading holdout data, `test` writes an immutable
+`test_access_commitment_<manifest_sha256>.json` beside `frozen.json`. A second
+access for the same manifest in that directory is rejected, even if the first
+was interrupted. Completed receipts in `test_receipts/` link to the commitment.
+Keep the frozen manifest and its access records together when archiving the run.
 
 `training_candidates.json` holds training-only ASTs and diagnostics;
 `deduplication.json` records novelty comparisons; `validation.json` holds stage
 results and gate decisions; `frozen.json` binds selected ASTs, stage
 fingerprints, configuration, profile, selection record, and runtime hashes.
-To reproduce a frozen run, retain its H5 snapshot and run `test` or `export`
-against that exact verified `frozen.json`; changed runtime hashes intentionally
-block a test replay.
+New runs record the shared runtime inventory, including nested daily/intraday
+operators and shared data and backtest modules. Runtime drift blocks
+`validate`, `freeze`, `test`, and `export`. Keep the original runtime and H5
+snapshot with historical runs. Review the recorded receipt for a previously
+accessed holdout and use the original runtime for a historical export.
 
 Exported factor modules depend on `Genetic_Algorithm.evaluator`,
 `Genetic_Algorithm.expression`, and the normal `factor_common` point-in-time
@@ -228,7 +266,9 @@ context (including `__eligible__`).
 
 `configs/daily_5groups_no_reports.json` 默认启用 `fitness_mode=robust_ic`；
 `default.json`、`smoke.json` 及未指定该字段的旧配置仍使用 `legacy_ic`。
-现有 `tmp/run_full_daily_gp.sh` 默认读取五分组配置，因此下次新运行会启用新评分。
+历史临时入口 `tmp/run_full_daily_gp.sh` 已不随仓库维护。当前年度因子库入口为
+`bash scripts/run_ga_factor_library.sh`，配置以脚本的 `GA_CONFIG` 和实际生成的
+`input_config.json` 为准；历史运行参数不是当前默认值。
 
 稳健模式仅使用 2024 年：Q1 的平均 Rank IC 确定一次方向，Q2–Q4
 沿用该方向。每个季度剔除标签退出日期超过季度末的样本；默认下一日
@@ -324,9 +364,12 @@ Q1 使用 2024 Q4–2025 Q3 训练、2025 Q4 验证；Q2 使用 2025 全年训�
   --run-dir /Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/Genetic_Algorithm/runs/walk_forward_costs_001
 ```
 
-`tmp/run_full_daily_gp.sh` 默认 `GP_WORKFLOW=single-split`：2024 全成本训练、
-2025 全年验证筛选并冻结，然后测试 2026-01-01 至 2026-09-01，输出
-`test_summary.json`。全部阶段成功后删除本次运行的 `factor_results`；失败时保留诊断。
+以下是已不随仓库维护的临时入口 `tmp/run_full_daily_gp.sh` 的历史
+`GP_WORKFLOW=single-split` 流程记录：2024 全成本训练、2025 全年验证筛选并冻结，
+随后测试 2026-01-01 至 2026-09-01，输出 `test_summary.json`；全部阶段成功后删除
+该次运行的 `factor_results`。当前年度入口 `scripts/run_ga_factor_library.sh` 只执行
+`search → validate → freeze`，不会自动进入 2026 测试或清理结果。当前显式日历研究
+另按 `AGENTS.md` 的研究协议执行，不能与下列历史年度流程混用。
 此模式下 `all_costs_sharpe` 验证保留覆盖率门槛，要求全年净收益 > 0、
 Sharpe > 1；IC 仅作诊断，不再要求正 IC 和三个正 IC 季度。
 默认配置现在启用 `family_diversity`：随机生成/变异先均匀抽取价格、波动、

@@ -1,0 +1,9 @@
+{
+  "name": "C2_completion_mask",
+  "extends": "base.json",
+  "weight_mode": "refit_all",
+  "anchor_scale": null,
+  "reward_mode": "level",
+  "window_copies": 10,
+  "completion_mask": true
+}

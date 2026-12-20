@@ -202,7 +202,8 @@ def test_cli_persists_research_diagnostics_and_cumulative_progress(monkeypatch, 
     def run(*args, **kwargs):
         kwargs["search_stage"](None)
         return result
-    def evolution(data, cfg, progress_callback):
+    def evolution(data, cfg, progress_callback, *, selection_data=None):
+        assert selection_data is None
         progress_callback(log)
         return result
     monkeypatch.setattr(cli, "run_search", run)
@@ -229,3 +230,13 @@ def test_generated_formulas_preserve_cutoff_causality():
         full = evaluate_tree(tree, features, eligible).loc[:cutoff]
         truncated = evaluate_tree(tree, {k: v.loc[:cutoff] for k, v in features.items()}, eligible.loc[:cutoff])
         np.testing.assert_allclose(full, truncated, rtol=1e-10, atol=1e-10, equal_nan=True)
+
+
+def test_checked_archive_recovers_only_checked_members(monkeypatch):
+    base, calls = synthetic_search(monkeypatch, generations=3)
+    run, repeated = synthetic_search(monkeypatch, generations=3, nominate_checked_archive=True)
+    assert calls == repeated
+    assert len(base.candidates) == 2
+    assert {c.expression_id for c in run.candidates} == set(calls)
+    assert len(run.research_diagnostics["checked_archive"]["recovered_ids"]) == 1
+    assert run.evaluations == base.evaluations

@@ -37,12 +37,37 @@ def value_pipeline_fingerprint() -> str:
     return digest.hexdigest()
 
 
+def _broadcast_daily_to_grid(daily: pd.DataFrame, bar_index: pd.DatetimeIndex) -> pd.DataFrame:
+    """Broadcast a daily matrix onto the five-minute grid by UTC day.
+
+    Day-D values appear on every day-D bar; they are day-level information and
+    factors may only aggregate them into day-D output, which the framework
+    executes at the next day's open.
+    """
+    matched = daily.reindex(bar_index.normalize())
+    matched.index = bar_index
+    matched.index.name = "date"
+    matched.columns.name = None
+    return matched
+
+
 def load_factor_context(spec, dp, *, start, end):
     """Load declared inputs together; the five-minute branch retains open times."""
     setting = spec.setting
     if setting.get("data_frequency", "daily") == "5m":
-        return dp.get_intraday_data(setting["data_needed"], start=start, end=end,
-                                    window_minutes=setting.get("intraday_window_minutes", 1440))
+        fields = list(setting["data_needed"])
+        daily_fields = [field for field in fields if field in _data_provider.FUNDING_DAILY_FIELDS]
+        intraday_fields = [field for field in fields if field not in daily_fields]
+        if not intraday_fields:
+            raise ValueError("data_frequency='5m' requires at least one five-minute field")
+        ctx = dp.get_intraday_data(intraday_fields, start=start, end=end,
+                                   window_minutes=setting.get("intraday_window_minutes", 1440))
+        if daily_fields:
+            bar_index = next(iter(ctx.values())).index
+            for field in daily_fields:
+                ctx[field] = _broadcast_daily_to_grid(
+                    dp.get_single_data(field, start=start, end=end), bar_index)
+        return ctx
     return {field: dp.get_single_data(field, start=start, end=end)
             for field in setting["data_needed"]}
 
@@ -97,8 +122,13 @@ def _validate_universe(eligible, *, expected):
 
 
 def _quality_mask(dp, *, start, end, expected):
-    dates, instruments = expected
+    _, instruments = expected
     quality = dp.get_quality(start=start, end=end, symbols=instruments)
+    return _quality_mask_from_frame(quality, expected=expected)
+
+
+def _quality_mask_from_frame(quality, *, expected):
+    dates, instruments = expected
     if not isinstance(quality, pd.DataFrame):
         raise TypeError("quality must be a DataFrame indexed by date/instrument")
     if not isinstance(quality.index, pd.MultiIndex) or quality.index.nlevels != 2:

@@ -197,3 +197,43 @@ NaN 目标行表示不下单、保留实际数量，零行表示次日开盘平�
 `runner_source.py` 保存训练版本，独立审计禁止训练/校准/选择/执行逻辑变化；
 只容许审计函数的机械比较修复并明确记录源码哈希。截断矩阵与完整矩阵
 按固定市场列对齐，截止日之后才入池的币保持 NaN，不能填出历史持仓。
+# Quarterly rolling versus expanding comparison
+
+`rolling_comparison.py` compares 12-calendar-month and expanding Ridge training
+with identical quarterly dates, one-day fit-only feature screening, six return
+candidates, three historical scoring windows, calibration and trading rules.
+Each inner fit/refit has its own rolling lower bound. Both plain and gated
+execution are retained to distinguish prediction changes from abstention.
+The expanding paths and all three cost ledgers must reproduce the previous
+target/execution experiment. The already researched 2026 period is diagnostic.
+
+Write `PLAN.md` in a fresh output directory before running:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  ./.venv/bin/python scripts/run_ml_rolling_comparison.py \
+  --output reports/portfolio/ml_rolling_expanding_20261004
+```
+
+The launcher restores hash-matched historical `factor_common` sources into
+`<output>/runtime/`, leaving the live checkout untouched. `runtime.json` records
+the Git source revisions, live hashes and active runtime hashes. Input cache
+fingerprint checks remain enabled. Use `--audit-only` with the same command to
+retrain both modes at two physical cutoffs and reload all 96 native models.
+Outputs include features/windows, candidate evidence, continuous cost ledgers,
+actual exposure, reconciled cash attribution, audit and a self-contained report.
+
+If live `portfolio` sources change while a run is training, its source guard
+stops completion. Preserve the saved models/accounts and recover the exact
+launching source bytes into a separate audit runtime:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  ./.venv/bin/python scripts/audit_ml_rolling_comparison.py \
+  --output reports/portfolio/ml_rolling_expanding_20261004
+```
+
+This verifies active imported modules against launching hashes, reruns both
+cutoff fits and records `source_recovery.json`; it does not accept new training
+algorithms or overwrite the live checkout. The initial interruption stays in
+`run.log`.

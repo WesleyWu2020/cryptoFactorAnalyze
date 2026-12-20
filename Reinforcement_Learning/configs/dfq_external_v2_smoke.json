@@ -1,0 +1,6 @@
+{
+  "name": "dfq_external_v2_smoke",
+  "extends": "dfq_external_v2_2024_25_26h2.json",
+  "seeds": [41],
+  "steps": 2048
+}

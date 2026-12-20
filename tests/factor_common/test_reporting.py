@@ -505,11 +505,32 @@ def test_html_escaping_of_labels(tmp_path):
     assert "<script>alert" not in html_text
 
 
+def test_estimated_funding_renders_warning_without_changing_result(tmp_path, complete_result):
+    complete_result["factor_result"]["scenarios"]["all_costs"]["funding_coverage"] = pd.DataFrame({
+        "date": [pd.Timestamp("2026-06-24")],
+        "instrument": ["JUPUSDT"],
+        "status": ["interpolated"],
+    })
+    original = pickle.dumps(complete_result)
+    out = tmp_path / "report.html"
+    render_result(complete_result, out)
+    html_text = out.read_text(encoding="utf-8")
+
+    assert 'class="banner warning"' in html_text
+    assert 'class="banner incomplete"' not in html_text
+    assert "Report generated successfully" in html_text
+    assert "2026-06-24 JUPUSDT" in html_text
+    assert "coverage is not fully observed" in html_text
+    assert "all cost scenarios certified" not in html_text
+    assert pickle.dumps(complete_result) == original
+
+
 def test_incomplete_state_is_visible(tmp_path, incomplete_result):
     out = tmp_path / "report.html"
     render_result(incomplete_result, out)
     html_text = out.read_text(encoding="utf-8")
     assert "incomplete" in html_text
+    assert 'class="banner incomplete"' in html_text
     assert "unresolved_funding" in html_text
     assert "Known segment" in html_text
     # Incomplete scenario metrics render as explicit nulls, not numbers/zeros.

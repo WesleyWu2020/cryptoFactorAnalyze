@@ -39,13 +39,13 @@ import pandas as pd
 from data.crypto_quant.store import CryptoQuantStore
 
 from .backtest import SCENARIOS, run_backtest
-from .data_provider import DataProvider
+from .data_provider import DataProvider, EXTERNAL_DAILY_FIELDS, INTRADAY_DAILY_FIELDS, _daily_where
 from .grouping import assign_groups, group_weights
 from .labels import make_labels
 from .loader import _validate_identifier
 from .loader import create_template as _create_template
 from .loader import load_factor
-from .metrics import evaluate_metrics
+from .metrics import METRICS_SCHEMA_VERSION, evaluate_metrics
 from .profiles import resolve_profile
 from .reporting import render_result
 from .storage import FactorStorage, snapshot_source_stats
@@ -74,7 +74,7 @@ _PROFILE_PARAM_KEYS = frozenset({
     "split_date",
     "out_of_sample_days",
 })
-_ALLOWED_PARAM_KEYS = _DATE_PARAM_KEYS | _PROFILE_PARAM_KEYS
+_ALLOWED_PARAM_KEYS = _DATE_PARAM_KEYS | _PROFILE_PARAM_KEYS | {"strict_execution_prices"}
 _DEFAULT_SIGNAL_DAYS = 365
 _LONG_TABLE_COLUMNS = frozenset({"date", "instrument", "factor"})
 
@@ -264,7 +264,7 @@ class FactorManager:
         )
         end = _signal_day(params["end"], "end") if "end" in params else None
         overrides = {
-            key: value for key, value in params.items() if key in _PROFILE_PARAM_KEYS
+            key: value for key, value in params.items() if key not in _DATE_PARAM_KEYS
         }
         return start, end, overrides
 
@@ -333,7 +333,10 @@ class FactorManager:
 
     def _load_benchmark(self):
         """Load optional CMC100 closes as a daily ``cmc100`` DataFrame."""
-        table = CryptoQuantStore(self.h5_path).read("cmc100_daily")
+        table = CryptoQuantStore(self.h5_path).read(
+            "cmc100_daily",
+            where=_daily_where("date", end=self._as_of) if self._as_of is not None else None,
+        )
         if table.empty or "index_value" not in table.columns:
             return None
         dates = pd.to_datetime(table["date"], errors="coerce", utc=True)
@@ -344,6 +347,8 @@ class FactorManager:
         )
         frame = frame.dropna()
         frame = frame[~frame.index.duplicated(keep="last")].sort_index()
+        if self._as_of is not None:
+            frame = frame.loc[:self._as_of]
         return frame if not frame.empty else None
 
     # ------------------------------------------------------------------
@@ -388,6 +393,9 @@ class FactorManager:
             overrides["factor_direction"] = spec.setting["factor_direction"]
         if spec is not None and "group_tie_policy" not in overrides:
             overrides["group_tie_policy"] = spec.setting.get("group_tie_policy", "legacy_instrument")
+        strict_execution_prices = overrides.pop("strict_execution_prices", False)
+        if not isinstance(strict_execution_prices, bool):
+            raise ValueError("strict_execution_prices must be a boolean")
         profile = resolve_profile(profile_id, overrides)
 
         # Snapshot the input store ahead of the first value-phase read;
@@ -409,8 +417,14 @@ class FactorManager:
             warmup = spec.setting["warmup_bars"]
             history_start = start - pd.Timedelta(days=warmup)
             source_paths = [self.h5_path]
-            if spec.setting.get("data_frequency", "daily") == "5m":
+            if "market_cap_usd" in spec.setting["data_needed"]:
+                source_paths.append(self.dp.market_cap_path)
+            if (spec.setting.get("data_frequency", "daily") == "5m"
+                    or set(spec.setting["data_needed"]) & set(INTRADAY_DAILY_FIELDS)):
                 source_paths.extend(self.dp.intraday_source_paths(start=history_start, end=end))
+            for field in sorted(set(spec.setting["data_needed"]) & set(EXTERNAL_DAILY_FIELDS)):
+                source_paths.append(self.dp.external_daily_dir / f"{field}.parquet")
+            if len(source_paths) > 1:
                 stat_before = snapshot_source_stats(source_paths)
             input_hashes = {
                 field: _hash_frame(matrix)
@@ -573,11 +587,13 @@ class FactorManager:
         accounting = run_backtest(
             bt_values, opens, events, quality, profile,
             signal_start=start, signal_end=end,
+            strict_execution_prices=strict_execution_prices,
         )
         # Labels are evaluation-only future data: they feed metrics and group
         # returns here and never enter factor construction or grouping.
         labels = make_labels(opens, profile.rebalance_days).loc[start:end]
-        performance = evaluate_metrics(values, labels, accounting, profile)
+        metric_eligible = self.dp.get_universe(start=start, end=end).reindex(index=values.index).fillna(False).astype(bool)
+        performance = evaluate_metrics(values, labels, accounting, profile, eligible=metric_eligible)
 
         if profile.group_tie_policy == "symmetric_fractional":
             fractional, grouping_diag = group_weights(values, profile.n_groups, profile.group_tie_policy)
@@ -659,6 +675,8 @@ class FactorManager:
             "status": status,
             "profile": profile,
             "evaluation_inputs": {
+                "metrics_schema_version": METRICS_SCHEMA_VERSION,
+                "metric_eligibility": _hash_frame(metric_eligible),
                 "execution_tail_prices": _hash_frame(opens),
                 "funding_events": _hash_frame(events),
                 "coverage_evidence": _hash_frame(quality),
@@ -669,6 +687,8 @@ class FactorManager:
             "group_returns": group_returns,
             "diagnostics": diagnostics,
         }
+        if strict_execution_prices:
+            stored["evaluation_inputs"]["execution_price_policy"] = "strict_observed_open"
         stored.update(_flatten_accounting(accounting))
         if benchmark is not None:
             stored["benchmark"] = benchmark

@@ -99,6 +99,19 @@ def test_synthetic_no_candidate_cli_lifecycle_retains_audit_validation_and_basel
     assert frozen["candidates"] == []
     test = subprocess.run([sys.executable, "-m", "Genetic_Algorithm", "test", "--manifest", str(run_dir / "frozen.json"), "--h5", str(gp_h5)], text=True, capture_output=True)
     assert test.returncode == 0, test.stderr
+    receipt, = (run_dir / "test_receipts").glob("*.json")
+    receipt_bytes = receipt.read_bytes()
+    alias = tmp_path / "alias_manifest.json"
+    alias.symlink_to(run_dir / "frozen.json")
+    duplicate = subprocess.run(
+        [sys.executable, "-m", "Genetic_Algorithm", "test", "--manifest", str(alias),
+         "--h5", str(tmp_path / "must_not_be_opened.h5")],
+        text=True, capture_output=True,
+    )
+    assert duplicate.returncode == 2
+    assert "holdout access already recorded" in duplicate.stderr
+    assert list(receipt.parent.glob("*.json")) == [receipt]
+    assert receipt.read_bytes() == receipt_bytes
     exported = subprocess.run([sys.executable, "-m", "Genetic_Algorithm", "export", "--manifest", str(run_dir / "frozen.json"), "--output-dir", str(run_dir / "empty_exports")], text=True, capture_output=True)
     assert exported.returncode == 0, exported.stderr
     # Fixed causal baseline is exported then independently cutoff-verified;

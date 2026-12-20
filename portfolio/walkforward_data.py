@@ -15,8 +15,36 @@ from factor_common.loader import load_factor
 from factor_common.profiles import BacktestProfile, resolve_profile
 from factor_common.validation import scan_future_leaks
 from factor_common.value_engine import compute_factor
-from portfolio.portfolio_builder.composite import composite_targets, zscore
+from portfolio.portfolio_builder.composite import composite_targets, weighted_composite_score, zscore
 from portfolio.portfolio_builder.fixed_weights import combine_targets
+
+
+class _ValueQualityCache:
+    """Reuse only K-line flags during value computation, never ledger quality.
+
+    These two stored same-day fields are independent of the requested warmup
+    boundary. Funding exit-tail checks may depend on that boundary, so the
+    accounting phase still calls the original provider on its exact interval.
+    Each cutoff load owns a fresh cache from its own as-of provider.
+    """
+    FIELDS = ("has_complete_kline", "has_placeholder_kline")
+
+    def __init__(self, provider, *, start, end):
+        self.provider = provider
+        self.start, self.end = pd.Timestamp(start), pd.Timestamp(end)
+        self.quality = None
+
+    def __getattr__(self, name):
+        return getattr(self.provider, name)
+
+    def get_quality(self, *, start, end, symbols):
+        if self.quality is None:
+            self.quality = self.provider.get_quality(
+                start=self.start, end=self.end, symbols=symbols,
+            ).loc[:, list(self.FIELDS)].copy()
+        days = pd.date_range(start, min(pd.Timestamp(end), self.end), name="date")
+        index = pd.MultiIndex.from_product([days, symbols], names=["date", "instrument"])
+        return self.quality.reindex(index).copy()
 
 
 @dataclass
@@ -62,12 +90,16 @@ def load_panel(config, *, start, end, as_of, fee_rate, slippage, cache_dir=None)
         "fee_rate": fee_rate, "slippage": slippage, "include_funding": True,
         "funding_price_mode": "strict",
     })
-    if profile.rebalance_days != 1 or config.combine_mode != "composite":
+    if config.combine_mode != "composite":
         raise ValueError("quarterly comparison requires the daily composite strategy")
+    specs = [load_factor(member.path) for member in config.factors]
+    value_provider = _ValueQualityCache(
+        provider, start=pd.Timestamp(start) - pd.Timedelta(days=max(s.setting["warmup_bars"] for s in specs)),
+        end=min(pd.Timestamp(end), pd.Timestamp(as_of)),
+    )
     values, standardized, diagnostics = {}, {}, {"static_findings": findings}
-    for member in config.factors:
-        spec = load_factor(member.path)
-        matrix, diag = compute_factor(spec, provider, start=start, end=min(pd.Timestamp(end), pd.Timestamp(as_of)))
+    for member, spec in zip(config.factors, specs):
+        matrix, diag = compute_factor(spec, value_provider, start=start, end=min(pd.Timestamp(end), pd.Timestamp(as_of)))
         values[spec.factor_id] = matrix
         standardized[spec.factor_id] = zscore(matrix) * int(spec.setting["factor_direction"])
         diagnostics[spec.factor_id] = {
@@ -94,21 +126,17 @@ def load_panel(config, *, start, end, as_of, fee_rate, slippage, cache_dir=None)
 
 
 def build_targets(panel, weights):
-    """Daily factor weights retain the live intersection universe and risk scaling."""
+    """Daily weights renormalize over each coin's available factors, then scale risk."""
     if list(weights.columns) != panel.names or not weights.index.equals(panel.opens.index):
         raise ValueError("daily factor weights must match panel axes")
     if (not np.isfinite(weights.to_numpy()).all() or (weights.to_numpy() < 0).any()
             or not np.allclose(weights.sum(axis=1), 1, rtol=0, atol=1e-12)):
         raise ValueError("weights must be finite, nonnegative and sum to one")
-    score = None
-    valid = None
-    for name in panel.names:
-        z = panel.standardized[name].reindex(panel.opens.index)
-        mask = z.notna()
-        valid = mask if valid is None else valid & mask
-        part = z.fillna(0).mul(weights[name], axis=0)
-        score = part if score is None else score.add(part, fill_value=0)
-    score = score.where(valid)
+    standardized = {
+        name: panel.standardized[name].reindex(panel.opens.index)
+        for name in panel.names
+    }
+    score = weighted_composite_score(standardized, weights)
     unit = replace(panel.profile, gross_exposure=1.0, factor_direction=1)
     member, diagnostics = composite_targets(score, unit, panel.config.min_valid_instruments)
     target, risk = combine_targets({"composite": member}, {"composite": 1.0}, panel.config)

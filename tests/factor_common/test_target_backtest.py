@@ -57,6 +57,21 @@ def test_target_strict_missing_open_is_incomplete_and_preserves_position():
     assert scenario["diagnostics"]["unpriceable_forced_exits"] == []
 
 
+def test_target_can_explicitly_force_exit_at_last_observed_open():
+    dates, opens, quality, events, profile = _fixture()
+    opens.loc[dates[2], "A"] = np.nan
+    result = run_target_backtest(
+        _targets(dates), opens, events, quality, profile,
+        signal_start=dates[0], signal_end=dates[1], force_exit_on_missing_open=True,
+    )
+    scenario = result["scenarios"]["all_costs"]
+    assert scenario["status"] == "complete"
+    assert scenario["diagnostics"]["final_quantities"].get("A", 0) == 0
+    assert len(scenario["diagnostics"]["unpriceable_forced_exits"]) == 1
+    exit_orders = scenario["orders"].query("instrument == 'A' and side == 'sell'")
+    assert exit_orders["price"].tolist() == [100.0]
+
+
 def test_target_contract_settlement_closes_position_at_terminal_price():
     dates, opens, quality, events, profile = _fixture(6)
     targets = pd.DataFrame(np.nan, index=dates, columns=["A", "B"])

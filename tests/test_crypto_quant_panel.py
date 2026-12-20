@@ -271,3 +271,90 @@ def test_entirely_empty_funding_table_preserves_missing_rates():
     assert panel.funding_rate_sum.isna().all()
     assert panel.funding_event_count.eq(0).all()
     assert not panel.has_complete_funding.any()
+
+
+def test_interpolated_event_is_not_recertified_as_observed_when_panel_rebuilds():
+    universe, klines, funding, symbols = _panel_inputs()
+    funding = pd.concat([funding] * 3, ignore_index=True)
+    funding['funding_time'] = pd.to_datetime(['2024-01-02 00:00', '2024-01-02 08:00', '2024-01-02 16:00'])
+    funding['rate_type'] = 'Regular'
+    funding.loc[funding.index[0], 'rate_type'] = 'Interpolated'
+    schedule = pd.DataFrame([
+        {'date': '2024-01-02', 'binance_symbol': symbol,
+         'expected_times': ['2024-01-02 00:00', '2024-01-02 08:00', '2024-01-02 16:00']}
+        for symbol in symbols
+    ])
+    panel = build_research_panel(universe, klines, funding, date(2024, 1, 2), funding_schedule=schedule)
+    symbol = funding.iloc[0]['symbol']
+    row = panel.loc[panel.binance_symbol.eq(symbol)].iloc[0]
+    assert row.funding_coverage_status == 'interpolated'
+    assert not row.has_complete_funding
+
+
+def _transition_inputs():
+    """One symbol: hourly -> 4h switch on 2024-01-04 after an opposite 12-event day.
+
+    2024-01-02 already owns the count-12 template with a different shape, so a
+    count-keyed lookup alone would mark 2024-01-04 a schedule mismatch.
+    """
+    symbol = "TRANSUSDT"
+    days = pd.to_datetime(["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04", "2024-01-05"])
+    times = []
+    times += [pd.Timestamp("2024-01-01") + pd.Timedelta(hours=hour) for hour in range(24)]
+    times += [pd.Timestamp("2024-01-02") + pd.Timedelta(hours=hour) for hour in (0, 4, 8, 12, 16, 17, 18, 19, 20, 21, 22, 23)]
+    times += [pd.Timestamp("2024-01-03") + pd.Timedelta(hours=hour) for hour in range(24)]
+    times += [pd.Timestamp("2024-01-04") + pd.Timedelta(hours=hour) for hour in (0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20)]
+    times += [pd.Timestamp("2024-01-05") + pd.Timedelta(hours=hour) for hour in range(0, 24, 4)]
+    funding = pd.DataFrame({
+        "funding_time": times,
+        "symbol": symbol,
+        "funding_rate": 0.0001,
+        "mark_price": 10.0,
+    })
+    universe = pd.DataFrame({
+        "effective_date": pd.Timestamp("2024-01-01"),
+        "effective_end_date": pd.NaT,
+        "binance_symbol": [symbol],
+    })
+    klines = pd.DataFrame([
+        {
+            "date": day, "symbol": symbol, "open": 10.0, "high": 11.0, "low": 9.0,
+            "close": 10.5, "volume": 100.0, "close_time": day + pd.Timedelta(hours=23, minutes=59),
+            "quote_volume": 1050.0, "trade_count": 10,
+            "taker_buy_base_volume": 50.0, "taker_buy_quote_volume": 525.0,
+        }
+        for day in days
+    ])
+    return universe, klines, funding, symbol
+
+
+def test_funding_schedule_accepts_midday_cadence_switch_with_reused_event_count():
+    universe, klines, funding, symbol = _transition_inputs()
+    schedule = build_funding_schedule(universe, funding, date(2024, 1, 5))
+    panel = build_research_panel(universe, klines, funding, date(2024, 1, 5), funding_schedule=schedule)
+    statuses = panel.set_index("date")["funding_coverage_status"]
+    assert statuses.loc[pd.Timestamp("2024-01-04")] == "complete"
+    assert statuses.loc[pd.Timestamp("2024-01-02")] == "complete"
+    assert not panel.set_index("date").loc[pd.Timestamp("2024-01-04"), "has_placeholder_kline"]
+
+
+def test_funding_schedule_rejects_transition_day_with_dropped_or_shifted_event():
+    from data.crypto_quant.panel import _cadence_transition_expected
+
+    universe, klines, funding, symbol = _transition_inputs()
+    day = pd.Timestamp("2024-01-04")
+    def day_times(offset):
+        return sorted(funding.loc[funding["funding_time"].dt.normalize() == day + pd.Timedelta(days=offset), "funding_time"].tolist())
+    actual, previous, following = day_times(0), day_times(-1), day_times(1)
+    assert _cadence_transition_expected(day, actual, previous, following) == actual
+    dropped = [t for t in actual if t != pd.Timestamp("2024-01-04 04:00")]
+    assert _cadence_transition_expected(day, dropped, previous, following) is None
+    shifted = sorted([pd.Timestamp("2024-01-04 09:00") if t == pd.Timestamp("2024-01-04 08:00") else t for t in actual])
+    assert _cadence_transition_expected(day, shifted, previous, following) is None
+
+    funding = funding.copy()
+    funding.loc[funding["funding_time"] == pd.Timestamp("2024-01-04 08:00"), "funding_time"] = pd.Timestamp("2024-01-04 09:00")
+    schedule = build_funding_schedule(universe, funding, date(2024, 1, 5))
+    panel = build_research_panel(universe, klines, funding, date(2024, 1, 5), funding_schedule=schedule)
+    status = panel.set_index("date").loc[day, "funding_coverage_status"]
+    assert status == "schedule_mismatch"

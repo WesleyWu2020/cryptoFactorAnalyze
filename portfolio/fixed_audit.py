@@ -46,7 +46,12 @@ def compare_matrix(
     pd.testing.assert_index_equal(prefix.index, cut.index)
     pd.testing.assert_index_equal(prefix.columns, cut.columns)
     assert prefix.isna().equals(cut.isna()), "NaN mask changed"
-    pd.testing.assert_frame_equal(prefix, cut, check_dtype=False, rtol=0.0, atol=1e-10)
+    for column in prefix.columns:
+        present = prefix[column].notna()
+        pd.testing.assert_series_equal(
+            prefix.loc[present, column], cut.loc[present, column],
+            check_dtype=False, rtol=0.0, atol=1e-10,
+        )
 
     numeric = prefix.select_dtypes(include=[np.number]).columns
     if len(numeric):
@@ -59,6 +64,18 @@ def compare_matrix(
         "excluded_future_only_columns": [str(column) for column in excluded_columns],
         "rows": len(prefix),
     }
+
+
+def assert_frame_equal_missing_equivalent(expected: pd.DataFrame, actual: pd.DataFrame) -> None:
+    """Compare axes, missing masks, and present values independent of null encoding."""
+    pd.testing.assert_index_equal(expected.index, actual.index)
+    pd.testing.assert_index_equal(expected.columns, actual.columns)
+    assert expected.isna().equals(actual.isna()), "missing-value mask changed"
+    for column in expected.columns:
+        present = expected[column].notna()
+        pd.testing.assert_series_equal(
+            expected.loc[present, column], actual.loc[present, column], check_dtype=False,
+        )
 
 
 def _compare_orders(full: pd.DataFrame, cut: pd.DataFrame, cutoff: pd.Timestamp) -> dict[str, Any]:
@@ -170,4 +187,4 @@ def audit_fixed(config: FixedConfig, cutoffs: list[Any] | tuple[Any, ...]) -> di
     }
 
 
-__all__ = ["audit_fixed", "compare_matrix"]
+__all__ = ["audit_fixed", "compare_matrix", "assert_frame_equal_missing_equivalent"]

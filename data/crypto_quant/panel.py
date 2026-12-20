@@ -76,6 +76,47 @@ def aggregate_funding_daily(events: pd.DataFrame) -> pd.DataFrame:
     return out[FUNDING_COLUMNS]
 
 
+def _matches_funding_times(left: list[pd.Timestamp], right: list[pd.Timestamp]) -> bool:
+    """Compare two ascending event grids with the pipeline's +-1s drift tolerance."""
+    if len(left) != len(right):
+        return False
+    return all(abs(a - b) <= pd.Timedelta(seconds=1) for a, b in zip(left, right))
+
+
+def _cadence_transition_expected(
+    day: pd.Timestamp,
+    actual: list[pd.Timestamp],
+    previous: list[pd.Timestamp],
+    following: list[pd.Timestamp],
+) -> list[pd.Timestamp] | None:
+    """Return the grid produced by a mid-day cadence switch, if it equals ``actual``.
+
+    Binance may replace a symbol's settlement cadence during a UTC day: every
+    settlement up to the switch follows the previous day's grid and every
+    settlement after it follows the next day's grid (for example hourly until
+    08:00 and four-hourly afterwards). Such a day can share its event count
+    with an unrelated transition in the other direction, so keying templates
+    by count alone cannot explain it. The day still has to match the join of
+    the two neighbouring grids exactly; a dropped or extraneous settlement
+    fails this check and keeps the conservative status.
+    """
+    if not previous or not following:
+        return None
+    previous_offsets = sorted(t - t.normalize() for t in previous)
+    following_offsets = sorted(t - t.normalize() for t in following)
+    for keep in range(1, len(previous_offsets) + 1):
+        cut = previous_offsets[keep - 1]
+        offsets = list(previous_offsets[:keep]) + [
+            offset for offset in following_offsets if offset > cut
+        ]
+        if len(set(offsets)) != len(offsets):
+            continue
+        candidate = [day + offset for offset in offsets]
+        if _matches_funding_times(candidate, actual):
+            return candidate
+    return None
+
+
 def build_funding_schedule(
     universe: pd.DataFrame,
     funding: pd.DataFrame,
@@ -91,6 +132,11 @@ def build_funding_schedule(
     detects dropped events while preserving interval changes visible in the
     raw history; it is still a data-derived schedule and should be replaced
     by an exchange-published historical schedule when one is available.
+
+    Days whose grid does not match the template for their event count are
+    re-checked as mid-day cadence switches joining the previous and next
+    days' observed grids (see ``_cadence_transition_expected``); only an exact
+    join of both neighbours is accepted.
     """
     if universe.empty or funding.empty:
         return pd.DataFrame(columns=["date", "binance_symbol", "expected_times"])
@@ -149,6 +195,15 @@ def build_funding_schedule(
             if template is None:
                 template = templates.get(instrument, {}).get(modal.get(instrument, 0), [])
             expected = [day + offset for offset in template]
+            if count in valid_counts and not _matches_funding_times(expected, actual):
+                transition = _cadence_transition_expected(
+                    day,
+                    actual,
+                    grouped.get((instrument, day - pd.Timedelta(days=1)), []),
+                    grouped.get((instrument, day + pd.Timedelta(days=1)), []),
+                )
+                if transition is not None:
+                    expected = transition
             rows.append({
                 "date": day,
                 "binance_symbol": instrument,
@@ -266,6 +321,18 @@ def build_research_panel(
             statuses[(row.date, row.binance_symbol)] = status
         panel["funding_coverage_status"] = [statuses.get((row.date, row.binance_symbol), row.funding_coverage_status) for row in panel.itertuples(index=False)]
     panel.loc[invalid_rate, "funding_coverage_status"] = "invalid_rate"
+    if "rate_type" in funding.columns:
+        estimated = funding.loc[funding["rate_type"].eq("Interpolated")].copy()
+        estimated["_day"] = _utc_naive(estimated["funding_time"]).dt.normalize()
+        estimated_keys = set(zip(estimated["_day"], estimated[_symbol_column(estimated)]))
+        estimated_days = pd.Series(
+            [(row.date, row.binance_symbol) in estimated_keys for row in panel.itertuples()],
+            index=panel.index,
+        )
+        panel.loc[
+            estimated_days & panel["funding_coverage_status"].eq("complete"),
+            "funding_coverage_status",
+        ] = "interpolated"
     panel["has_complete_funding"] = panel["funding_coverage_status"].eq("complete")
     return panel[RESEARCH_PANEL_COLUMNS].sort_values(["date", "binance_symbol"], kind="stable").reset_index(drop=True)
 

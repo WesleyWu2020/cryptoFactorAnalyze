@@ -211,6 +211,16 @@ def compute_daily_signal(config: DailyStrategyConfig, signal_date, readiness: di
     allocations = {}
     composite_mode = getattr(config, "combine_mode", "members") == "composite"
     factor_results = _compute_factor_matrices(config, day, provider)
+    # Members mode combines per-factor books and therefore needs every member
+    # target on one axes. Factor matrices may differ in column order, so fix a
+    # canonical (date index, sorted instruments) before the loop.
+    canonical_axes = None
+    if not composite_mode:
+        _matrices = [item[1] for item in factor_results.values()]
+        canonical_axes = (
+            _matrices[0].index,
+            sorted(set().union(*(matrix.columns for matrix in _matrices))),
+        )
     for member in config.factors:
         spec, matrix, compute_diag = factor_results[str(member.path)]
         values_by_factor[spec.factor_id] = matrix
@@ -225,6 +235,7 @@ def compute_daily_signal(config: DailyStrategyConfig, signal_date, readiness: di
         targets, target_diag = member_targets(
             matrix, spec, profile, config.min_valid_instruments
         )
+        targets = targets.reindex(index=canonical_axes[0], columns=canonical_axes[1])
         groups_by_factor[spec.factor_id] = groups
         targets_by_factor[spec.factor_id] = targets
         diagnostics[spec.factor_id].update({

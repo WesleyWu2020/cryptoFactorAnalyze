@@ -7,7 +7,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
-from .features import expression_families
+from .daily_intraday.features import expression_families
 
 
 def trading_similarity(left_returns, right_returns, left_positions, right_positions, config):
@@ -195,6 +195,45 @@ def _daily_correlation(left: pd.DataFrame, right: pd.DataFrame) -> tuple[int, fl
     return len(correlations), (float(np.mean(correlations)) if correlations else None)
 
 
+def _terminal_fields(tree: Any) -> frozenset[str]:
+    if isinstance(tree, Mapping):
+        children = tuple(tree.get("children") or ())
+        name = tree.get("field") or tree.get("op")
+    else:
+        children = tuple(getattr(tree, "children", ()) or ())
+        name = getattr(tree, "field", None) or getattr(tree, "op", None)
+    if not children:
+        return frozenset({str(name)}) if name else frozenset()
+    result: set[str] = set()
+    for child in children:
+        result |= _terminal_fields(child)
+    return frozenset(result)
+
+
+_ROLLING_SKELETON_OPS = frozenset({
+    "rolling_mean", "rolling_median", "rolling_std", "rolling_min", "rolling_max",
+    "rolling_skew", "rolling_kurt", "rolling_iqr", "rolling_mad", "rolling_corr",
+    "ts_rank", "ts_zscore", "ts_argmax", "ts_argmin",
+})
+
+
+def _skeleton_signature(tree: Any) -> str:
+    """Operator skeleton: windows collapsed, rolling variants and _available merged."""
+    if isinstance(tree, Mapping):
+        children = tuple(tree.get("children") or ())
+        op = str(tree.get("op"))
+    else:
+        children = tuple(getattr(tree, "children", ()) or ())
+        op = str(getattr(tree, "op", ""))
+    if not children:
+        return "leaf"
+    name = op[:-len("_available")] if op.endswith("_available") else op
+    if name in _ROLLING_SKELETON_OPS:
+        name = "ROLL"
+    inner = ",".join(_skeleton_signature(child) for child in children)
+    return f"{name}({inner})"
+
+
 def deduplicate_training(
     candidates: Iterable[Any],
     values_by_id: Mapping[str, Any],
@@ -330,6 +369,24 @@ def deduplicate_training(
                 count = sum(family in expression_families(c["tree"] if isinstance(c, Mapping) else c.tree) for c in accepted)
                 if count >= family_limit:
                     candidate_reasons.append(f"shortlist family limit reached: {family} ({family_limit})")
+        terminal_limit = int(_value(config, "terminal_field_candidate_limit", 0) or 0)
+        skeleton_limit = int(_value(config, "skeleton_candidate_limit", 0) or 0)
+        if terminal_limit or skeleton_limit:
+            tree = candidate["tree"] if isinstance(candidate, Mapping) else candidate.tree
+            if terminal_limit:
+                for name in sorted(_terminal_fields(tree)):
+                    count = sum(name in _terminal_fields(c["tree"] if isinstance(c, Mapping) else c.tree)
+                                for c in accepted)
+                    if count >= terminal_limit:
+                        candidate_reasons.append(
+                            f"shortlist terminal field limit reached: {name} ({terminal_limit})")
+            if skeleton_limit:
+                skeleton = _skeleton_signature(tree)
+                count = sum(_skeleton_signature(c["tree"] if isinstance(c, Mapping) else c.tree) == skeleton
+                            for c in accepted)
+                if count >= skeleton_limit:
+                    candidate_reasons.append(
+                        f"shortlist skeleton limit reached: {skeleton} ({skeleton_limit})")
         if candidate_reasons or len(accepted) >= limit:
             if len(accepted) >= limit:
                 candidate_reasons.append(f"selection limit reached: {limit}")
@@ -355,11 +412,35 @@ def deduplicate_training(
     return DeduplicationResult(tuple(accepted), tuple(rejected), reasons, tuple(comparisons), tuple(archive_entries))
 
 
+def _covered_quarters(window: Any) -> tuple[str, ...]:
+    """Quarters a bounded acceptance window actually overlaps.
+
+    A full-year window covers Q1..Q4 exactly as before. A shorter, explicitly
+    declared window (for example a synthetic pilot's second half-year) can only
+    be required to populate the quarters it contains; requiring an empty Q1
+    would reject every candidate on a calendar technicality rather than on
+    evidence.
+    """
+    if window is None:
+        return ("Q1", "Q2", "Q3", "Q4")
+    start = pd.Timestamp(getattr(window, "start", window))
+    end = pd.Timestamp(getattr(window, "end", window))
+    if start > end:
+        raise ValueError("acceptance window start must be on or before its end")
+    quarters = pd.date_range(start, end, freq="D").quarter
+    return tuple(f"Q{quarter}" for quarter in sorted(set(int(item) for item in quarters)))
+
+
 def select_validation(
     training_candidates: Iterable[Any], validation_results: Mapping[str, Mapping[str, Any]], config: Any,
-    *, trading_evidence=None,
+    *, trading_evidence=None, window: Any = None,
 ) -> ValidationSelectionResult:
-    """Freeze only candidates meeting predeclared validation evidence gates."""
+    """Freeze only candidates meeting predeclared validation evidence gates.
+
+    ``window`` is the bounded acceptance window the results were computed on.
+    It never changes the gates, only which calendar quarters the quarter-
+    coverage gate can require; ``None`` keeps the historical full-year rule.
+    """
     accepted: list[tuple[Any, Mapping[str, Any]]] = []
     rejected: list[Any] = []
     reasons: dict[str, tuple[str, ...]] = {}
@@ -389,7 +470,7 @@ def select_validation(
             quarter_days = result.get("quarter_valid_days", {})
             if not isinstance(quarter_days, Mapping):
                 quarter_days = {}
-            for quarter in ("Q1", "Q2", "Q3", "Q4"):
+            for quarter in _covered_quarters(window):
                 days = quarter_days.get(quarter)
                 minimum_days = int(_value(config, "min_quarter_days", 45))
                 if not isinstance(days, (int, float)) or days < minimum_days:
@@ -421,7 +502,7 @@ def select_validation(
                         (_finite(trading.get("sharpe")) or 0.0) <= _value(config, "min_trading_net_sharpe", 0.0)):
                     failures.append("2025 3-day trading-net edge is insufficient")
                 if adverse.get("passed") is not True:
-                    failures.append("2025 adverse-funding loss exceeds limit")
+                    failures.extend(adverse.get('reasons') or ["2025 adverse-funding loss exceeds limit"])
             if _value(config, "signal_breadth_gate", False):
                 breadth = result.get("signal_breadth")
                 if not isinstance(breadth, Mapping) or breadth.get("passed") is not True:
@@ -442,6 +523,9 @@ def select_validation(
                                  ("validation_parameter_stability", "parameter_stability")):
                 if _value(config, enabled, False):
                     check = result.get(key)
+                    if (key == 'parameter_stability' and isinstance(check, Mapping)
+                            and check.get('status') == 'not_applicable' and check.get('applicable') is False):
+                        continue
                     if not isinstance(check, Mapping) or check.get("passed") is not True:
                         failures.extend((check.get("reasons") if isinstance(check, Mapping) else None)
                                         or [f"missing or failed validation {key}"])
@@ -492,6 +576,22 @@ def select_validation(
                     failures.append(f"training trading similarity with {reference_id}: "
                                     f"return_correlation={comparison['return_correlation']:.6f}, "
                                     f"position_overlap={comparison['position_overlap']:.6f}")
+        terminal_limit = int(_value(config, "terminal_field_candidate_limit", 0) or 0)
+        skeleton_limit = int(_value(config, "skeleton_candidate_limit", 0) or 0)
+        if terminal_limit or skeleton_limit:
+            tree = candidate["tree"] if isinstance(candidate, Mapping) else candidate.tree
+            if terminal_limit:
+                for name in sorted(_terminal_fields(tree)):
+                    count = sum(name in _terminal_fields(c["tree"] if isinstance(c, Mapping) else c.tree)
+                                for c in diversified)
+                    if count >= terminal_limit:
+                        failures.append(f"frozen terminal field limit reached: {name} ({terminal_limit})")
+            if skeleton_limit:
+                skeleton = _skeleton_signature(tree)
+                count = sum(_skeleton_signature(c["tree"] if isinstance(c, Mapping) else c.tree) == skeleton
+                            for c in diversified)
+                if count >= skeleton_limit:
+                    failures.append(f"frozen skeleton limit reached: {skeleton} ({skeleton_limit})")
         if len(diversified) >= limit:
             failures.append(f"selection limit reached: {limit}")
         if failures:

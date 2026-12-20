@@ -5,6 +5,7 @@
 当前主要目标是持续扩展高质量因子（含规则因子与 ML 因子），并稳定产出可比较的因子分析报告（`reports/`）。
 
 ## Repo layout
+- `Genetic_Algorithm/`: 日频与 5 分钟聚合日频的遗传算法因子研究；专项约定见 [Genetic_Algorithm/AGENTS.md](Genetic_Algorithm/AGENTS.md)
 - `data/`: CryptoQuant 数据管线与因子数据目录；统一入口为 `data/update_crypto_quant.py`
 - `factor_analyse/`: 因子分析主流程、因子配置、因子挖掘、ML/GA 模块
 - `reports/`: 生成的 HTML 因子分析报告
@@ -21,6 +22,10 @@
 - lint: 当前仓库未配置统一 lint 工具；提交前至少保证改动脚本可运行并通过基础语法检查
 - build: 无独立构建步骤，执行 `factor_analyse/main.py` 后在 `reports/` 产出报告
 - 命令规范：默认在仓库根目录执行，并优先使用 `./.venv/bin/python` 运行 Python 命令，避免相对路径导致的解释器错误
+
+## 遗传算法子项目
+- 涉及 `Genetic_Algorithm/`，以及为它服务的 `scripts/*ga*`、`tests/genetic_algorithm/`、共享因子计算与回测代码时，一并阅读并遵循 [Genetic_Algorithm/AGENTS.md](Genetic_Algorithm/AGENTS.md)。
+- 子项目文档补充本文件，不替代根级的因子接口、未来函数和交付要求。历史实验记录中的参数不自动成为当前默认配置。
 
 ## Engineering conventions
 - 优先复用已有 `factor_analyse/factor_mining/util_factor.py` 与现有分析流程

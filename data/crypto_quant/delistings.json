@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "database": "/Users/dmiwu/work/PythonProject/cryptoFactorAnalyze/data/crypto_quant.h5",
+  "database_sha256": "fb1a928eb1226cb7c6226a2b394ffec24ffeff7ea7dfe86d4d647692335dfc8b",
+  "klines_rows": 1667,
+  "rule": {
+    "last_valid_date": "declared effective_date less one UTC day, verified against a real kline",
+    "read_scope": "each declared symbol, through its decision cutoff inclusive",
+    "effective_date": "last_valid_date + 1 UTC day",
+    "no_open_or_hold": "weight forced to 0 on and after effective_date",
+    "settlement_booking": "forced settlement is booked on the last boundary with a real, non-placeholder open, at the settlement price",
+    "price_priority": [
+      "exchange_settlement",
+      "last_close_proxy"
+    ]
+  },
+  "records": [
+    {
+      "symbol": "FTMUSDT",
+      "last_valid_date": "2025-01-06",
+      "last_valid_open": 0.8281,
+      "last_valid_close": 0.7702,
+      "last_valid_volume": 43386537.0,
+      "settlement_price": 0.7702,
+      "settlement_price_basis": "last_close_proxy",
+      "effective_date": "2025-01-07",
+      "decision_cutoff": "2025-01-06",
+      "source": "binance_futures_delisting_notice",
+      "reason": "contract_delisted",
+      "placeholder_rows_after": 0,
+      "placeholder_first_date": null,
+      "placeholder_last_date": null,
+      "placeholder_ohlc_unique": [],
+      "settlement_price_is_exchange_published": false
+    },
+    {
+      "symbol": "EOSUSDT",
+      "last_valid_date": "2025-05-21",
+      "last_valid_open": 0.786,
+      "last_valid_close": 0.746,
+      "last_valid_volume": 26222094.9,
+      "settlement_price": 0.746,
+      "settlement_price_basis": "last_close_proxy",
+      "effective_date": "2025-05-22",
+      "decision_cutoff": "2025-05-21",
+      "source": "universe.HISTORICAL_CONTRACT_END_DATES",
+      "reason": "contract_delisted",
+      "placeholder_rows_after": 0,
+      "placeholder_first_date": null,
+      "placeholder_last_date": null,
+      "placeholder_ohlc_unique": [],
+      "settlement_price_is_exchange_published": false
+    },
+    {
+      "symbol": "MATICUSDT",
+      "last_valid_date": "2024-09-04",
+      "last_valid_open": 0.398,
+      "last_valid_close": 0.3846,
+      "last_valid_volume": 138568200.0,
+      "settlement_price": 0.3846,
+      "settlement_price_basis": "last_close_proxy",
+      "effective_date": "2024-09-05",
+      "decision_cutoff": "2024-09-04",
+      "source": "binance_announcement_6a6de383727f4659a3050f7982e1620f",
+      "reason": "contract_migrated_to_pol",
+      "placeholder_rows_after": 0,
+      "placeholder_first_date": null,
+      "placeholder_last_date": null,
+      "placeholder_ohlc_unique": [],
+      "settlement_price_is_exchange_published": false
+    }
+  ],
+  "evidence": [
+    {
+      "symbol": "FTMUSDT",
+      "traded_rows": 552,
+      "traded_first_date": "2023-07-05",
+      "traded_last_date": "2025-01-06",
+      "placeholder_rows_after_effective": 0,
+      "placeholder_ohlc_unique": [],
+      "used_for_pricing": false,
+      "used_for_effective_date": false,
+      "note": "Placeholder bars only corroborate the delisting; the settlement price and effective date are reproduced from data at or before the decision cutoff.",
+      "pit": {
+        "cutoff": "2025-01-06",
+        "declared_last_valid_date": "2025-01-06",
+        "truncated_last_valid_date": "2025-01-06",
+        "last_valid_date_matches": true,
+        "truncated_last_close": 0.7702,
+        "settlement_price_matches_truncated_close": true,
+        "effective_date_matches": true,
+        "post_cutoff_rows_used": 0
+      }
+    },
+    {
+      "symbol": "EOSUSDT",
+      "traded_rows": 687,
+      "traded_first_date": "2023-07-05",
+      "traded_last_date": "2025-05-21",
+      "placeholder_rows_after_effective": 0,
+      "placeholder_ohlc_unique": [],
+      "used_for_pricing": false,
+      "used_for_effective_date": false,
+      "note": "Placeholder bars only corroborate the delisting; the settlement price and effective date are reproduced from data at or before the decision cutoff.",
+      "pit": {
+        "cutoff": "2025-05-21",
+        "declared_last_valid_date": "2025-05-21",
+        "truncated_last_valid_date": "2025-05-21",
+        "last_valid_date_matches": true,
+        "truncated_last_close": 0.746,
+        "settlement_price_matches_truncated_close": true,
+        "effective_date_matches": true,
+        "post_cutoff_rows_used": 0
+      }
+    },
+    {
+      "symbol": "MATICUSDT",
+      "traded_rows": 428,
+      "traded_first_date": "2023-07-05",
+      "traded_last_date": "2024-09-04",
+      "placeholder_rows_after_effective": 0,
+      "placeholder_ohlc_unique": [],
+      "used_for_pricing": false,
+      "used_for_effective_date": false,
+      "note": "Placeholder bars only corroborate the delisting; the settlement price and effective date are reproduced from data at or before the decision cutoff.",
+      "pit": {
+        "cutoff": "2024-09-04",
+        "declared_last_valid_date": "2024-09-04",
+        "truncated_last_valid_date": "2024-09-04",
+        "last_valid_date_matches": true,
+        "truncated_last_close": 0.3846,
+        "settlement_price_matches_truncated_close": true,
+        "effective_date_matches": true,
+        "post_cutoff_rows_used": 0
+      }
+    }
+  ],
+  "content_sha256": "33191f81b3bbbb0859fab75c7389b8a3585bb73ad15f271023f04e7213bbf251"
+}

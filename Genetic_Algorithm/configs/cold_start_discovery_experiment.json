@@ -1,0 +1,37 @@
+{
+  "base_config": "cold_start_discovery_3d_library.json",
+  "seeds": [
+    49,
+    73,
+    101
+  ],
+  "backtest_budgets": [
+    512
+  ],
+  "base_evaluation_safety_cap": 4096,
+  "search_space": "mixed",
+  "generations": 128,
+  "first_outer": "2025-10-01",
+  "last_outer": "2025-12-31",
+  "synthetic": {
+    "seeds": [
+      22001,
+      22002,
+      22003
+    ],
+    "strengths": [
+      0.0,
+      0.01
+    ],
+    "backtest_budget": 512,
+    "signal_kind": "interaction",
+    "state_schedule": "independent_periodic_v1",
+    "signal_kinds": [
+      "path_simple",
+      "pure_path_interaction"
+    ]
+  },
+  "bounded_progress_ablation": false,
+  "synthetic_only": true,
+  "cold_start_comparison": true
+}

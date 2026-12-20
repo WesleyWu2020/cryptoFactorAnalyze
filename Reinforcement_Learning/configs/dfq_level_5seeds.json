@@ -1,0 +1,5 @@
+{
+  "name": "dfq_level_5seeds_2026_12_13",
+  "extends": "dfq_residual_fixed_5seeds.json",
+  "reward_mode": "level"
+}

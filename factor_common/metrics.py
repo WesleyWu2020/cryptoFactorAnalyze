@@ -107,6 +107,7 @@ from .value_engine import _validate_axes
 SAMPLES = ("full", "in_sample", "out_of_sample")
 SCENARIOS = ("gross", "trading_net", "all_costs")
 MIN_CROSS_SECTION = 3
+METRICS_SCHEMA_VERSION = "2"
 IC_DECAY_HORIZONS = tuple(range(1, 11))
 AUTOCORR_LAGS = tuple(range(1, 21))
 
@@ -244,6 +245,8 @@ def _ic_summary(daily: pd.DataFrame, *, periods_per_year: float) -> dict:
         "annualized_rank_icir": None,
         "t_stat": None,
         "p_value": None,
+        "rank_t_stat": None,
+        "rank_p_value": None,
         "n_dates": n,
         "daily": [],
     }
@@ -281,6 +284,11 @@ def _ic_summary(daily: pd.DataFrame, *, periods_per_year: float) -> dict:
             summary["rank_icir"] = _finite_or_none(rank_icir)
             summary["annualized_rank_icir"] = _finite_or_none(
                 rank_icir * math.sqrt(periods_per_year)
+            )
+            rank_t = rank_icir * math.sqrt(n)
+            summary["rank_t_stat"] = _finite_or_none(rank_t)
+            summary["rank_p_value"] = _finite_or_none(
+                2.0 * stats.t.sf(abs(rank_t), df=n - 1)
             )
     return summary
 
@@ -377,22 +385,35 @@ def _half_life(decay: list):
     return None
 
 
-def _coverage(values: pd.DataFrame, labels: pd.DataFrame, date_mask) -> dict:
-    """Label coverage against the point-in-time eligible universe.
+def _coverage(values: pd.DataFrame, labels: pd.DataFrame, date_mask, *, eligible=None) -> dict:
+    """Separate conditional label coverage from PIT signal/joint coverage.
 
-    The denominator is the number of instruments with a factor value on each
-    date — not the count of surviving labels.
+    Zero-signal days count as zero in PIT coverage. Without an explicit PIT
+    mask its denominator is unknown, not inferred from surviving signals.
     """
-    eligible = values.notna().sum(axis=1)[date_mask]
-    surviving = labels.notna().sum(axis=1)[date_mask]
-    valid = eligible > 0
-    if not valid.any():
-        return {"mean_label_coverage": None, "n_dates": 0}
-    ratio = surviving[valid] / eligible[valid]
-    return {
-        "mean_label_coverage": _finite_or_none(ratio.mean()),
-        "n_dates": int(valid.sum()),
+    signals = np.isfinite(values if eligible is None else values.reindex_like(eligible))
+    if eligible is not None:
+        signals = signals & eligible
+    paired = signals & np.isfinite(labels if eligible is None else labels.reindex_like(eligible))
+    count = signals.sum(axis=1)[date_mask]
+    paired_count = paired.sum(axis=1)[date_mask]
+    supported = count > 0
+    result = {
+        "mean_label_coverage": _finite_or_none((paired_count[supported] / count[supported]).mean()),
+        "n_dates": int(supported.sum()),
+        "mean_signal_coverage": None,
+        "mean_joint_coverage": None,
+        "n_eligible_dates": 0,
     }
+    if eligible is not None:
+        universe_count = eligible.sum(axis=1)[date_mask]
+        valid = universe_count > 0
+        result.update(
+            mean_signal_coverage=_finite_or_none((count[valid] / universe_count[valid]).mean()),
+            mean_joint_coverage=_finite_or_none((paired_count[valid] / universe_count[valid]).mean()),
+            n_eligible_dates=int(valid.sum()),
+        )
+    return result
 
 
 def _resolve_split(values: pd.DataFrame, profile: BacktestProfile) -> pd.Timestamp:
@@ -432,7 +453,7 @@ def _scenario_block(scenario: dict, split: pd.Timestamp, *, periods_per_year: in
     }
 
 
-def evaluate_metrics(values, labels, accounting, profile) -> dict:
+def evaluate_metrics(values, labels, accounting, profile, *, eligible=None) -> dict:
     """Evaluate factor values, labels and one accounting over sample slices.
 
     See the module docstring for the exact result structure. ``labels`` must
@@ -443,6 +464,12 @@ def evaluate_metrics(values, labels, accounting, profile) -> dict:
     """
     _validate_axes(values, name="values")
     _validate_axes(labels, name="labels", expected=(values.index, values.columns))
+    if eligible is not None:
+        _validate_axes(eligible, name="eligible")
+        if not eligible.index.equals(values.index):
+            raise ValueError("eligible dates must match the signal calendar")
+        if eligible.isna().any().any() or not all(pd.api.types.is_bool_dtype(t) for t in eligible.dtypes):
+            raise ValueError("eligible must be a nonmissing boolean PIT mask")
     if len(values.index) == 0:
         raise ValueError("values must contain at least one date")
     if not isinstance(profile, BacktestProfile):
@@ -489,7 +516,7 @@ def evaluate_metrics(values, labels, accounting, profile) -> dict:
             "ic_decay": decay,
             "rank_ic_autocorr": _rank_ic_autocorr(daily, values.index),
             "rank_ic_half_life": _half_life(decay),
-            "coverage": _coverage(values, sliced_labels, date_mask),
+            "coverage": _coverage(values, sliced_labels, date_mask, eligible=eligible),
             "rebalance_aligned": _rebalance_aligned_metrics(
                 values, sliced_labels, profile
             ),
@@ -501,6 +528,7 @@ def evaluate_metrics(values, labels, accounting, profile) -> dict:
     }
 
     return {
+        "metrics_schema_version": METRICS_SCHEMA_VERSION,
         "profile_id": profile.profile_id,
         "split": {
             "split_date": _iso(split),

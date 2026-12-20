@@ -1,0 +1,9 @@
+{
+  "name": "BC1_delta_window1",
+  "extends": "base.json",
+  "weight_mode": "refit_all",
+  "anchor_scale": null,
+  "reward_mode": "delta",
+  "window_copies": 1,
+  "completion_mask": false
+}

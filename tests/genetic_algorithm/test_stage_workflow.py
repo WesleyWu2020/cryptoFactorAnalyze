@@ -1,11 +1,14 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import pytest
 
 from Genetic_Algorithm.artifacts import freeze_candidates, read_verified_manifest, write_artifact
 from Genetic_Algorithm.config import SearchConfig, Stage
 from Genetic_Algorithm.expression import Node
-from Genetic_Algorithm.replay import require_test_access, test_manifest
+from Genetic_Algorithm.replay import guard_unseen_holdout_claim, require_test_access, test_manifest
+from Genetic_Algorithm import replay as replay_module
 from Genetic_Algorithm import search as search_module
 from Genetic_Algorithm.selection import select_validation
 
@@ -183,6 +186,15 @@ def _data(stage):
     return {"fingerprint": "test", "history_start": "2025-12-27", "end": stage.end.isoformat()}
 
 
+def _test_access_kwargs(run_dir):
+    return dict(
+        test_stage=Stage("test", "2026-01-01", "2026-01-10"), run_dir=run_dir,
+        training_fingerprint="train", validation_fingerprint="validation", load_test_data=_data,
+        evaluate=lambda *_: {}, runtime_source_hashes=lambda: {"runtime": "old"},
+        permitted_history_start="2025-12-27",
+    )
+
+
 def test_runtime_source_change_blocks_test_evaluation(tmp_path):
     with pytest.raises(ValueError, match="runtime source"):
         test_manifest(_frozen(tmp_path), test_stage=Stage("test", "2026-01-01", "2026-01-10"), run_dir=tmp_path,
@@ -200,20 +212,23 @@ def test_test_manifest_enforces_loader_bounds(tmp_path):
                       permitted_history_start="2025-12-27")
 
 
-def test_test_manifest_retains_failures_marks_repeat_and_records_access(tmp_path):
+def test_test_manifest_retains_failures_and_rejects_repeat_before_loading(tmp_path):
     manifest = _frozen(tmp_path)
-    kwargs = dict(test_stage=Stage("test", "2026-01-01", "2026-01-10"), run_dir=tmp_path,
-                  training_fingerprint="train", validation_fingerprint="validation", load_test_data=_data,
-                  evaluate=lambda candidate, *_: (_ for _ in ()).throw(RuntimeError("bad")) if candidate["expression_id"] == "bad" else {"ok": True},
-                  runtime_source_hashes=lambda: {"runtime": "old"}, permitted_history_start="2025-12-27")
-    first = test_manifest(manifest, **kwargs)
-    second = test_manifest(manifest, **kwargs)
-    assert first != second
-    assert len(json.loads(first.read_text())['outcomes']) == 2
-    assert json.loads(first.read_text())['outcomes'][0]['status'] == 'complete'
-    assert json.loads(first.read_text())['outcomes'][1]['status'] == 'failed'
-    assert json.loads(second.read_text())['repeat'] is True
-    assert require_test_access(tmp_path, manifest).parent == tmp_path / "test_receipts"
+    kwargs = _test_access_kwargs(tmp_path)
+
+    def evaluate(candidate, *_):
+        if candidate["expression_id"] == "bad":
+            raise RuntimeError("bad")
+        return {"ok": True}
+
+    first = test_manifest(manifest, **{**kwargs, "evaluate": evaluate})
+    original = first.read_bytes()
+    assert [outcome["status"] for outcome in read_verified_manifest(first)["outcomes"]] == ["complete", "failed"]
+    with pytest.raises(ValueError, match="already recorded"):
+        test_manifest(manifest, **{**kwargs, "load_test_data": lambda _: pytest.fail("repeat loaded data")})
+    assert require_test_access(tmp_path, manifest) == first
+    assert first.read_bytes() == original
+    assert list(first.parent.glob("*.json")) == [first]
 
 
 def test_test_access_commitment_survives_loader_failure_and_ignores_alternate_ledger(tmp_path):
@@ -226,16 +241,95 @@ def test_test_access_commitment_survives_loader_failure_and_ignores_alternate_le
     assert require_test_access(tmp_path / "untrusted", manifest).parent == tmp_path
 
 
-def test_repeat_is_derived_from_immutable_commitment_after_loader_failure_and_log_deletion(tmp_path):
+def test_interrupted_access_retains_exclusive_commitment(tmp_path):
     manifest = _frozen(tmp_path)
-    kwargs = dict(test_stage=Stage("test", "2026-01-01", "2026-01-10"), run_dir=tmp_path,
-                  training_fingerprint="train", validation_fingerprint="validation", runtime_source_hashes=lambda: {"runtime": "old"},
-                  permitted_history_start="2025-12-27")
-    with pytest.raises(RuntimeError):
-        test_manifest(manifest, load_test_data=lambda _: (_ for _ in ()).throw(RuntimeError()), evaluate=lambda *_: {}, **kwargs)
-    (tmp_path / "test_access_log.json").unlink(missing_ok=True)
-    receipt = test_manifest(manifest, load_test_data=_data, evaluate=lambda *_: {}, **kwargs)
-    assert json.loads(receipt.read_text())["repeat"] is True
+    kwargs = _test_access_kwargs(tmp_path / "untrusted")
+
+    def interrupt(_):
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        test_manifest(manifest, **{**kwargs, "load_test_data": interrupt})
+    commitment = require_test_access(tmp_path, manifest)
+    original = commitment.read_bytes()
+    with pytest.raises(ValueError, match="already recorded"):
+        test_manifest(manifest, **{**kwargs, "load_test_data": lambda _: pytest.fail("interrupted access loaded again")})
+    assert list(tmp_path.glob("test_access_commitment_*.json")) == [commitment]
+    assert commitment.read_bytes() == original
+    assert not (tmp_path / "test_receipts").exists()
+
+
+def test_concurrent_access_allows_one_loader(tmp_path, monkeypatch):
+    manifest = _frozen(tmp_path)
+    attempts = Barrier(2, timeout=5)
+    loaded = []
+
+    def write(path, *args, **kwargs):
+        if path.name.startswith("test_access_commitment_"):
+            attempts.wait()
+        return write_artifact(path, *args, **kwargs)
+
+    def load(stage):
+        loaded.append(stage)
+        return _data(stage)
+
+    monkeypatch.setattr(replay_module, "write_artifact", write)
+    kwargs = {**_test_access_kwargs(tmp_path), "load_test_data": load}
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = [executor.submit(test_manifest, manifest, **kwargs) for _ in range(2)]
+
+    winner, = [future for future in futures if future.exception() is None]
+    loser, = [future for future in futures if future is not winner]
+    with pytest.raises(ValueError, match="already recorded"):
+        loser.result()
+    assert len(loaded) == 1
+    assert len(list(tmp_path.glob("test_access_commitment_*.json"))) == 1
+    receipt = require_test_access(tmp_path, manifest)
+    assert winner.result() == receipt
+    assert list(receipt.parent.glob("*.json")) == [receipt]
+
+
+def test_distinct_manifests_keep_access_records_in_same_run(tmp_path):
+    first_manifest = _frozen(tmp_path)
+    second_manifest = freeze_candidates(
+        [_candidate()], training_fingerprint="train", validation_fingerprint="validation",
+        config={}, profile={}, runtime_source_hashes={"runtime": "old"},
+        selection_results={"accepted": ["candidate"]}, path=tmp_path / "second.json",
+    )
+    legacy_log = tmp_path / "test_access_log.json"
+    legacy_log.write_text('{"accesses": []}', encoding="utf-8")
+    kwargs = _test_access_kwargs(tmp_path)
+    first = test_manifest(first_manifest, **kwargs)
+    second = test_manifest(second_manifest, **kwargs)
+    assert require_test_access(tmp_path, first_manifest) == first
+    assert require_test_access(tmp_path, second_manifest) == second
+    assert len(list(tmp_path.glob("test_access_commitment_*.json"))) == 2
+    assert set(first.parent.glob("*.json")) == {first, second}
+    assert legacy_log.read_text(encoding="utf-8") == '{"accesses": []}'
+
+
+def test_manifest_symlink_uses_original_access_records(tmp_path):
+    manifest = _frozen(tmp_path)
+    aliases = tmp_path / "aliases"
+    aliases.mkdir()
+    alias = aliases / manifest.name
+    alias.symlink_to(manifest)
+    kwargs = _test_access_kwargs(aliases)
+
+    receipt = test_manifest(manifest, **kwargs)
+    with pytest.raises(ValueError, match="already recorded"):
+        test_manifest(alias, **{**kwargs, "load_test_data": lambda _: pytest.fail("alias loaded data")})
+    assert require_test_access(aliases, alias) == receipt
+    assert list(aliases.iterdir()) == [alias]
+
+
+def test_damaged_commitment_blocks_unseen_claim(tmp_path):
+    manifest = _frozen(tmp_path)
+    frozen = read_verified_manifest(manifest)
+    marker = tmp_path / f"test_access_commitment_{frozen['sha256']}.json"
+    marker.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="invalid holdout access commitment"):
+        guard_unseen_holdout_claim(tmp_path, manifest)
 
 
 def test_new_search_cannot_claim_unseen_holdout_after_a_test_receipt(tmp_path):
@@ -252,7 +346,8 @@ def test_new_search_cannot_claim_unseen_holdout_after_a_test_receipt(tmp_path):
         )
 
 
-def test_nested_test_receipt_is_recognized_as_holdout_access(tmp_path):
+@pytest.mark.parametrize("receipt_location", ["root", "nested", "interrupted"])
+def test_legacy_access_record_blocks_new_loader(tmp_path, receipt_location):
     manifest = _frozen(tmp_path)
     frozen = read_verified_manifest(manifest)
     commitment = write_artifact(tmp_path / "test_access_commitment_nested.json", {
@@ -260,14 +355,21 @@ def test_nested_test_receipt_is_recognized_as_holdout_access(tmp_path):
         "manifest_sha256": frozen["sha256"],
     }, immutable=True)
     commitment_document = read_verified_manifest(commitment)
-    receipt = tmp_path / "test_receipts" / "receipt.json"
-    write_artifact(receipt, {
-        "receipt_version": 1,
-        "manifest_sha256": frozen["sha256"],
-        "access_commitment_sha256": commitment_document["sha256"],
-    }, immutable=True)
+    record = commitment
+    if receipt_location != "interrupted":
+        record = (tmp_path / "test_receipt_old.json" if receipt_location == "root"
+                  else tmp_path / "test_receipts" / "receipt.json")
+        write_artifact(record, {
+            "receipt_version": 1,
+            "manifest_sha256": frozen["sha256"],
+            "access_commitment_sha256": commitment_document["sha256"],
+        }, immutable=True)
 
-    assert require_test_access(tmp_path, manifest) == receipt
+    assert require_test_access(tmp_path, manifest) == record
+    kwargs = _test_access_kwargs(tmp_path)
+    with pytest.raises(ValueError, match="already recorded"):
+        test_manifest(manifest, **{**kwargs, "load_test_data": lambda _: pytest.fail("legacy access loaded again")})
+    assert list(tmp_path.glob("test_access_commitment_*.json")) == [commitment]
 
 
 def test_nested_receipt_with_unlinked_commitment_is_not_holdout_access(tmp_path):

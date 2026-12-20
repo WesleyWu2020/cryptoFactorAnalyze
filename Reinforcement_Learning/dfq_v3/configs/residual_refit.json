@@ -1,0 +1,6 @@
+{
+  "name": "dfq_v3_residual_refit",
+  "extends": "residual_anchor.json",
+  "weight_mode": "refit_all",
+  "anchor_scale": null
+}

@@ -3,8 +3,9 @@
 Funding timestamps are timezone-aware UTC; daily price axes are tz-naive dates.
 Missing funding rates are never approximated. Strict mode turns an invalid
 mark price into an unresolved cash flow (never zero). Observed events alone
-never prove complete coverage; only ``complete``/``not_applicable`` quality
-statuses backed by independent settlement schedules are accepted.
+never prove complete coverage. Explicitly labeled, user-authorized
+``interpolated`` days may also settle accounting; reports distinguish these
+estimates from observed ``complete``/``not_applicable`` coverage.
 """
 
 from __future__ import annotations
@@ -17,7 +18,9 @@ import pandas as pd
 
 from factor_common.profiles import BacktestProfile
 
-ACCEPTED_COVERAGE_STATUSES = frozenset({"complete", "not_applicable"})
+# Explicit, user-authorized estimates may settle accounting, but retain a
+# separate label so reports cannot certify them as fully observed history.
+ACCEPTED_COVERAGE_STATUSES = frozenset({"complete", "not_applicable", "interpolated"})
 
 SETTLEMENT_COLUMNS = (
     "funding_time",
@@ -128,7 +131,10 @@ def settle_funding(
         rate = rates.iloc[position]
         mark = marks.iloc[position]
         settlement_price = np.nan
-        price_approximated = False
+        price_approximated = (
+            "rate_type" in records.columns
+            and str(records["rate_type"].iloc[position]) == "Interpolated"
+        )
         unresolved_reason = None
         if not math.isfinite(rate):
             unresolved_reason = "missing_rate"
@@ -197,7 +203,8 @@ def check_funding_coverage(
     through an exit-boundary settlement must extend ``end`` past it. Coverage
     comes from point-in-time quality rows keyed by ``(date, instrument)``;
     holding intervals are queried as given, including after membership exit.
-    Only ``complete`` and ``not_applicable`` are accepted. An absent quality
+    ``complete``, ``not_applicable`` and explicitly labeled ``interpolated``
+    days are accepted. An absent quality
     row is ``unknown``. A partially covered day cannot claim completeness
     from daily observations and is conservatively reported ``unknown``,
     unless an independent schedule proves zero events (``not_applicable``).
@@ -240,7 +247,7 @@ def check_funding_coverage(
                 effective = "unknown"
             else:
                 effective = str(observed)
-            if partial_day and effective == "complete":
+            if partial_day and effective in {"complete", "interpolated"}:
                 # A daily complete flag cannot prove the partial window.
                 effective = "unknown"
             rows.append({

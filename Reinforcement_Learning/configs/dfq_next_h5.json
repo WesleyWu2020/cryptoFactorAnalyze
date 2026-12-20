@@ -1,0 +1,18 @@
+{
+  "name": "dfq_next_h5_validation_isolated",
+  "extends": "crypto_cpu_5x4096.json",
+  "label_days": 5,
+  "rebalance_days": 5,
+  "checkpoint_selection": "final",
+  "reward_mode": "residual_fixed",
+  "residual": {
+    "block_days": 5,
+    "min_days": 40,
+    "min_coins": 8,
+    "se_floor": 0.02,
+    "clip": 3.0,
+    "min_rank": 2,
+    "keep_ratio": 0.05,
+    "epoch": "2024-01-01"
+  }
+}

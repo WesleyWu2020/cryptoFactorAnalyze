@@ -14,6 +14,18 @@ from factor_common.value_engine import compute_factor
 FACTOR_PATH = Path(__file__).parents[2] / "factor_analyse/factor_mining/First_Hour_Momentum_Factor.py"
 
 
+def test_intraday_raw_reloads_without_creating_disk_cache(h5_fixture, tmp_path):
+    root = write_bars(tmp_path / "five_minute")
+    first = DataProvider(h5_fixture, intraday_dir=root)
+    kwargs = dict(start="2024-01-03", end="2024-01-03", window_minutes=60)
+    expected = first.get_intraday_data(["close"], **kwargs)
+    assert expected["close"].loc["2024-01-03 00:55", "AUSDT"] == 102.
+    assert first.get_intraday_data(["close"], **kwargs) is expected
+    actual = DataProvider(h5_fixture, intraday_dir=root).get_intraday_data(["close"], **kwargs)
+    pd.testing.assert_frame_equal(actual["close"], expected["close"])
+    assert not (root.parent / f".cache_{root.name}").exists()
+
+
 def write_bars(root, symbol="AUSDT", days=("2024-01-03",), *, missing=None):
     rows = []
     for day in days:
@@ -124,6 +136,33 @@ def test_intraday_formula_must_still_output_daily_axes(h5_fixture, tmp_path):
     path.write_text(text)
     with pytest.raises(ValueError, match="daily"):
         compute_factor(load_factor(path), DataProvider(h5_fixture, intraday_dir=root), start="2024-01-03", end="2024-01-03")
+
+
+def test_funding_daily_field_broadcasts_onto_five_minute_grid(h5_fixture, tmp_path):
+    root = write_bars(tmp_path / "five_minute", days=("2024-01-03", "2024-01-04"))
+    path = create_template("funding_probe", tmp_path, data_frequency="5m")
+    text = path.read_text()
+    text = text.replace('"data_needed": ["open", "close"]', '"data_needed": ["close", "funding"]')
+    text = text[:text.index("def calc_factor")] + (
+        "def calc_factor(data_ctx):\n"
+        "    close, funding = data_ctx[\"close\"], data_ctx[\"funding\"]\n"
+        "    assert close.index.equals(funding.index) and close.columns.equals(funding.columns)\n"
+        "    days = pd.DatetimeIndex(close.index.normalize().unique(), name=\"date\")\n"
+        "    daily = funding.groupby(funding.index.normalize()).first()\n"
+        "    factor = daily.reindex(days)\n"
+        "    factor.index.name, factor.columns.name = \"date\", None\n"
+        "    return factor\n"
+    )
+    path.write_text(text)
+    dp = DataProvider(h5_fixture, intraday_dir=root)
+    values, _ = compute_factor(load_factor(path), dp, start="2024-01-03", end="2024-01-04")
+    daily = dp.get_single_data("funding", start="2024-01-03", end="2024-01-04")
+    expected = daily["AUSDT"].where(dp.get_universe(start="2024-01-03", end="2024-01-04")["AUSDT"])
+    observed = values["AUSDT"]
+    assert values.index.equals(daily.index)
+    assert observed.isna().tolist() == expected.isna().tolist()
+    delta = (observed.dropna() - expected.dropna()).abs()
+    assert (delta <= 1e-12).all() and len(delta) > 0
 
 
 @pytest.mark.parametrize("setting", [

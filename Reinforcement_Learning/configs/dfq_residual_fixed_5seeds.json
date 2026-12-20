@@ -1,0 +1,11 @@
+{
+  "name": "dfq_residual_fixed_5seeds_2026_12_13",
+  "extends": "dfq_residual_fixed_smoke4096.json",
+  "seeds": [
+    41,
+    42,
+    43,
+    44,
+    45
+  ]
+}

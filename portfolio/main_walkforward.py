@@ -19,7 +19,7 @@ from factor_common.reporting import _chart_block, _line_chart
 from factor_common.storage import snapshot_source_stats
 from factor_common.value_engine import value_pipeline_fingerprint
 from portfolio.fixed_artifacts import TABLES, write_json
-from portfolio.fixed_audit import compare_matrix
+from portfolio.fixed_audit import assert_frame_equal_missing_equivalent, compare_matrix
 from portfolio.fixed_provenance import assert_source_unchanged, code_snapshot, environment_metadata
 from portfolio.walkforward import (
     SearchConfig, account_targets, daily_weights, fit_window, quarterly_windows, run_comparison,
@@ -184,7 +184,7 @@ def audit_comparison(panel, strategy, config, schedules, results, cutoff):
     common = cut.opens.columns
     quality_prefix = panel.quality.loc[(panel.quality.index.get_level_values("date") <= cutoff)
                                        & panel.quality.index.get_level_values("instrument").isin(common)]
-    pd.testing.assert_frame_equal(quality_prefix.sort_index(), cut.quality.sort_index(), check_dtype=False)
+    assert_frame_equal_missing_equivalent(quality_prefix.sort_index(), cut.quality.sort_index())
     # Validate each actual training prefix, including quality and funding;
     # later test dates have no route into any candidate objective.
     input_windows = []
@@ -255,7 +255,9 @@ def main():
     if path.exists() and not args.resume:
         raise FileExistsError("run directory already exists; use --resume with identical inputs")
     path.mkdir(parents=True, exist_ok=True)
-    snapshot = code_snapshot([__file__, args.strategy_config])
+    code_paths = [__file__, Path(__file__).with_name("portfolio_builder") / "composite.py", args.strategy_config,
+                  *[member.path for member in getattr(strategy, "factors", ())]]
+    snapshot = code_snapshot(code_paths)
     invocation = {"search": asdict(search), "fee_rate": args.fee_rate, "slippage": args.slippage,
                   "strategy_config": str(Path(args.strategy_config).resolve()),
                   "strategy_config_sha256": file_hash(args.strategy_config), "code_hashes": snapshot,
@@ -324,7 +326,7 @@ def main():
             print(f"AUDIT cutoff {cutoff}", flush=True)
             audits.append(audit_comparison(panel, strategy, search, schedules, results, cutoff))
             write_json(path / "audit.json", {"status": "passed", "records": audits})
-        if code_snapshot([__file__, args.strategy_config]) != snapshot:
+        if code_snapshot(code_paths) != snapshot:
             raise RuntimeError("code changed during research run")
         if file_hash(frozen_source) != json.loads(invocation_path.read_text())["h5_sha256"]:
             raise RuntimeError("frozen input changed during research run")

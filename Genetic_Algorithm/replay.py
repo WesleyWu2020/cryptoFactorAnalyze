@@ -20,10 +20,8 @@ failed evaluation (``ReplayEvaluationError``), never a zero return.
 from __future__ import annotations
 
 from dataclasses import asdict
-import json
 from pathlib import Path
 from typing import Any, Callable, Mapping
-from uuid import uuid4
 
 import pandas as pd
 
@@ -230,12 +228,12 @@ def test_manifest(
     runtime_source_hashes: Callable[[], Mapping[str, str]],
     permitted_history_start: str | pd.Timestamp,
 ) -> Path:
-    """Evaluate every frozen candidate once test access is explicitly recorded.
+    """Evaluate every frozen candidate on the first recorded holdout access.
 
     The injected loader is deliberately stage-bounded; production callers may
     wrap :func:`replay`, while unit tests avoid market reads entirely.
     """
-    manifest_path = Path(frozen_manifest)
+    manifest_path = Path(frozen_manifest).resolve()
     manifest = read_verified_manifest(manifest_path)
     if not isinstance(test_stage, Stage):
         raise TypeError("test_stage must be a Genetic_Algorithm.config.Stage")
@@ -250,16 +248,24 @@ def test_manifest(
     actual_hashes = dict(runtime_source_hashes())
     if manifest.get("runtime_source_hashes") != actual_hashes:
         raise ValueError("frozen runtime source hashes do not match actual runtime sources")
-    access_log = run_dir / "test_access_log.json"
-    prior = _access_entries(access_log)
-    repeated = _immutable_access_record(manifest_path, manifest["sha256"]) is not None
-    commitment = run_dir / f"test_access_commitment_{uuid4().hex}.json"
-    write_artifact(commitment, {
-        "commitment_version": 1,
-        "manifest_sha256": manifest["sha256"],
-        "repeat": repeated,
-        "test_stage": {"name": test_stage.name, "start": _iso(test_stage.start), "end": _iso(test_stage.end)},
-    }, immutable=True)
+    manifest_hash = manifest["sha256"]
+    prior = _immutable_access_record(manifest_path, manifest_hash)
+    if prior is not None:
+        raise ValueError(f"holdout access already recorded for frozen manifest: {prior}")
+
+    # A single immutable path per manifest makes concurrent attempts compete
+    # for the same file. Keep the commitment even if loading or evaluation fails.
+    commitment = _commitment_path(run_dir, manifest_hash)
+    stage_record = {"name": test_stage.name, "start": _iso(test_stage.start), "end": _iso(test_stage.end)}
+    try:
+        write_artifact(commitment, {
+            "commitment_version": 1,
+            "manifest_sha256": manifest_hash,
+            "repeat": False,
+            "test_stage": stage_record,
+        }, immutable=True)
+    except FileExistsError as exc:
+        raise ValueError(f"holdout access already recorded for frozen manifest: {commitment}") from exc
     data = load_test_data(test_stage)
     fingerprint = data.get("fingerprint")
     if not fingerprint:
@@ -277,35 +283,18 @@ def test_manifest(
             outcomes.append({"expression_id": candidate["expression_id"], "status": "complete", "outcome": outcome})
         except Exception as exc:  # preserve individual evaluation failures
             outcomes.append({"expression_id": candidate["expression_id"], "status": "failed", "error": f"{type(exc).__name__}: {exc}"})
-    # Receipts live in their own append-only namespace.  This keeps the run
-    # root legible while preserving a distinct immutable record for every
-    # holdout access (including deliberate repeats).
-    receipts_dir = run_dir / "test_receipts"
-    receipts_dir.mkdir(parents=True, exist_ok=True)
-    receipt = receipts_dir / f"{uuid4().hex}.json"
+    receipt = run_dir / "test_receipts" / f"{manifest_hash}.json"
     write_artifact(receipt, {
         "receipt_version": 1,
-        "manifest_sha256": manifest["sha256"],
+        "manifest_sha256": manifest_hash,
         "access_commitment_sha256": read_verified_manifest(commitment)["sha256"],
-        "repeat": repeated,
-        "test_stage": {"name": test_stage.name, "start": _iso(test_stage.start), "end": _iso(test_stage.end)},
+        "repeat": False,
+        "test_stage": stage_record,
         "test_data_fingerprint": str(fingerprint),
         "outcomes": outcomes,
     }, immutable=True)
-    prior.append({"manifest_sha256": manifest["sha256"], "receipt": str(receipt), "test_data_fingerprint": str(fingerprint)})
-    write_artifact(access_log, {"accesses": prior}, immutable=False)
     require_test_access(run_dir, manifest_path)
     return receipt
-
-
-def _access_entries(access_log: Path) -> list[dict[str, Any]]:
-    if not access_log.exists():
-        return []
-    payload = json.loads(access_log.read_text(encoding="utf-8"))
-    entries = payload.get("accesses", [])
-    if not isinstance(entries, list):
-        raise ValueError("test access log is malformed")
-    return entries
 
 
 def require_test_access(run_dir: str | Path, frozen_manifest: str | Path) -> Path:
@@ -315,7 +304,7 @@ def require_test_access(run_dir: str | Path, frozen_manifest: str | Path) -> Pat
     authority: records beside the frozen manifest are the sole ledger.
     """
     del run_dir
-    manifest_path = Path(frozen_manifest)
+    manifest_path = Path(frozen_manifest).resolve()
     manifest = read_verified_manifest(manifest_path)
     record = _immutable_access_record(manifest_path, manifest["sha256"])
     if record is not None:
@@ -323,12 +312,28 @@ def require_test_access(run_dir: str | Path, frozen_manifest: str | Path) -> Pat
     raise ValueError("no recorded holdout access for frozen manifest")
 
 
+def _commitment_path(root: Path, manifest_sha256: str) -> Path:
+    return root / f"test_access_commitment_{manifest_sha256}.json"
+
+
 def _immutable_access_record(manifest_path: Path, manifest_sha256: str) -> Path | None:
     """Find verified immutable evidence, preferring completed receipts."""
     root = manifest_path.parent
-    # Completed Task 10 receipts live under a dedicated namespace; retain
-    # legacy root receipts while continuing to discover root commitments made
-    # before a loader can fail.
+    canonical = _commitment_path(root, manifest_sha256)
+    matching_commitments = {}
+    for path in sorted(root.glob("test_access_commitment_*.json")):
+        try:
+            document = read_verified_manifest(path)
+        except (OSError, ValueError) as exc:
+            if path == canonical:
+                raise ValueError(f"invalid holdout access commitment: {path}") from exc
+            continue
+        if document.get("manifest_sha256") == manifest_sha256:
+            matching_commitments.setdefault(document["sha256"], path)
+        elif path == canonical:
+            raise ValueError(f"invalid holdout access commitment: {path}")
+
+    # Keep recognizing historical root-level receipts and commitments.
     receipt_records = (*sorted((root / "test_receipts").glob("*.json")), *sorted(root.glob("test_receipt_*.json")))
     for record in receipt_records:
         try:
@@ -336,27 +341,10 @@ def _immutable_access_record(manifest_path: Path, manifest_sha256: str) -> Path 
         except (OSError, ValueError):
             continue
         commitment_hash = document.get("access_commitment_sha256")
-        commitments = sorted(root.glob("test_access_commitment_*.json"))
-        linked = False
-        if isinstance(commitment_hash, str):
-            for commitment in commitments:
-                try:
-                    commitment_document = read_verified_manifest(commitment)
-                except (OSError, ValueError):
-                    continue
-                if commitment_document.get("sha256") == commitment_hash and commitment_document.get("manifest_sha256") == manifest_sha256:
-                    linked = True
-                    break
-        if document.get("manifest_sha256") == manifest_sha256 and linked:
+        if (document.get("manifest_sha256") == manifest_sha256
+                and isinstance(commitment_hash, str) and commitment_hash in matching_commitments):
             return record
-    for record in sorted(root.glob("test_access_commitment_*.json")):
-        try:
-            document = read_verified_manifest(record)
-        except (OSError, ValueError):
-            continue
-        if document.get("manifest_sha256") == manifest_sha256:
-            return record
-    return None
+    return next(iter(matching_commitments.values()), None)
 
 
 def guard_unseen_holdout_claim(run_dir: str | Path, frozen_manifest: str | Path) -> None:

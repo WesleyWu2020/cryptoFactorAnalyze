@@ -1,0 +1,5 @@
+{
+  "name": "crypto_cpu_5x4096_a2",
+  "extends": "crypto_cpu_5x4096.json",
+  "pool": {"construction": "anchor_zero"}
+}

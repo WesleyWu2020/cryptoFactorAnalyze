@@ -85,3 +85,6 @@ portfolio/output/
 Genetic_Algorithm/runs/
 .worktrees/
 outputs/daily_pipeline/
+
+# 5m intraday aggregation cache
+data/.cache_crypto_quant_5m/

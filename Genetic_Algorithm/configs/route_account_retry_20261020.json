@@ -1,0 +1,31 @@
+{
+  "base_config": "absolute_parameter_3d_library.json",
+  "seeds": [
+    49,
+    73,
+    101
+  ],
+  "backtest_budgets": [
+    512
+  ],
+  "base_evaluation_safety_cap": 4096,
+  "search_space": "mixed",
+  "generations": 128,
+  "first_outer": "2025-07-01",
+  "last_outer": "2025-12-31",
+  "synthetic": {
+    "seeds": [
+      101
+    ],
+    "strengths": [
+      0.0,
+      0.001,
+      0.003,
+      0.01
+    ],
+    "backtest_budget": 512,
+    "signal_kind": "interaction"
+  },
+  "route_account_ablation": true,
+  "prior_synthetic_evidence_sha256": "e494807a6a05812a7105dfb3e976d512c08e161530b78b34104e4f86b2f15095"
+}

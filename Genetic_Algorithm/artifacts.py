@@ -555,6 +555,8 @@ def freeze_candidates(
     runtime_source_hashes: Mapping[str, str],
     selection_results: Mapping[str, Any],
     path: str | Path,
+    search_provenance: Mapping[str, Any] | None = None,
+    evidence_role: str = "independent_validation",
 ) -> Path:
     """Serialize frozen candidates and provenance without reading market data."""
     records = []
@@ -598,7 +600,7 @@ def freeze_candidates(
         raise ValueError("frozen candidate set must match accepted validation selection IDs")
     config_payload = dict(config) if isinstance(config, Mapping) else dict(vars(config))
     profile_payload = dict(profile) if isinstance(profile, Mapping) else dict(vars(profile))
-    return write_artifact(path, {
+    document = {
         "workflow_version": 1,
         "stage_fingerprints": {"training": str(training_fingerprint), "validation": str(validation_fingerprint)},
         "candidates": records,
@@ -606,7 +608,13 @@ def freeze_candidates(
         "profile": profile_payload,
         "runtime_source_hashes": dict(sorted(runtime_source_hashes.items())),
         "selection_results": _json_safe(selection_results),
-    }, immutable=True)
+    }
+    if search_provenance is not None:
+        from .provenance import ingestion_block
+        document["ingestion"] = ingestion_block(
+            search_provenance, frozen_candidates=candidate_ids, evidence_role=evidence_role,
+        )
+    return write_artifact(path, document, immutable=True)
 
 
 __all__ = [

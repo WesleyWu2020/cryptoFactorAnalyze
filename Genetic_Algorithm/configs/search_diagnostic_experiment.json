@@ -1,0 +1,16 @@
+{
+  "base_config": "mechanism_temporal_3d_library.json",
+  "seeds": [49, 73, 101],
+  "backtest_budgets": [512, 1024],
+  "base_evaluation_safety_cap": 4096,
+  "search_space": "mixed",
+  "generations": 128,
+  "first_outer": "2025-07-01",
+  "last_outer": "2025-12-31",
+  "synthetic": {
+    "seeds": [49, 73, 101],
+    "strengths": [0.0, 0.001, 0.003, 0.01],
+    "backtest_budget": 512,
+    "signal_kind": "interaction"
+  }
+}

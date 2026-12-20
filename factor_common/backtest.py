@@ -129,6 +129,19 @@ def _valid_price(value) -> bool:
     return _is_number(value) and value > 0
 
 
+def _execution_opens(opens, quality, strict_execution_prices):
+    """Quarantine explicit placeholders after targets have been constructed."""
+    if not isinstance(strict_execution_prices, bool):
+        raise ValueError("strict_execution_prices must be a boolean")
+    if not strict_execution_prices:
+        return opens
+    if "has_placeholder_kline" not in quality:
+        raise ValueError("strict execution requires has_placeholder_kline")
+    flags = quality["has_placeholder_kline"].eq(True).unstack()
+    return opens.mask(flags.reindex(index=opens.index, columns=opens.columns, fill_value=False)
+                      .fillna(False))
+
+
 def _iso(day) -> str:
     return pd.Timestamp(day).date().isoformat()
 
@@ -262,6 +275,7 @@ def _run_scenario(ctx: _Context, *, fees: bool, funding: bool) -> dict:
             break
         equity += price_pnl
         equity -= fee + slippage
+        opening_exit_cost = fee + slippage
         held_pre = {inst: qty for inst, qty in quantities.items() if qty != 0.0}
 
         # 2. Settle funding exactly at this boundary on pre-trade quantities.
@@ -368,7 +382,8 @@ def _run_scenario(ctx: _Context, *, fees: bool, funding: bool) -> dict:
                 last_price[inst] = float(price)
                 if ctx.placeholder_same_day(day, inst):
                     retrospective.append({"date": _iso(day), "instrument": str(inst)})
-            equity -= fee + slippage
+            # Opening forced-exit costs were already debited before sizing.
+            equity -= fee + slippage - opening_exit_cost
 
         held_post = {inst: qty for inst, qty in quantities.items() if qty != 0.0}
 
@@ -491,7 +506,6 @@ def _run_scenario(ctx: _Context, *, fees: bool, funding: bool) -> dict:
     final_quantities = {
         str(inst): qty for inst, qty in quantities.items() if qty != 0.0
     }
-    liquidation_reached = halt is None and not ctx.missing_tail
     if halt is None and ctx.missing_tail:
         halt = {
             "reason": "missing_tail",
@@ -500,6 +514,7 @@ def _run_scenario(ctx: _Context, *, fees: bool, funding: bool) -> dict:
         }
     elif halt is None and final_quantities:
         halt = {"reason": "unliquidated_positions", "date": ctx.loop_dates[-1], "detail": None}
+    liquidation_reached = halt is None
     status = "complete" if halt is None else "incomplete"
 
     filled_dates = (
@@ -551,11 +566,15 @@ def run_target_backtest(
     portfolio_name: str = PORTFOLIO,
     settlement_prices: pd.DataFrame | None = None,
     scenario_names: tuple[str, ...] = SCENARIOS,
+    strict_execution_prices: bool = False,
+    force_exit_on_missing_open: bool = False,
 ) -> dict:
     """Backtest targets; optionally evaluate a subset of the default scenarios.
 
     Selecting ``("all_costs",)`` avoids redundant gross/trading-only runs
     while preserving exactly the same net accounting and validation.
+    Opt in to last-observed-open liquidation of holdings with missing opens
+    through ``force_exit_on_missing_open``.
     """
     if portfolio_name != PORTFOLIO:
         raise ValueError(f"unsupported portfolio_name: {portfolio_name}")
@@ -583,6 +602,7 @@ def run_target_backtest(
     missing_quality = required_quality - set(quality.columns)
     if missing_quality:
         raise ValueError(f"quality missing columns: {sorted(missing_quality)}")
+    opens = _execution_opens(opens, quality, strict_execution_prices)
     signal_start, signal_end = _signal_day(signal_start, "signal_start"), _signal_day(signal_end, "signal_end")
     if signal_start > signal_end:
         raise ValueError("signal_start must be on or before signal_end")
@@ -672,7 +692,8 @@ def run_target_backtest(
                    eligibility_reason=eligibility_reason,
                    placeholder_same_day=placeholder_same_day,
                    settlement_prices=settlement_prices, contract_ended=contract_ended,
-                   liquidation=liquidation, missing_tail=liquidation > dates[-1], strict_target=True)
+                   liquidation=liquidation, missing_tail=liquidation > dates[-1],
+                   strict_target=not force_exit_on_missing_open)
     scenarios = {
         name: _run_scenario(ctx, fees=name != "gross",
                             funding=name == "all_costs" and profile.include_funding)
@@ -698,6 +719,7 @@ def run_backtest(
     *,
     signal_start,
     signal_end,
+    strict_execution_prices: bool = False,
 ) -> dict:
     """Simulate fixed-quantity daily accounting; see the module docstring."""
     if not isinstance(profile, BacktestProfile):
@@ -723,6 +745,7 @@ def run_backtest(
     dates = values.index
     instruments = list(values.columns)
     weights = target_weights(values, profile)[PORTFOLIO]
+    opens = _execution_opens(opens, quality, strict_execution_prices)
 
     anchor = pd.Timestamp(profile.anchor_date)
     delay = pd.Timedelta(days=profile.signal_delay_days)
@@ -817,7 +840,7 @@ def run_backtest(
         contract_ended=lambda day, instrument: False,
         liquidation=liquidation,
         missing_tail=missing_tail,
-        strict_target=False,
+        strict_target=strict_execution_prices,
     )
 
     scenarios = {

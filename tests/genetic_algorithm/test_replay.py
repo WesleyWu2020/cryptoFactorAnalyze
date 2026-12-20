@@ -236,6 +236,74 @@ def test_replay_stage_is_bounded_and_complete(complete_h5, tmp_path):
     assert artifact["expression_hash"] == expression_hash(TREE)
 
 
+def test_quality_filtered_research_matches_exported_replay(complete_h5, tmp_path):
+    from Genetic_Algorithm.config import SearchConfig
+    from Genetic_Algorithm.cost_fitness import cost_profile, evaluate_cost_window, evaluate_dual_window
+    from Genetic_Algorithm.data import load_stage
+    from Genetic_Algorithm.evaluator import evaluate_tree
+    from Genetic_Algorithm.expression import history_days, required_fields
+    from factor_common.grouping import target_weights
+
+    config = SearchConfig(hold_days=3, n_groups=5)
+    stage = Stage("fixture", "2024-01-19", "2024-02-04")
+    symbol = SYMBOLS[-1]
+    invalid_day = stage.start
+    placeholder_day = invalid_day + pd.Timedelta(days=3)
+    warmup_day = stage.start - pd.Timedelta(days=1)
+    store = CryptoQuantStore(complete_h5)
+    quality = store.read("research_panel_daily")
+    for day in (warmup_day, invalid_day, placeholder_day):
+        row = quality["date"].eq(day) & quality["binance_symbol"].eq(symbol)
+        assert row.sum() == 1
+        quality.loc[row, "has_complete_kline"] = False
+        quality.loc[row, "has_placeholder_kline"] = day == placeholder_day
+    store.replace("research_panel_daily", quality)
+
+    # A nested rank makes a warmup-day quality mismatch affect a later value.
+    tree = Node("rolling_mean", (Node("rank", (Node("close"),)),), window=2)
+    fields = required_fields(tree)
+    warmup = history_days(tree)
+    legacy = load_stage(complete_h5, stage, warmup, fields, include_accounting=True)
+    replayed = replay(_candidate(tree), stage, complete_h5, tmp_path / "quality_replay",
+                      direction=1, n_groups=5, rebalance_days=3, render_reports=False)
+    result = replayed["result"]
+    replay_values = result["factor_value"]
+    legacy_values = evaluate_tree(tree, legacy.features, legacy.eligible).loc[replay_values.index]
+    assert pd.notna(legacy_values.at[invalid_day, symbol])
+    assert pd.isna(replay_values.at[invalid_day, symbol])
+
+    kwargs = {"signal_eligibility": "closed_bar_quality_v1"}
+    research = load_stage(complete_h5, stage, warmup, fields, include_accounting=True, **kwargs)
+    cutoff = placeholder_day + pd.Timedelta(days=2)
+    shorter = load_stage(complete_h5, Stage(stage.name, stage.start, cutoff), warmup, fields, **kwargs)
+    assert not research.eligible.at[warmup_day, symbol]
+    pd.testing.assert_frame_equal(research.market_membership, legacy.eligible)
+    assert research.eligible.loc[research.opens.index].equals(research.quality_eligible)
+    assert research.fingerprint != legacy.fingerprint
+    values = evaluate_tree(tree, research.features, research.eligible)
+    short_values = evaluate_tree(tree, shorter.features, shorter.eligible)
+    pd.testing.assert_frame_equal(values.loc[:cutoff], short_values, check_exact=True)
+    pd.testing.assert_frame_equal(values.loc[replay_values.index], replay_values, check_exact=True)
+    profile = cost_profile(config, 1)
+    targets = target_weights(values, profile)["long_short"]
+    short_targets = target_weights(short_values, profile)["long_short"]
+    pd.testing.assert_frame_equal(targets.loc[:cutoff], short_targets, check_exact=True)
+    dual = evaluate_dual_window(values, research, config, 1, stage.start, stage.end, include_positions=True)
+    _, single_returns, single_positions = evaluate_cost_window(
+        values, research, config, 1, stage.start, stage.end, include_positions=True,
+    )
+    pd.testing.assert_series_equal(single_returns, dual["all_costs"]["returns"], check_exact=True)
+    pd.testing.assert_frame_equal(single_positions, dual["all_costs"]["positions"], check_exact=True)
+    for scenario, account in dual.items():
+        replay_account = result["factor_result"]["scenarios"][scenario]
+        pd.testing.assert_frame_equal(
+            account["positions"], replay_account["positions"], check_exact=True, check_freq=False,
+        )
+        pd.testing.assert_frame_equal(
+            account["ledger"], replay_account["ledger"], check_exact=True, check_freq=False,
+        )
+
+
 def test_replay_non_complete_all_costs_is_a_failure_not_zero_return(
     unknown_h5, tmp_path
 ):

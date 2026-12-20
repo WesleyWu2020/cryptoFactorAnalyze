@@ -1,0 +1,74 @@
+{
+  "name": "paper_reference_on_crypto",
+  "history_start": "2023-07-05",
+  "stages": {
+    "train": [
+      "2024-01-01",
+      "2025-06-30"
+    ],
+    "validation": [
+      "2025-07-01",
+      "2025-09-30"
+    ],
+    "test": [
+      "2025-10-01",
+      "2025-12-31"
+    ]
+  },
+  "label_days": 20,
+  "train_stride": 20,
+  "rebalance_days": 20,
+  "label_transform": "cross_section_zscore",
+  "min_raw_ic_days": 5,
+  "max_tokens": 20,
+  "window_copies": 10,
+  "seeds": [
+    41,
+    42,
+    43,
+    44,
+    45
+  ],
+  "steps": 30000,
+  "validate_every": 2048,
+  "include_initial_checkpoint": true,
+  "pool": {
+    "capacity": 200,
+    "adam_steps": 10000,
+    "learning_rate": 0.01,
+    "l1_scaled": 0.001,
+    "correlation_limit": 0.99,
+    "construction": "refit"
+  },
+  "transformer": {
+    "layers": 6,
+    "d_model": 128,
+    "heads": 4,
+    "ffn": 2048,
+    "dropout": 0.1
+  },
+  "ppo": {
+    "n_steps": 2048,
+    "n_epochs": 10,
+    "batch_size": 256,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.1,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "learning_rate": 0.001
+  },
+  "execution": {
+    "anchor_date": "2024-01-01",
+    "signal_delay_days": 1,
+    "price_field": "open",
+    "n_groups": 5,
+    "group_tie_policy": "symmetric_fractional",
+    "fee_rate": 0.0005,
+    "slippage": 0.001,
+    "include_funding": true,
+    "funding_price_mode": "strict"
+  },
+  "torch_threads": 2
+}

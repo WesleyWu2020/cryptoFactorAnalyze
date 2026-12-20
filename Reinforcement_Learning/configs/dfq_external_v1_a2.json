@@ -1,0 +1,5 @@
+{
+  "name": "dfq_external_v1_a2",
+  "extends": "crypto_cpu_5x4096_a2.json",
+  "feature_set": "ext_v3"
+}

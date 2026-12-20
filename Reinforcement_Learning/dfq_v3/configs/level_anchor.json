@@ -1,0 +1,7 @@
+{
+  "name": "dfq_v3_level_anchor",
+  "extends": "residual_anchor.json",
+  "reward_mode": "level",
+  "residual": null,
+  "residual_penalty": null
+}

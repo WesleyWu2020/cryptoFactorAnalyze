@@ -1,0 +1,216 @@
+{
+  "description": "Released GP factors with disclosed admission status. Legacy entries are replayable frozen baselines whose original search provenance is unknown.",
+  "factors": {
+    "GP_0006a47b612eaf9b": {
+      "expression_hash": "0006a47b612eaf9b8943a0fc7b91506c5c095a3258cfa8f9c6390e876f7a468a",
+      "manifest_sha256": "da5843ebd686f0dba8d4280f310f572012063533bc3f7448ca3326e0d24c4370",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "6a2689fe4aa4e6beef1de1272687991190fbdd174bbb88a5134ada06a1dd2984"
+    },
+    "GP_064185107a8f267e": {
+      "expression_hash": "064185107a8f267e818c0432cf3aa2e479ba8fbd31cda3079ff795365192e043",
+      "manifest_sha256": "be178a5b0f0c314a8d3435ff4b28167bf03b06ca240d6d9e9a89e5833d79b093",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "0eee892eab7ba7c671dc93beeae5946d3b0316a12f004bca2b11c595daae8444"
+    },
+    "GP_212688dd69968a80": {
+      "expression_hash": "212688dd69968a8091c7e41bd7ad73312dc9a1cf1484ee70ba31d68381dca750",
+      "manifest_sha256": "3c6ec0b2dce3730c85a073add740f95e155839aa40e0f72ad63486a51ff6ca4e",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "4832c7618457eb678d3fbeb2012990303d6fafefbc9683e86070e2e59782976e"
+    },
+    "GP_31a1016a6d0a74b7": {
+      "expression_hash": "31a1016a6d0a74b7d7b632d3b47189be91f9cfb1d5ab0cfdbf838612b2d9d657",
+      "manifest_sha256": "020fe2e939d8b196209c96a01b8469548c7bf841af7c6229d5a522eea15ea636",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "015783c4c39d3f2d5230513735f26ff49194eb9078498fdccc10bc75a9e472a9"
+    },
+    "GP_344ff595295f111b": {
+      "expression_hash": "344ff595295f111b2e67b6dfc64f989ac81edae0f96ba27078f86f97014414b3",
+      "manifest_sha256": "e72c1812af0030e96836b36795b9b55ea9f5d80be5f50befe99b4dd9d1088903",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "36efd6fae86376868646b1b982cda3e47f0d639f3b3b55d65645c132d21480f9"
+    },
+    "GP_3eaff470cdb222f5": {
+      "expression_hash": "3eaff470cdb222f5823e211e79b0cbc933fe2bdd349b60b83aec5fd4981814b8",
+      "manifest_sha256": "7c2765c85ef716af839783ac1bf8424f94df800ad23c1707d5583a2b6ebbaa52",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "e78de1a4833cfe8b05d753d96a6ba6839eb4b02e52bac5989eec982501bc448a"
+    },
+    "GP_684a2ec56efe2029": {
+      "expression_hash": "684a2ec56efe2029ba059857c34af8621298867743d8e147c9d77536540d966e",
+      "manifest_sha256": "a7beddb84e2ba5794770f28e56a9fe2b7c70c753ea91b749b1014a98cce4c340",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "28f56dad857be18e25aa115c5d5800c4b16ad6170672313b7f94caaf5490651f"
+    },
+    "GP_77282e814dac81a8": {
+      "expression_hash": "77282e814dac81a8bc35a65b4b7e8c3b029d6f0426e836a3911b07f4a230cf94",
+      "manifest_sha256": "f74fb3cac1af189f95e77f432f5a5f3dfd7c4ed44411fd579b4d75b8932ba2e8",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "8ad057185e0ce3beed1310dee05b5ed1eefdff92e2f8d8d8e667b5fbc8c64fee"
+    },
+    "GP_834d26ac35730526": {
+      "expression_hash": "834d26ac357305268fcd7faf3e3a7126e506fe40e287039bf6c34a44808bde26",
+      "manifest_sha256": "ccd234dc52dde9c864cc0506bd5a58411b8659f935ce8c024c0816413f6cf5e6",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "7486fd5c2d99838806bc5420ecb0dbb850901e8b6ff3091454ff243adf1bf774"
+    },
+    "GP_a37c60cf4492e9f1": {
+      "expression_hash": "a37c60cf4492e9f1b2475353414b99723cf09e2f23a2c9fe79eecd7c765794b4",
+      "manifest_sha256": "6bd847e10de2f0522fb97cb3800dc266871a6a68640b5909e553a0a99b586dea",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "d6df4a40b28b2e6cb1f21bed8554c649ad5f79ae61e2acb407f6a4473b32a733"
+    },
+    "GP_b758abf817d2518b": {
+      "expression_hash": "b758abf817d2518b9b978ebdc7bb2fc63ab4584f5e286375dd3ed3e3a79bf1d5",
+      "manifest_sha256": "122090192a47dd6844532c0a99c85f3955eccec3fca6b22138713d685b83213a",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "9d535fbbb3ffb69afae4334ea41ca056534f5f68f7fc398a5e76380bbfe14b8a"
+    },
+    "GP_c9bc24bbcfb2f0da": {
+      "expression_hash": "c9bc24bbcfb2f0da4fe9bd7b9a4cce60c6b74e6e06ed2b584e389bd830d220c9",
+      "manifest_sha256": "e3669ab5c478ec2e90e26184f5b8514d1bfb30f6d8125d87c2f364ad18bc1bb7",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "4b10f75c83b598a07512dacc14beacc8945765eb190afefdf24a1d22bb11b010"
+    },
+    "GP_d3bb94b552df08af": {
+      "expression_hash": "d3bb94b552df08af0e2fbb9e1c8060e38392d0a2ea89b83da0e00ca83ab2d2a0",
+      "manifest_sha256": "50f7d41f228da5e333a3f63e474841f83c5402c954da11e69b8e47676c150b42",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "add46c44ad949aa56e15ac98df99820ab4ed28bef7bf35d9753069791bda1fd4"
+    },
+    "GP_ed2c09f43439ff39": {
+      "expression_hash": "ed2c09f43439ff3954db0897c3a09b2e978608fe24d2452bbe2c019a6a05c64a",
+      "manifest_sha256": "428365040f79e4d296e8e65ca2efda9b91a67234839897ee0223723447ed5e08",
+      "missing_evidence": [
+        "search_run",
+        "seed",
+        "search_config",
+        "generation_and_parents",
+        "freeze_time",
+        "frozen_candidate_batch"
+      ],
+      "note": "exported before search-provenance ingestion existed; bytes preserved unchanged",
+      "status": "legacy_unverified",
+      "wrapper_sha256": "83f16963e7031e79a20481342bfcc97738bda340f376ac34e5ec52ce1c3e9cc0"
+    }
+  },
+  "registry_version": "gp-factor-registry-v1"
+}

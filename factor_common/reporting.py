@@ -88,8 +88,10 @@ _IC_ROWS = (
     ("Annualized ICIR", "annualized_icir"),
     ("RankICIR", "rank_icir"),
     ("Annualized RankICIR", "annualized_rank_icir"),
-    ("t-stat", "t_stat"),
-    ("p-value", "p_value"),
+    ("Pearson IC t-stat", "t_stat"),
+    ("Pearson IC p-value", "p_value"),
+    ("RankIC t-stat", "rank_t_stat"),
+    ("RankIC p-value", "rank_p_value"),
     ("IC dates", "n_dates"),
 )
 
@@ -583,6 +585,20 @@ def _status_banner(result) -> str:
         date = diagnostics.get("halt_date") or "unknown date"
         incomplete_parts.append(f"{name}: {reason} on {date}")
     if result.get("status") == "complete" and not incomplete_parts:
+        coverage = accounting["scenarios"]["all_costs"].get("funding_coverage")
+        if isinstance(coverage, pd.DataFrame) and "status" in coverage:
+            estimates = coverage.loc[coverage["status"].eq("interpolated")]
+            if not estimates.empty:
+                detail = "; ".join(
+                    f"{pd.Timestamp(row.date).date()} {row.instrument}"
+                    for row in estimates.itertuples(index=False)
+                )
+                return (
+                    '<div class="banner warning">Report generated successfully. '
+                    'Data quality warning — Status: complete with estimated funding'
+                    f" — interpolated: {_esc(detail)}. Funding-inclusive metrics use estimates;"
+                    " coverage is not fully observed.</div>"
+                )
         return '<div class="banner complete">Status: complete — all cost scenarios certified.</div>'
     detail = "; ".join(incomplete_parts) or "see diagnostics"
     return (
@@ -647,12 +663,16 @@ def _ic_metrics_section(performance) -> str:
             + [_fmt(samples[sample]["ic"].get(key)) for sample in SAMPLES]
         )
     rows.append(
-        [_esc("Mean label coverage")]
+        [_esc("Mean label coverage (on valid signals)")]
         + [
             _fmt(samples[sample]["coverage"].get("mean_label_coverage"))
             for sample in SAMPLES
         ]
     )
+    for label, key in (("Mean PIT signal coverage", "mean_signal_coverage"),
+                       ("Mean PIT signal+label coverage", "mean_joint_coverage"),
+                       ("PIT eligible dates", "n_eligible_dates")):
+        rows.append([_esc(label)] + [_fmt(samples[sample]["coverage"].get(key)) for sample in SAMPLES])
     rows.append(
         [_esc("Coverage dates")]
         + [_fmt(samples[sample]["coverage"].get("n_dates")) for sample in SAMPLES]

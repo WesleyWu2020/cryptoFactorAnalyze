@@ -1,0 +1,9 @@
+{
+  "name": "ABC_combined",
+  "extends": "base.json",
+  "weight_mode": "anchor_fit",
+  "anchor_scale": null,
+  "reward_mode": "delta",
+  "window_copies": 1,
+  "completion_mask": true
+}

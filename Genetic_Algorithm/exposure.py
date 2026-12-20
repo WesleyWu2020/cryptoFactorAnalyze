@@ -34,6 +34,28 @@ def _finite(value) -> float | None:
     return number if math.isfinite(number) else None
 
 
+def with_training_styles(data, config, h5_path):
+    from dataclasses import replace
+    from barra.crypto_barra_exposure import build_barra_exposures
+
+    if not config.residual_ic_weight:
+        return data
+    styles = build_barra_exposures(
+        data.opens, h5_path=h5_path, as_of=data.stage.end,
+        cfg=BarraConfig(min_count=max(2, config.min_pairs)),
+    )
+    return replace(data, training_styles=styles)
+
+
+def regression_input(signal, scale):
+    """Normalize after the quality mask, before any winsorization or regression."""
+    if scale == "raw":
+        return signal
+    if scale != "percentile":
+        raise ValueError("unknown residual input scale")
+    return signal.replace([np.inf, -np.inf], np.nan).rank(axis=1, method="average", pct=True)
+
+
 def assess_exposure_residual(values, data, config, direction, styles):
     """Compare raw and Barra residual on exactly the same validation cells.
 
@@ -47,7 +69,8 @@ def assess_exposure_residual(values, data, config, direction, styles):
     signal = values.reindex(index=data.opens.index, columns=data.opens.columns)
     signal = signal.replace([np.inf, -np.inf], np.nan).where(data.quality_eligible.fillna(False))
     cfg = BarraConfig(min_count=max(2, config.min_pairs))
-    analysis = analyze_exposures(signal, styles, cfg=cfg)
+    scale = config.residual_input_scale
+    analysis = analyze_exposures(regression_input(signal, scale), styles, cfg=cfg)
     regression = analysis["daily_barra_regression"]
     residual = analysis["alpha_barra_residual"].reindex_like(signal)
     # Each day's input is standardized to unit variance by analyze_exposures.
@@ -90,6 +113,8 @@ def assess_exposure_residual(values, data, config, direction, styles):
         "day_coverage": coverage,
         "reasons": [],
     }
+    if scale != "raw":
+        evidence["input_scale"] = scale
     if coverage < config.min_day_coverage:
         evidence["reasons"].append("Barra residual coverage below validation threshold")
     if valid_days < config.min_quarter_days:
@@ -101,8 +126,10 @@ def assess_exposure_residual(values, data, config, direction, styles):
         return evidence
 
     labels = make_labels(data.opens, config.hold_days)
-    labels.loc[labels.index > data.stage.signal_end] = np.nan
+    last_signal = data.stage.end - pd.Timedelta(days=1 + config.hold_days)
+    labels.loc[labels.index > last_signal] = np.nan
     labels = labels.where(common)
+    evidence['last_eligible_signal'] = last_signal.date().isoformat()
     evidence["raw_matched_ic"] = _directed_ic(raw_matched, labels, direction, config.min_pairs)
     evidence["residual_ic"] = _directed_ic(residual, labels, direction, config.min_pairs)
     try:
@@ -133,3 +160,34 @@ def assess_exposure_residual(values, data, config, direction, styles):
         evidence["reasons"].append("Barra residual net return or Sharpe is not positive")
     evidence["passed"] = not evidence["reasons"]
     return evidence
+
+
+def training_residual(signal, styles, min_pairs, *, scale="raw"):
+    """Barra residual only, omitting validation's per-style correlation tables."""
+    from barra.crypto_barra_exposure import align_inputs
+
+    alpha, aligned = align_inputs(regression_input(signal, scale), styles)
+    cfg = BarraConfig(min_count=max(2, min_pairs))
+
+    def standardize(panel):
+        clean = panel.replace([np.inf, -np.inf], np.nan)
+        bounds = clean.quantile([cfg.winsor_q, 1 - cfg.winsor_q], axis=1)
+        clipped = clean.clip(bounds.iloc[0], bounds.iloc[1], axis=0)
+        std = clipped.std(axis=1, ddof=0)
+        return clipped.sub(clipped.mean(axis=1), axis=0).div(std.where(std > 1e-12), axis=0)
+
+    y = standardize(alpha)
+    matrix = np.stack([standardize(panel.where(y.notna())).to_numpy()
+                       for panel in aligned.values()], axis=-1)
+    residual = np.full(y.shape, np.nan)
+    for i, row in enumerate(y.to_numpy()):
+        valid = np.isfinite(row) & np.isfinite(matrix[i]).all(axis=1)
+        if valid.sum() < max(cfg.min_count, len(styles) + 3):
+            continue
+        x = np.column_stack([np.ones(valid.sum()), matrix[i, valid]])
+        coef, _, rank, _ = np.linalg.lstsq(x, row[valid], rcond=None)
+        if rank == x.shape[1]:
+            residual[i, valid] = row[valid] - x @ coef
+    result = pd.DataFrame(residual, index=y.index, columns=y.columns).reindex_like(signal)
+    result.loc[result.std(axis=1, ddof=0).le(1e-8)] = np.nan
+    return result

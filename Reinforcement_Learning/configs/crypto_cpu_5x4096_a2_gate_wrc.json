@@ -1,0 +1,15 @@
+{
+  "name": "crypto_cpu_5x4096_a2_gate_wrc",
+  "extends": "crypto_cpu_5x4096_a2.json",
+  "checkpoint_selection": "white_reality_check",
+  "pool": {
+    "construction": "anchor_zero",
+    "gate": {
+      "enabled": true,
+      "block": 10,
+      "draws": 2000,
+      "redundancy_max": 0.70,
+      "coverage_min": 0.95
+    }
+  }
+}

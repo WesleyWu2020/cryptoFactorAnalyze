@@ -1,0 +1,5 @@
+{
+  "name": "dfq_review_maxtok22_2026_12_13",
+  "extends": "crypto_cpu_5x4096.json",
+  "max_tokens": 22
+}

@@ -1,0 +1,7 @@
+{
+  "name": "dfq_residual_fixed_cap10_5seeds_2026_12_13",
+  "extends": "dfq_residual_fixed_5seeds.json",
+  "pool": {
+    "capacity": 10
+  }
+}

@@ -16,16 +16,21 @@ import numpy as np
 import pandas as pd
 
 from data.crypto_quant.schemas import TABLE_SPECS
-from factor_common.data_provider import DataProvider
+from factor_common.data_provider import (DataProvider, INTRADAY_PATH_FIELDS, INTRADAY_PATH_VERSION,
+    INTRADAY_PATH_FIELDS_V3, INTRADAY_PATH_VERSION_V3, ALL_INTRADAY_PATH_FIELDS,
+    INTRADAY_EVENT_FIELDS, INTRADAY_EVENT_VERSION, INTRADAY_MOMENT_FIELDS, INTRADAY_MOMENT_VERSION)
+from factor_common.value_engine import _quality_mask_from_frame
 from .config import STAGES, Stage
 
 
 _FINGERPRINT_VERSION = 3
 _OPERATOR_VERSION = "task2-stage-data-v1"
+CLOSED_BAR_SIGNAL_ELIGIBILITY = "closed_bar_quality_v1"
 _CODE_FINGERPRINT_SOURCES = (
     "Genetic_Algorithm/data.py",
     "Genetic_Algorithm/config.py",
     "factor_common/data_provider.py",
+    "factor_common/value_engine.py",
     "data/crypto_quant/reader.py",
     "data/crypto_quant/store.py",
     "data/crypto_quant/panel.py",
@@ -47,6 +52,17 @@ class StageData:
     fitness_diagnostics: dict[str, Any] = field(default_factory=dict)
     reference_evidence: dict = field(default_factory=dict, compare=False, repr=False)
     selection_evidence: dict = field(default_factory=dict, compare=False, repr=False)
+    # Placebo candidates use displaced features; library and market states
+    # continue to use the original point-in-time panels.
+    reference_features: dict | None = field(default=None, compare=False, repr=False)
+    # Training-only anchors, populated after every fixed baseline is checked.
+    # Never carry this mutable account cache into another stage or placebo.
+    baseline_evidence: dict = field(default_factory=dict, compare=False, repr=False)
+    # Fold-local certified account results only; selection/feedback stay private.
+    training_account_cache: dict = field(default_factory=dict, compare=False, repr=False)
+    # Retain raw PIT membership for market-wide diagnostics when signals use a quality mask.
+    market_membership: pd.DataFrame | None = field(default=None, compare=False, repr=False)
+    training_styles: dict | None = field(default=None, compare=False, repr=False)
 
 
 def _day(value: Any) -> pd.Timestamp:
@@ -184,12 +200,19 @@ def load_stage(
     fields: Iterable[str],
     *,
     include_accounting: bool = False,
+    bounded_intraday: bool = False,
+    signal_eligibility: str | None = None,
 ) -> StageData:
     """Load one point-in-time stage and its required feature history.
 
     The provider cutoff is the stage end. This function deliberately never
     requests labels or any rows after that cutoff.
+    The versioned signal policy uses the exported factor's quality mask on
+    the entire feature history, including warmup. The default preserves the
+    historical membership-only research convention.
     """
+    if signal_eligibility not in (None, CLOSED_BAR_SIGNAL_ELIGIBILITY):
+        raise ValueError(f"unknown signal eligibility policy: {signal_eligibility!r}")
     if stage.name == "train":
         _validate_training_stage(stage)
     if isinstance(warmup_days, bool) or not isinstance(warmup_days, int) or warmup_days < 0:
@@ -200,10 +223,34 @@ def load_stage(
     start, end = _day(stage.start), _day(stage.end)
     history_start = start - pd.Timedelta(days=warmup_days)
     provider = DataProvider(h5_path, as_of=end)
+    path_fields = sorted(set(fields) & set(ALL_INTRADAY_PATH_FIELDS))
+    intraday_sources = None
+    if path_fields:
+        from factor_common.storage import snapshot_source_stats
+        intraday_sources = snapshot_source_stats(provider.intraday_source_paths(start=history_start, end=end))
+    # The explicit research loader groups requests by aggregation version.
+    # The provider also bounds minute reads when loading fields individually.
+    versions = ([INTRADAY_PATH_VERSION] if set(path_fields) & set(INTRADAY_PATH_FIELDS) else [])
+    if set(path_fields) & set(INTRADAY_PATH_FIELDS_V3):
+        versions.append(INTRADAY_PATH_VERSION_V3)
+    if set(path_fields) & set(INTRADAY_EVENT_FIELDS):
+        versions.append(INTRADAY_EVENT_VERSION)
+    if set(path_fields) & set(INTRADAY_MOMENT_FIELDS):
+        versions.append(INTRADAY_MOMENT_VERSION)
+    bounded_paths = {}
+    if path_fields and bounded_intraday:
+        for version in versions:
+            bounded_paths.update(provider._compute_intraday_paths(
+                pd.date_range(history_start, end, freq="D", name="date"),
+                provider.intraday_source_paths(start=history_start, end=end), version=version))
     features = {
-        field: provider.get_single_data(field, start=history_start, end=end).astype("float64")
+        field: (bounded_paths[field] if field in bounded_paths else
+                provider.get_single_data(field, start=history_start, end=end)).astype("float64")
         for field in fields
     }
+    if intraday_sources is not None:
+        if intraday_sources != snapshot_source_stats(provider.intraday_source_paths(start=history_start, end=end)):
+            raise ValueError("five-minute sources changed during stage loading")
     history_dates = pd.date_range(history_start, end, freq="D", name="date")
     stage_dates = pd.date_range(start, end, freq="D", name="date")
     columns = features[fields[0]].columns
@@ -220,10 +267,8 @@ def load_stage(
         index=stage_dates, columns=columns
     ).astype("float64")
     _validate_panel(opens, "opens", stage_dates, columns)
-    quality = provider.get_quality(start=start, end=end, symbols=columns.tolist())
-    quality = quality.reindex(pd.MultiIndex.from_product(
-        [stage_dates, columns], names=["date", "instrument"]
-    ))
+    quality_start = history_start if signal_eligibility else start
+    quality = provider.get_quality(start=quality_start, end=end, symbols=columns.tolist())
     complete = _matrix_from_quality(quality, "has_complete_kline", stage_dates, columns)
     placeholder = _matrix_from_quality(quality, "has_placeholder_kline", stage_dates, columns)
     current_members = eligible.loc[stage_dates]
@@ -232,6 +277,11 @@ def load_stage(
         & complete.fillna(False).astype(bool)
         & ~placeholder.fillna(True).astype(bool)
     )
+    market_membership = None
+    if signal_eligibility:
+        market_membership = eligible
+        eligible = eligible & _quality_mask_from_frame(quality, expected=(history_dates, columns))
+        quality_eligible = eligible.loc[stage_dates].copy()
     _validate_panel(quality_eligible, "quality_eligible", stage_dates, columns)
 
     active = current_members
@@ -250,6 +300,14 @@ def load_stage(
         opens,
         stage=stage,
     )
+    if signal_eligibility:
+        digest = hashlib.sha256(content_fingerprint.encode())
+        digest.update(signal_eligibility.encode())
+        digest.update(_canonical_frame("market_membership", market_membership))
+        content_fingerprint = digest.hexdigest()
+    if path_fields:
+        content_fingerprint = hashlib.sha256(
+            (content_fingerprint + "|".join(versions)).encode()).hexdigest()
     audit = {
         "provider_cutoff": end.strftime("%Y-%m-%d"),
         "stage_days": int(len(stage_dates)),
@@ -296,6 +354,21 @@ def load_stage(
             "operator_version": _OPERATOR_VERSION,
         },
     }
+    if signal_eligibility:
+        audit["signal_eligibility"] = signal_eligibility
+    if path_fields:
+        audit["intraday_daily"] = {
+            "bounded_read": True,
+            "aggregation_version": versions[0] if len(versions) == 1 else versions,
+            "input_frequency": "5m", "signal_frequency": "daily",
+            "required_bars_per_day": 288,
+            "fields": path_fields,
+            "source_stat_before": intraday_sources,
+            "unavailable_member_cells": {
+                name: int((current_members & features[name].loc[stage_dates].isna()).to_numpy().sum())
+                for name in path_fields
+            },
+        }
     funding_events = None
     accounting_quality = None
     if include_accounting:
@@ -318,6 +391,7 @@ def load_stage(
         audit=audit,
         funding_events=funding_events,
         accounting_quality=accounting_quality,
+        market_membership=market_membership,
     )
 
 

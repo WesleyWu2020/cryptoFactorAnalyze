@@ -1,0 +1,32 @@
+{
+  "name": "crypto_cpu_5x4096",
+  "extends": "paper_reference.json",
+  "label_days": 3,
+  "train_stride": 1,
+  "rebalance_days": 3,
+  "seeds": [
+    41,
+    42,
+    43,
+    44,
+    45
+  ],
+  "steps": 4096,
+  "validate_every": 1024,
+  "pool": {
+    "adam_steps": 256,
+    "construction": "refit"
+  },
+  "transformer": {
+    "layers": 2,
+    "d_model": 64,
+    "heads": 4,
+    "ffn": 256,
+    "dropout": 0.1
+  },
+  "ppo": {
+    "n_steps": 512,
+    "n_epochs": 4,
+    "batch_size": 64
+  }
+}

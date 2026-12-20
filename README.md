@@ -19,6 +19,12 @@ For the English `factor_common` H5 workflow, artifact schemas, cost and
 funding conventions, compatibility mapping, and executable acceptance command,
 see [`docs/factor_common.md`](docs/factor_common.md).
 
+## 遗传算法因子研究
+
+研究入口、当前显式日历与旧版年度/滚动流程的口径区别，见
+[`Genetic_Algorithm/README.md`](Genetic_Algorithm/README.md#先选择研究入口和口径)。
+旧 `default.json` 并非当前 3 日、5 分组研究配置；旧年度流程启用跨状态精英筛选时，2025 收益会参与搜索，不能再视为独立验证。具体运行以冻结设计和配置为准。
+
 ## MaxDD-15 Hedged Strategy
 
 Alt-long + BTC-perp-short portfolio targeting ≤15% OOS max drawdown.

@@ -28,7 +28,8 @@ def assess_horizon_execution(values, data, config, direction):
     rebalance intervals, including fees, slippage and funding. No horizon is
     selected or substituted into the frozen one-day trading rule here.
     """
-    if data.stage.name != "validation":
+    rolling_screen = config.chronological_search and data.stage.name in {"walk_forward_validation", "walk_forward_promotion"}
+    if data.stage.name != "validation" and not rolling_screen:
         raise ValueError("horizon diagnostics require validation-stage data")
     if direction not in (-1, 1):
         raise ValueError("direction must be frozen to +1 or -1")

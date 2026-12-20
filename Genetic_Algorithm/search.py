@@ -27,7 +27,7 @@ from .artifacts import (
 )
 from .config import SearchConfig, Stage, load_config
 from .data import run_training_audit
-from .expression import Node, canonical_tree, node_count, validate_node_attributes
+from .daily_intraday.expression import Node, canonical_tree, node_count, validate_node_attributes
 from .selection import deduplicate_training
 from .replay import guard_unseen_holdout_claim
 from factor_common.profiles import resolve_profile
@@ -73,6 +73,9 @@ def run_search(
     holdout_manifest: str | Path | None = None,
     holdout_run_dir: str | Path | None = None,
     claim_unseen_holdout: bool = False,
+    config_identity: Mapping[str, Any] | None = None,
+    selection_intervals: Iterable[Mapping[str, Any]] = (),
+    selection_ledger: Mapping[str, Any] | None = None,
 ) -> Result:
     """Persist the train audit before handing off to the future GP search.
 
@@ -116,6 +119,10 @@ def run_search(
         validation_attempts=validation_attempts,
         validation_experiment_id=validation_experiment_id,
         archive_path=archive_path,
+        stage=stage,
+        config_identity=config_identity,
+        selection_intervals=selection_intervals,
+        selection_ledger=selection_ledger,
     )
     return selected_result
 
@@ -352,32 +359,20 @@ def _load_archive(
 
 
 def _default_code_paths(repository_root: str | Path) -> tuple[str, ...]:
-    candidates = (
-        "Genetic_Algorithm/data.py",
-        "Genetic_Algorithm/export.py", "Genetic_Algorithm/cli.py", "Genetic_Algorithm/experiment.py",
-        "factor_common/loader.py", "factor_common/manager.py", "factor_common/reporting.py",
-        "Genetic_Algorithm/artifacts.py", "Genetic_Algorithm/search.py",
-        "Genetic_Algorithm/selection.py", "Genetic_Algorithm/evolution.py",
-        "Genetic_Algorithm/expression.py", "Genetic_Algorithm/evaluator.py",
-        "Genetic_Algorithm/fitness.py", "Genetic_Algorithm/operators.py",
-        "Genetic_Algorithm/cost_fitness.py", "Genetic_Algorithm/walk_forward.py",
-        "Genetic_Algorithm/incremental.py",
-        "Genetic_Algorithm/exposure.py", "barra/crypto_barra_exposure.py",
-        "Genetic_Algorithm/horizon.py",
-        "Genetic_Algorithm/research.py",
-        "Genetic_Algorithm/replay.py", "factor_common/backtest.py",
-        "factor_common/funding.py", "factor_common/grouping.py",
-        "factor_common/metrics.py", "factor_common/profiles.py",
-        "Genetic_Algorithm/features.py", "factor_common/labels.py",
-        "factor_common/data_provider.py",
-        "data/crypto_quant/reader.py", "data/crypto_quant/store.py",
-        "data/crypto_quant/panel.py", "data/crypto_quant/schemas.py",
-        "data/crypto_quant/config.py",
-        "Genetic_Algorithm/config.py", "Genetic_Algorithm/configs/default.json",
-        "Genetic_Algorithm/configs/smoke.json",
-    )
+    """List runtime sources and bundled resources without traversing old runs."""
     root = Path(repository_root)
-    return tuple(path for path in candidates if (root / path).is_file())
+    paths = set()
+    for package in ("Genetic_Algorithm", "factor_common", "data/crypto_quant", "barra"):
+        for directory, subdirectories, filenames in os.walk(root / package):
+            if "runs" in subdirectories:
+                subdirectories.remove("runs")
+            paths.update(Path(directory) / name for name in filenames if name.endswith(".py"))
+    paths.update(path for path in (root / "factor_common/templates").rglob("*") if path.is_file())
+    for relative in ("data/__init__.py", "Genetic_Algorithm/configs/default.json",
+                     "Genetic_Algorithm/configs/smoke.json"):
+        if (root / relative).is_file():
+            paths.add(root / relative)
+    return tuple(sorted(path.relative_to(root).as_posix() for path in paths))
 
 
 def _resolved_config(config: Any) -> Mapping[str, Any]:
@@ -756,6 +751,114 @@ def _copy_archive_value_artifacts(
             shutil.copy2(source, target)
 
 
+def _lineage_records(result: Any, archive_entries: Iterable[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Return per-candidate lineage from diagnostics, defaulting honestly.
+
+    A candidate with no recorded proposal source is reported as
+    ``unknown_origin`` rather than guessed, and a random initial individual is
+    allowed to have no parents.
+    """
+    records: dict[str, dict[str, Any]] = {}
+    diagnostics = getattr(result, "fitness_diagnostics", None) or {}
+    for identifier, diagnostic in diagnostics.items():
+        if not isinstance(diagnostic, Mapping):
+            continue
+        line = diagnostic.get("lineage")
+        if not isinstance(line, Mapping):
+            continue
+        records[str(identifier)] = {
+            "expression_hash": str(line.get("expression_hash", identifier)),
+            "generation": line.get("generation"),
+            "parents": [str(parent) for parent in line.get("parents", ())],
+            "origin": str(line.get("origin", "unknown_origin")),
+        }
+    for entry in archive_entries:
+        identifier = str(entry.get("expression_id"))
+        records.setdefault(identifier, {
+            "expression_hash": identifier,
+            "generation": None,
+            "parents": [],
+            "origin": "archive",
+        })
+    return records
+
+
+def _write_search_provenance(
+    staging: Path,
+    *,
+    result: Any,
+    stage: Stage,
+    config: Mapping[str, Any],
+    config_identity: Mapping[str, Any] | None,
+    provenance: Mapping[str, Any],
+    training_archive: Mapping[str, Any],
+    archive_entries: Iterable[Mapping[str, Any]],
+    selection_intervals: Iterable[Mapping[str, Any]],
+    selection_ledger: Mapping[str, Any] | None,
+) -> None:
+    """Write the search-provenance and selection-ledger artifacts into staging."""
+    from .artifacts import _manifest_payload
+    from .provenance import build_search_provenance
+    from .selection_ledger import interval_from_stage
+
+    hold_days = int(config.get("hold_days", 1)) if isinstance(config, Mapping) else 1
+    window = interval_from_stage(stage, hold_days, purpose="search", source="training")
+    identity_source = config_identity if config_identity is not None else {
+        key: value for key, value in dict(config).items()
+        if key not in {"initial_trees", "evaluate_candidate"}
+    }
+    config_document = _manifest_payload(dict(identity_source))
+    production_document = _manifest_payload(dict(provenance))
+    archive_document = _manifest_payload(dict(training_archive))
+    generations = "".join(
+        json.dumps(entry, sort_keys=True) + "\n"
+        for entry in getattr(result, "generation_log", ())
+    )
+    ledger_document = dict(selection_ledger) if selection_ledger is not None else None
+    if ledger_document is not None:
+        write_artifact(staging / "selection_ledger.json", ledger_document, immutable=True)
+    document = build_search_provenance(
+        run_id=str(provenance.get("training_experiment_id") or "training-search"),
+        config_sha256=str(config_document["sha256"]),
+        provenance_sha256=str(production_document["sha256"]),
+        training_archive_sha256=str(archive_document["sha256"]),
+        generation_log_sha256=hashlib.sha256(generations.encode("utf-8")).hexdigest(),
+        selection_ledger_sha256=(_manifest_payload(ledger_document)["sha256"]
+                                 if ledger_document is not None else None),
+        seed=int(config.get("seed", 42)) if isinstance(config, Mapping) else 42,
+        search_strategy=str(config.get("search_strategy", "genetic")) if isinstance(config, Mapping) else "genetic",
+        operator_version=str(provenance.get("operator_version", "daily-gp-search-v2")),
+        search_data={
+            "stage": window.stage,
+            "signal_start": window.signal_start,
+            "signal_end": window.signal_end,
+            "label_exit": window.label_exit,
+            "hold_days": hold_days,
+        },
+        selection_intervals=selection_intervals,
+        lineage=_lineage_records(result, archive_entries),
+    )
+    write_artifact(staging / "search_provenance.json", document, immutable=True)
+    events = tuple(getattr(result, "attempt_events", ()))
+    if events:
+        from .attempts import write_attempt_artifacts
+        write_attempt_artifacts(
+            staging, events,
+            identity={
+                "run_id": document["run_id"],
+                "config_sha256": document["config_sha256"],
+                "training_fingerprint": str(provenance.get("stage_content_hashes", {}).get("train")),
+                "seed": document["seed"],
+                "search_strategy": document["search_strategy"],
+            },
+            physical_calls=(next(
+                (entry["backtest_budget"] for entry in reversed(list(getattr(result, "generation_log", ())))
+                 if isinstance(entry, Mapping) and isinstance(entry.get("backtest_budget"), Mapping)),
+                None,
+            )),
+        )
+
+
 def _write_training_artifacts(
     result: Any,
     audit_path: str | Path,
@@ -772,6 +875,10 @@ def _write_training_artifacts(
     validation_attempts: int,
     validation_experiment_id: str | None,
     archive_path: str | Path | None,
+    stage: Stage,
+    config_identity: Mapping[str, Any] | None,
+    selection_intervals: Iterable[Mapping[str, Any]],
+    selection_ledger: Mapping[str, Any] | None,
 ) -> Any:
     """Persist training outputs after search, without consulting validation."""
     with Path(audit_path).open(encoding="utf-8") as handle:
@@ -906,6 +1013,18 @@ def _write_training_artifacts(
                 "comparisons": [comparison.__dict__ for comparison in selection.comparisons],
                 "loaded_archive_entries": len(archive_entries),
             },
+        )
+        _write_search_provenance(
+            staging,
+            result=result,
+            stage=stage,
+            config=config,
+            config_identity=config_identity,
+            provenance=provenance,
+            training_archive={"training_only": True, "candidates": archive},
+            archive_entries=archive_entries,
+            selection_intervals=selection_intervals,
+            selection_ledger=selection_ledger,
         )
         _publish_staging_directory(staging, destination, destination_backup)
     except Exception:

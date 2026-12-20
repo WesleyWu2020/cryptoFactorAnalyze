@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from Genetic_Algorithm.evaluator import evaluate_tree
+from Genetic_Algorithm.daily_intraday.evaluator import evaluate_tree
 from Genetic_Algorithm.export import _node_from_payload
-from Genetic_Algorithm.expression import required_fields
+from Genetic_Algorithm.daily_intraday.expression import required_fields
 from Genetic_Algorithm.artifacts import read_verified_manifest
 from factor_common.data_provider import DataProvider
 from factor_common.validation import EVALUATION_ONLY_ALLOWANCE, check_cutoff, scan_future_leaks
@@ -25,6 +25,8 @@ from factor_common.validation import EVALUATION_ONLY_ALLOWANCE, check_cutoff, sc
 
 def _runtime_paths(run_dir: Path) -> list[Path]:
     paths = sorted((ROOT / "Genetic_Algorithm").glob("*.py"))
+    paths.extend(sorted((ROOT / "Genetic_Algorithm/daily_intraday").glob("*.py")))
+    paths.append(ROOT / "factor_common/data_provider.py")
     paths.append(Path(__file__).resolve())
     # Exported wrappers are runtime code too; only scan generated GP wrappers.
     paths.extend(sorted(path for path in run_dir.rglob("GP_*.py") if path.is_file()))

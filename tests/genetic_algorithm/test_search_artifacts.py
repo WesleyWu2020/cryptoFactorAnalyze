@@ -1191,6 +1191,8 @@ def test_run_search_resolves_default_backtest_profile_and_merges_overrides(tmp_p
 
 
 def test_run_search_provenance_records_effective_config_and_complete_code_paths(tmp_path, monkeypatch):
+    from Genetic_Algorithm.cli import _runtime_hashes
+
     audit_path = tmp_path / "audit_train.json"
     audit_path.write_text(
         json.dumps({"training_only": True, "fingerprint": "train-fingerprint", "stage": {"name": "train"}}),
@@ -1208,6 +1210,7 @@ def test_run_search_provenance_records_effective_config_and_complete_code_paths(
     assert provenance["config"]["population"] == 7
     assert provenance["config"]["generations"] == 20
     code_paths = provenance["selected_code_content_hashes"]
+    assert code_paths == _runtime_hashes()
     assert "Genetic_Algorithm/config.py" in code_paths
     assert "Genetic_Algorithm/configs/default.json" in code_paths
     assert "Genetic_Algorithm/configs/smoke.json" in code_paths

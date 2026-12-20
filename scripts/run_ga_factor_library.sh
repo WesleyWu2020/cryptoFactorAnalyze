@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [[ "${1:-}" == "--help" ]]; then
   cat <<'HELP'
-Usage: bash /tmp/run_ga_factor_library.sh [--smoke]
+Usage: bash scripts/run_ga_factor_library.sh [--smoke]
 Runs search -> validate -> freeze. Does not access the 2026 test stage.
 Default: population 200, generations 20; --smoke: population 8, generations 2.
 Overrides: GA_REPO, GA_H5, GA_RUN_DIR, GA_ARCHIVE, GA_SEED, GA_CONFIG,

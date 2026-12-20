@@ -1,0 +1,82 @@
+{
+  "name": "dfq_2026_four_stage",
+  "history_start": "2023-07-05",
+  "stages": {
+    "train": ["2024-01-01", "2024-12-31"],
+    "validation": ["2025-01-01", "2025-12-31"],
+    "test_1": ["2026-01-01", "2026-06-30"],
+    "test_2": ["2026-07-01", "2026-12-01"]
+  },
+  "label_days": 3,
+  "train_stride": 1,
+  "rebalance_days": 3,
+  "label_transform": "cross_section_zscore",
+  "min_raw_ic_days": 5,
+  "max_tokens": 20,
+  "window_copies": 10,
+  "seeds": [41, 42, 43, 44, 45],
+  "steps": 4096,
+  "validate_every": 1024,
+  "include_initial_checkpoint": true,
+  "pool": {
+    "capacity": 200,
+    "adam_steps": 256,
+    "learning_rate": 0.01,
+    "l1_scaled": 0.001,
+    "correlation_limit": 0.99
+  },
+  "transformer": {
+    "layers": 2,
+    "d_model": 64,
+    "heads": 4,
+    "ffn": 256,
+    "dropout": 0.1
+  },
+  "ppo": {
+    "n_steps": 512,
+    "n_epochs": 4,
+    "batch_size": 64,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.1,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "learning_rate": 0.001
+  },
+  "execution": {
+    "anchor_date": "2024-01-01",
+    "signal_delay_days": 1,
+    "price_field": "open",
+    "n_groups": 5,
+    "group_tie_policy": "symmetric_fractional",
+    "fee_rate": 0.0005,
+    "slippage": 0.001,
+    "include_funding": true,
+    "funding_price_mode": "strict"
+  },
+  "torch_threads": 2,
+  "authorization": {
+    "granted_by": "user",
+    "granted_utc": "2026-12-02T20:43:16+08:00",
+    "statement_zh": "用户明确授权：在模型与两段测试协议冻结后，读取截至 2026-12-01 的必要历史行情、成分、资金费和收益标签，完成本实验的两段历史测试。",
+    "sealed_start": "2026-01-01",
+    "sealed_end": "2026-12-01",
+    "purpose": "本次独立运行的两个历史样本外区间评价；不用于训练、池权重拟合、方向选择或检查点选择。",
+    "data_use": [
+      "Binance USDT 永续日线 OHLCV、成交笔数、主动买入成交额",
+      "历史时点 Top50 月度成分（decision_date <= 读取日）",
+      "K 线完整性与占位质量标记",
+      "真实资金费结算事件",
+      "仅用于评价的次日开盘三日持有收益标签"
+    ],
+    "allowed_after_freeze_only": true,
+    "live_trading": false,
+    "prior_runs_preserved": [
+      "Reinforcement_Learning/runs/crypto_cpu_5x4096",
+      "Reinforcement_Learning/research/fixed_initial_overlay",
+      "Reinforcement_Learning/research/forward_paper",
+      "Reinforcement_Learning/audits/checkpoint_attribution"
+    ]
+  }
+}

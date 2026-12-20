@@ -1,0 +1,13 @@
+{
+  "base_config": "cold_start_discovery_3d_library.json",
+  "baseline_equality_required": true,
+  "kind": "raw_account_training_ablation_v1",
+  "order": [
+    "off",
+    "on"
+  ],
+  "pilot_design": "raw_account_training_pilot_20261101.json",
+  "pilot_design_sha256": "2c9f3af74dc5ed64c1f74b02baafc5f83fa4815d4c12a5b02e6f12a23773706f",
+  "stop_after_training": true,
+  "total_physical_call_ceiling": 3072
+}

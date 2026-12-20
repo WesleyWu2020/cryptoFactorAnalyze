@@ -14,8 +14,8 @@ from .artifacts import (
 from .config import STAGES, SearchConfig, load_config
 from .data import run_training_audit
 from .evolution import Candidate
-from .expression import Node
-from .features import RAW_FIELDS
+from .daily_intraday.expression import Node
+from .daily_intraday.features import RAW_FIELDS, stage_fields
 from .search import _load_archive
 from .selection import deduplicate_training
 
@@ -62,7 +62,7 @@ def initialize_experiment(
     audit_path = root / "audit_train.json"
     run_training_audit(
         h5_path, audit_path, stage=STAGES["train"], warmup_days=base.max_history,
-        fields=sorted(RAW_FIELDS),
+        fields=stage_fields(base),
     )
     audit = _plain_json(audit_path)
     archive_sha256 = None
